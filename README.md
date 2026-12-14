@@ -1,0 +1,139 @@
+# ✦ Stellar Voyage 3D — Warp-Drive Universe Simulator
+
+A flyable **3D** universe: **18 star systems** (55 worlds) plus **7 major
+galactic sites** — nebulae, star clusters, a pulsar remnant and **two black
+holes** (Sagittarius A\* and a rogue stellar-mass hole) — piloting the
+warp-drive starship **SSV Aurora**. Built as a proper multi-file project —
+plain HTML/CSS/JS, no build step, no dependencies, works offline by just
+opening `index.html` (classic scripts + stylesheet, so `file://` works).
+
+```
+solar-system-warp-explorer/
+├── index.html        ← page shell + panels + galaxy-map / help modals
+├── css/
+│   └── style.css     ← all styling (HUD, galaxy views, travel bar…)
+└── js/
+    ├── data.js       ← catalogue: 18 star systems, stars & planets (real data)
+    ├── sites.js      ← major sites: Sgr A*, Orion & Eagle Nebulae, Pleiades,
+    │                   Omega Centauri globular cluster, Crab pulsar remnant
+    ├── state.js      ← game state, 3D maths, body positions, persistence
+    ├── audio.js      ← procedural warp hum + discovery chimes (optional)
+    ├── render3d.js   ← perspective 3D engine: lit planets, rings, ship mesh,
+    │                   accretion disk, nebula gas, cluster fields, pulsar beams
+    ├── input.js      ← keyboard flight, orbital camera, click-select
+    ├── ui.js         ← HUD, inspector, mission log, galaxy maps, minimap
+    └── main.js       ← game loop, flight physics, autopilot, interstellar warp
+```
+
+## ▶ Open it
+
+Double-click `index.html`, or from a terminal in this folder:
+
+```bash
+xdg-open index.html
+```
+
+## 🌌 The 18 star systems
+
+| System | Distance | Highlights |
+|---|---|---|
+| **Sol** (Solar System) | home | 8 planets, asteroid belt, Earth's Moon |
+| **Proxima Centauri** | 4.25 ly | Closest star; Proxima b in the habitable zone, Alpha suns far away |
+| **Alpha Centauri** | 4.37 ly | Binary suns A+B with Proxima as companion |
+| **Barnard's Star** | 5.96 ly | One of the oldest stars; tiny rocky Barnard b |
+| **Wolf 359** | 7.9 ly | Faint red dwarf with candidate planets |
+| **Lalande 21185** | 8.3 ly | Two confirmed super-Earths |
+| **Sirius** | 8.6 ly | Brightest star + white-dwarf companion; debris belt charted |
+| **Epsilon Eridani** | 10.5 ly | Young Sun-like star, candidate giant + dusty debris disk |
+| **Tau Ceti** | 11.9 ly | Sun-like neighbour; temperate super-Earths e & f |
+| **Gliese 667** | 23.6 ly | Triple star system; habitable super-Earth Cc |
+| **TRAPPIST-1** | 39.5 ly | 7 Earth-size planets, 3 in the habitable zone |
+| **LHS 1140** | 49 ly | Heavyweight habitable-zone super-Earth b |
+| **TOI 700** | 101 ly | Quiet dwarf, 4 planets incl. temperate TOI 700 d |
+| **K2-18** | 124 ly | Sub-Neptune with water vapour — possible ocean world |
+| **HR 8799** | 129 ly | Four directly-imaged young giant planets |
+| **Kepler-16** | 245 ly | Binary stars + circumbinary planet — the real Tatooine 🌅🌅 |
+| **Kepler-186** | 582 ly | Kepler-186f, first Earth-size habitable-zone world |
+| **Kepler-452** | 1,790 ly | Sol's twin star; rocky "Earth's cousin" Kepler-452b |
+
+## ★ Major galactic sites
+
+| Site | Distance | What you'll find |
+|---|---|---|
+| **Orion Nebula** (M42) | 1,344 ly | Trapezium stars, glowing gas, a protoplanetary disk being born |
+| **Pleiades** (M45) | 444 ly | Open cluster of blue giants wrapped in reflection nebulae |
+| **Crab Nebula** (M1) | 6,500 ly | A pulsar spinning 30×/sec, beaming light through supernova filaments |
+| **Eagle Nebula** (M16) | 7,000 ly | The Pillars of Creation — towers of gas birthing stars |
+| **Omega Centauri** | 17,400 ly | Globular cluster: ~10 million ancient stars in a golden swarm |
+| **Sagittarius A*** | 26,000 ly | The Milky Way's supermassive black hole, accretion disk & orbiting S-stars |
+| **Rogue Black Hole** | 152 ly | Unbound stellar-mass hole drifting in the dark, feeding on stray gas |
+
+## 🗺 Two galaxy-map views (press **M**)
+
+- **⌖ Local systems** — every destination plotted by true distance (log
+  scale) around you; ★ diamonds are major sites.
+- **🌀 Galaxy structure** — the Milky Way itself: spiral arms (Sagittarius,
+  Perseus, Scutum–Centaurus, Norma), central bulge, Sol's position in the
+  Orion Spur, major sites at their galactic locations, and a magnified inset
+  of the local systems around the Sun.
+
+Pick any marker and **warp there** through the interstellar tunnel — or fly
+there yourself: every other destination glows in its own colour in your sky
+(with an edge arrow when it's behind you). Marker **names are off by
+default** to keep the sky uncluttered — toggle them with the 🏷 button
+under the warp gauge. Line up your warp drive with a
+coloured star, hold **SHIFT**, and keep heading at it: the marker's ring
+fills as you close the interstellar distance, and you drop out of warp in
+that system. 73 worlds/features in total to fly to, scan and discover —
+progress is saved in your browser automatically.
+
+> ♾ **Remove warp limit** (button under the warp gauge): the drive spools
+> past 9.9 all the way to **Warp 1000** — speed, acceleration, FOV stretch
+> and star-streaks all scale with it (the gauge switches to a log scale).
+
+## 🚀 Flying in 3D
+
+| Control | Action |
+|---|---|
+| **Drag mouse** | Orbit the 3D camera around your ship / selected body |
+| **Mouse wheel** | Zoom camera |
+| **W / S** | Fly forward (where you look) / reverse |
+| **A / D** | Strafe left / right |
+| **E / Q** | Climb / dive out of the orbital plane |
+| **Hold SHIFT** | 🌀 Warp drive → Warp 9.9 (FOV stretches, stars streak, warp bubble) |
+| **SPACE** | Brake |
+| **F** | Autopilot to the selected planet (hold SHIFT to warp there) |
+| **C** / **V** / **O** | Camera: ship ↔ body · cycle views · system overview |
+| **M** | Galaxy map / interstellar warp |
+| Click a star or planet | Inspect it — real data + live distance from your ship |
+
+Touch: drag to orbit the camera, use the on-screen **WARP** button, and the
+panel buttons.
+
+## ✨ What's real 3D here
+
+- Perspective-projected 3D world: planets orbit in inclined orbital planes,
+  binary stars genuinely orbit their barycentre, Saturn's/Uranus's rings are
+  true 3D circle bands with front/back occlusion, and the **SSV Aurora** is a
+  low-poly 3D mesh lit by its nearest star.
+- Planets are shaded spheres lit from their own star, with rotating surface
+  features (Earth continents/clouds, Jupiter's bands & Great Red Spot,
+  cratered Mercury/Mars, Venusian swirls, Neptune's dark spot…).
+- Major sites get custom 3D scenery: additive nebula gas clouds, a 950-star
+  globular cluster field, and rotating pulsar lighthouse beams.
+- **Black holes** (Sagittarius A\* + the rogue hole) are modelled with real
+  relativistic flavour: an 850-particle accretion disk with an ISCO inner
+  edge, temperature colours, Doppler beaming (the approaching side burns
+  blue-white, the receding side dims red), lensed far-side halo arcs over
+  the shadow, polar jets, gravitational lensing that bends the background
+  starfield (plus an Einstein ring), ship gravity, capture/spaghettification
+  inside the horizon, and gravitational time dilation that slows orbital
+  motion (and your mission clock) as you approach.
+- 2,200-star sky shell with a Milky Way band, warp star-streaks in-system,
+  and a star-tunnel sequence for interstellar jumps.
+- Orbital time controls (pause / 1× / 6× / 20×), live minimap, optional
+  procedural engine audio, and PNG screenshots.
+
+*Sizes/distances inside each system are compressed so every destination is a
+playable stage; interstellar distances are true (log scale), directions
+schematic. Planet facts are real; candidates are labelled.*

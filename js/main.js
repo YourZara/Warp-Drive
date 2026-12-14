@@ -1,0 +1,427 @@
+/* ============================================================
+   main.js — boot, UI wiring, flight physics, autopilot,
+   interstellar warp travel, discovery scanning, main loop.
+   ============================================================ */
+const canvas=document.getElementById('scene');
+const ctx=canvas.getContext('2d');
+const DPR=Math.min(window.devicePixelRatio||1,2);
+
+function resizeCanvas(){
+  canvas.width=window.innerWidth*DPR;
+  canvas.height=window.innerHeight*DPR;
+  canvas.style.width=window.innerWidth+'px';
+  canvas.style.height=window.innerHeight+'px';
+}
+addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+/* ---------- interstellar travel ---------- */
+function startInterstellarWarp(id){
+  if(G.mode==='travel') return;
+  const to=getSystem(id);
+  if(id===G.systemId){ toast('📍 You are already in this system'); return; }
+  const dur=clamp(3.5+Math.log10(1+to.ly)*2.4, 4, 11);
+  G.mode='travel';
+  G.travel={toId:id, toName:to.name, ly:to.ly, t:0, dur};
+  G.autopilot=null;
+  if(typeof syncCourseBtn==='function') syncCourseBtn();
+  toggleGalaxy(false);
+  updateWarpTouchLabel();
+  toast(`🌀 Interstellar warp engaged — setting course for ${to.name} (${to.ly} ly)`, 3600);
+  AudioEngine.pluck(392); setTimeout(()=>AudioEngine.pluck(587),180);
+}
+function abortTravel(){
+  if(G.mode!=='travel') return;
+  G.mode='system'; G.travel=null; G.ship.warp=1;
+  updateWarpTouchLabel(); updateTravelBar();
+  toast('✖ Warp aborted — holding position in this system');
+}
+function updateTravel(dt){
+  const tr=G.travel; if(!tr) return;
+  tr.t+=dt;
+  const pct=tr.t/tr.dur;
+  // spool up fast, spool down for arrival (respects the warp-limit toggle)
+  spoolWarp(dt, pct<0.72);
+  updateTravelBar();
+  if(pct>=1){
+    const id=tr.toId, name=tr.toName, ly=tr.ly;
+    loadSystem(id);
+    G.ship.warp=1;
+    toast(`🌟 Arrival: ${name} — ${ly} ly from Sol. Welcome, Captain!`, 4500);
+    AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
+    updateWarpTouchLabel(); updateTravelBar();
+  }
+}
+
+/* ---------- flight physics ---------- */
+function headingTowards(dir, dt, rate){
+  const d=V3.norm(dir);
+  const t=clamp(dt*(rate||7),0,1);
+  G.ship.heading=V3.norm(V3.lerp(G.ship.heading, d, t));
+}
+/* ---------- manual warp: fly toward a coloured destination star ---------- */
+function updateManualWarp(dt){
+  const ship=G.ship;
+  const spd=V3.len(ship.vel);
+  let best=null, bestAlign=0;
+  if(G.warpHeld && spd>260 && ship.warp>1.4){
+    const vdir=V3.scale(ship.vel,1/spd);
+    for(const dest of allDestinations()){
+      if(dest.id===G.systemId) continue;
+      const dir=destDirection(dest);
+      if(!dir) continue;
+      const align=V3.dot(vdir,dir);
+      if(align>0.88 && align>bestAlign){ best=dest; bestAlign=align; }
+    }
+  }
+  if(best){
+    const dur=clamp(2.2+Math.log10(1+best.ly)*1.7, 2.8, 8.5);
+    const alignF=clamp((bestAlign-0.88)/0.12, 0.25, 1.3);
+    const spdF=clamp(spd/1400, 0.5, 1.8);
+    if(!G.manualWarp || G.manualWarp.id!==best.id){
+      G.manualWarp={id:best.id, pct:G.manualWarp?G.manualWarp.pct*0.3:0};
+    }
+    G.manualWarp.pct+=dt/dur*alignF*spdF;
+    if(G.manualWarp.pct>=1){
+      const id=best.id, name=best.name, ly=best.ly;
+      G.manualWarp=null;
+      loadSystem(id);
+      toast(`🌟 Manual warp complete — arrived at ${name} (${ly} ly) by hand-flown warp!`,4500);
+      AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
+    }
+  } else if(G.manualWarp){
+    G.manualWarp.pct-=dt*0.08;
+    if(G.manualWarp.pct<=0.01) G.manualWarp=null;
+  }
+  updateTravelBar();
+}
+function updateFlight(dt){
+  const ship=G.ship;
+  const held=warpIsHeld();
+  G.warpHeld=held;
+
+  // warp spool (WF<=9.9 normally; up to WF1000 with the limit removed)
+  spoolWarp(dt, held);
+  const warping=ship.warp>1.05;
+  const speedCap=warping?warpSpeedCap(ship.warp):165;
+
+  let thrusting=false;
+
+  // --- autopilot ---
+  if(G.autopilot){
+    const manual=readThrustVector();
+    if(manual){
+      autopilotOff();
+      toast('Manual control — autopilot off');
+    } else {
+      const tp=G.autopilot;
+      const tPos=bodyPos(tp);
+      const dist=V3.len(V3.sub(tPos,ship.pos));
+      const arrive=Math.max(tp.r+55, 70);
+      if(dist<arrive){
+        const nm=tp.name;
+        autopilotOff();
+        toast(`🛰 Arrived at ${nm} — welcome to orbit!`);
+        AudioEngine.pluck(880);
+      } else {
+        // intercept course: aim where the planet will be
+        const leadT=clamp(dist/320,0,3.2);
+        const aim={x:tPos.x+(tp.vx||0)*leadT, y:tPos.y+(tp.vy||0)*leadT, z:tPos.z+(tp.vz||0)*leadT};
+        const dir=V3.norm(V3.sub(aim,ship.pos));
+        const desiredSpeed=clamp(dist*0.55, 20, held?speedCap*0.85:150);
+        const desired=V3.scale(dir,desiredSpeed);
+        let accelV=V3.scale(V3.sub(desired,ship.vel),1.9);
+        const amax=warping?Math.max(2400,warpAccel(ship.warp)*0.8):430;
+        const al=V3.len(accelV);
+        if(al>amax) accelV=V3.scale(accelV,amax/al);
+        ship.vel=V3.add(ship.vel,V3.scale(accelV,dt));
+        if(al>8) headingTowards(dir,dt,5);
+        thrusting=true;
+      }
+    }
+  }
+
+  // --- manual / warp-cruise thrust ---
+  if(!G.autopilot){
+    const manual=readThrustVector();
+    let dir=null;
+    if(manual) dir=manual;
+    else if(held) dir=G.cam.fwd; // warp-cruise: fly where you're looking
+    if(dir){
+      const accel=warping?warpAccel(ship.warp):235;
+      ship.vel=V3.add(ship.vel,V3.scale(dir,accel*dt));
+      headingTowards(dir,dt, manual?8:4);
+      thrusting=true;
+    }
+  }
+  ship.thrusting=thrusting;
+
+  // --- drag & brake ---
+  if(isBraking()){
+    const d=Math.pow(0.02,dt);
+    ship.vel=V3.scale(ship.vel,d);
+  } else if(!thrusting){
+    const d=Math.pow(warping?0.6:0.28,dt);
+    ship.vel=V3.scale(ship.vel,d);
+  }
+
+  // --- speed cap (follows the falling cap as warp spools down) ---
+  const spd=V3.len(ship.vel);
+  if(spd>speedCap) ship.vel=V3.scale(ship.vel, speedCap/spd);
+
+  ship.pos=V3.add(ship.pos,V3.scale(ship.vel,dt));
+
+  // --- black hole gravity, tidal warning & capture ---
+  const bh=blackHoleOf(G.system);
+  if(bh){
+    const bp={x:bh.x,y:bh.y,z:bh.z};
+    const toBH=V3.sub(bp,ship.pos);
+    const dBH=V3.len(toBH);
+    const rs=bh.size;
+    if(dBH>rs*1.7){
+      const gAcc=clamp(2200000/(dBH*dBH+400),0,1600);
+      ship.vel=V3.add(ship.vel, V3.scale(V3.norm(toBH), gAcc*dt));
+    }
+    if(dBH<rs*5.2 && !ship._bhWarn){
+      ship._bhWarn=true;
+      toast('⚠ Gravitational tidal forces — your clock is dilating near the black hole…',3500);
+    }
+    if(dBH>rs*8) ship._bhWarn=false;
+    if(dBH<rs*1.7){
+      ship._bhWarn=false;
+      const home=G.system.planets.find(p=>p.name===G.system.habitable)||G.system.planets[0];
+      toast('🕳 Spaghettified! Emergency reconstitution at a safe orbit…',5000);
+      AudioEngine.pluck(110);
+      if(home) placeShipNear(home,120);
+      ship.warp=1; ship.trail.length=0;
+    }
+  }
+
+  // --- warp trail: distance-sampled ribbon, much longer at warp ---
+  const spdNow=V3.len(ship.vel);
+  if(spdNow>16){
+    const back=V3.sub(ship.pos, V3.scale(ship.heading,20));
+    const last=ship.trail[ship.trail.length-1];
+    const step=warping?13:22;
+    if(!last || V3.len(V3.sub(back,last))>step){
+      ship.trail.push(back);
+      const capLen=warping?430:170;
+      while(ship.trail.length>capLen) ship.trail.shift();
+    }
+  } else if(ship.trail.length){
+    ship.trail.shift();
+  }
+
+  // --- leaving the system warning ---
+  const dc=V3.len(ship.pos);
+  if(dc>2400 && !ship._oob){
+    ship._oob=true;
+    toast('🌌 Beyond the charted planets… only this star system is modelled here. Turn back, Captain!',4200);
+  }
+  if(dc<2000) ship._oob=false;
+}
+
+/* ---------- discovery ---------- */
+function checkDiscovery(){
+  const sys=G.system;
+  for(const p of sys.planets){
+    if(isDiscovered(p)) continue;
+    const d=V3.len(V3.sub({x:p.x,y:p.y,z:p.z},G.ship.pos));
+    if(d < p.r+95){
+      G.discovered.add(planetId(p));
+      saveProgress();
+      const localN=refreshMission();
+      AudioEngine.pluck(659); setTimeout(()=>AudioEngine.pluck(880),130);
+      if(localN===sys.planets.length){
+        toast(`🏆 ${sys.name} fully charted! All ${localN} worlds scanned. Warp somewhere new — press M`,5500);
+      } else {
+        toast(`🔭 ${p.name} discovered & scanned! (${localN}/${sys.planets.length} in this system · ${discoveredCount()}/${totalPlanetCount()} total)`,4200);
+      }
+      if(G.selected===p) selectBody(p,true);
+    }
+  }
+}
+
+/* ---------- UI wiring ---------- */
+function initUI(){
+  initPointer(canvas);
+  initWarpButton($('btnWarpTouch'));
+
+  $('btnCourse').onclick=()=>toggleAutopilot(G.selected&&G.selected.kind==='planet'?G.selected:null);
+  $('btnFocusBody').onclick=()=>{
+    if(G.cam.focus==='body') setFocusMode('ship');
+    else setFocusMode('body');
+  };
+  document.querySelectorAll('[data-focus]').forEach(b=>{
+    b.onclick=()=>setFocusMode(b.dataset.focus);
+  });
+
+  // system selector
+  const sel=$('sysSelect');
+  allDestinations().forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.id;
+    const lyTxt=s.ly===0?'home':(s.ly>=1000?(s.ly/1000).toFixed(s.ly>=10000?0:1)+'k ly':s.ly+' ly');
+    o.textContent=`${s.siteKind?'★ ':''}${s.name} · ${lyTxt}`;
+    sel.appendChild(o);
+  });
+  sel.onchange=()=>{ if(sel.value!==G.systemId) startInterstellarWarp(sel.value); };
+
+  $('btnGalaxyTop').onclick=()=>toggleGalaxy(true);
+  $('btnGalaxyMap').onclick=()=>toggleGalaxy(true);
+  $('btnGalClose').onclick=()=>toggleGalaxy(false);
+  $('galaxyModal').addEventListener('click', e=>{ if(e.target===$('galaxyModal')) toggleGalaxy(false); });
+  $('btnGalWarp').onclick=()=>startInterstellarWarp(galSelectedId);
+
+  // galaxy map view toggle: local neighbourhood <-> galaxy structure
+  const setGalView=v=>{
+    galView=v;
+    $('galViewLocal').classList.toggle('on', v==='local');
+    $('galViewGalaxy').classList.toggle('on', v==='galaxy');
+    drawGalaxy(performance.now());
+  };
+  $('galViewLocal').onclick=()=>setGalView('local');
+  $('galViewGalaxy').onclick=()=>setGalView('galaxy');
+
+  const gc=$('galaxyCanvas');
+  gc.addEventListener('click', e=>{
+    const rect=gc.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*(gc.width/rect.width);
+    const y=(e.clientY-rect.top)*(gc.height/rect.height);
+    let best=null,bd=1e9;
+    for(const sys of allDestinations()){
+      const p=galaxyDestPos(sys,gc.width,gc.height);
+      const d=Math.hypot(p.x-x,p.y-y);
+      if(d<bd){ bd=d; best=sys; }
+    }
+    if(best && bd<46){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); }
+  });
+
+  // remove-warp-limit toggle (off: max WF 9.9 · on: spool to WF 1000)
+  const blim=$('btnWarpLimit');
+  if(blim) blim.onclick=()=>{
+    G.warpUnlimited=!G.warpUnlimited;
+    blim.classList.toggle('on',G.warpUnlimited);
+    blim.textContent=G.warpUnlimited?'♾ Warp limit OFF · max WF 1000':'♾ Remove warp limit (max WF 9.9)';
+    toast(G.warpUnlimited
+      ?'♾ Warp limit removed — hold SHIFT and spool all the way to Warp 1000!'
+      :'Warp limit restored (max 9.9) — the drive spools back down');
+    AudioEngine.pluck(G.warpUnlimited?987:330);
+  };
+
+  // destination sky-marker names toggle (off by default — keeps the sky uncluttered)
+  const bnames=$('btnDestNames');
+  const syncDestNamesBtn=()=>{
+    if(!bnames) return;
+    bnames.classList.toggle('on',!!G.destNames);
+    bnames.textContent=G.destNames?'🏷 System names: ON':'🏷 System names: OFF';
+  };
+  syncDestNamesBtn();
+  if(bnames) bnames.onclick=()=>{
+    G.destNames=!G.destNames;
+    syncDestNamesBtn();
+    toast(G.destNames
+      ?`🏷 System names shown — ${allDestinations().length-1} other destinations labelled in the sky`
+      :'🏷 System names hidden — only the coloured markers show (aim warp at one to fly there)');
+    AudioEngine.pluck(G.destNames?880:440);
+  };
+
+  $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,42,6500); };
+  $('btnZoomOut').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*1.28,42,6500); };
+  $('btnShot').onclick=()=>{
+    const a=document.createElement('a');
+    a.download='stellar-voyage-'+G.systemId+'-'+Date.now()+'.png';
+    a.href=canvas.toDataURL('image/png'); a.click();
+    toast('📸 Screenshot saved');
+  };
+  $('btnSound').onclick=()=>{
+    const on=AudioEngine.toggle();
+    $('btnSound').textContent=on?'🔊 Sound on':'🔇 Sound off';
+    $('btnSound').classList.toggle('on',on);
+    if(on){ AudioEngine.pluck(659); toast('🔊 Engine audio on — warp hum follows WF'); }
+  };
+  $('btnRestartSys').onclick=()=>{
+    const sys=G.system;
+    sys.planets.forEach(p=>G.discovered.delete(planetId(p)));
+    saveProgress(); refreshMission();
+    toast(`↺ ${sys.name} discovery log reset — fly the worlds again`);
+  };
+  $('btnHelp').onclick=()=>toggleHelp(true);
+  $('btnHelpClose').onclick=()=>toggleHelp(false);
+  $('helpModal').addEventListener('click', e=>{ if(e.target===$('helpModal')) toggleHelp(false); });
+  $('btnAbortTravel').onclick=()=>abortTravel();
+
+  document.querySelectorAll('#timeRow button').forEach(b=>{
+    b.onclick=()=>{
+      G.timeScale=parseFloat(b.dataset.t);
+      document.querySelectorAll('#timeRow button').forEach(x=>x.classList.toggle('on',x===b));
+      toast(G.timeScale===0?'⏸ Orbital motion paused (you can still fly)':`🕐 Orbital time ${G.timeScale}×`);
+    };
+  });
+}
+
+/* ---------- main loop ---------- */
+let lastT=performance.now(), hudTimer=0, mapTimer=0, galTimer=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  let dt=(now-lastT)/1000; lastT=now;
+  dt=clamp(dt,0,0.05);
+  G.clock+=dt;
+
+  if(G.mode==='travel'){
+    updateTravel(dt);
+    // keep audio humming
+    AudioEngine.update(G.ship.warp, true);
+  } else {
+    // gravitational time dilation: orbital motion slows near a black hole
+    let dil=1;
+    const bh=blackHoleOf(G.system);
+    if(bh){
+      const dBH=V3.len(V3.sub({x:bh.x,y:bh.y,z:bh.z},G.ship.pos));
+      const rs=bh.size*1.4;
+      dil=clamp(Math.sqrt(Math.max(0.08,1-rs/Math.max(dBH,rs*1.01))),0.28,1);
+    }
+    G.timeDilation=dil;
+    const dtSim=dt*G.timeScale*dil;
+    G.simYears+=dtSim/45;
+    updatePositions(dtSim, dt);
+    updateFlight(dt);
+    updateManualWarp(dt);
+    checkDiscovery();
+    AudioEngine.update(G.ship.warp, G.ship.warp>1.4);
+  }
+
+  updateCamera(dt);
+  render(now);
+  updateWarpGauge();
+
+  // hover cursor
+  if(!mouse.down && G.mode==='system'){
+    let hov=false;
+    for(const rec of G.screenBodies){
+      if(Math.hypot(rec.x-mouse.sx,rec.y-mouse.sy)<Math.max(rec.r+4,15)){ hov=true; break; }
+    }
+    canvas.style.cursor=hov?'pointer':'grab';
+  } else {
+    canvas.style.cursor=mouse.dragging?'grabbing':'grab';
+  }
+
+  hudTimer+=dt; mapTimer+=dt; galTimer+=dt;
+  if(hudTimer>0.12){ hudTimer=0; updateHUD(); }
+  if(mapTimer>0.09){ mapTimer=0; if(G.mode==='system') drawMinimap(); }
+  if(galTimer>0.15){
+    galTimer=0;
+    const m=$('galaxyModal');
+    if(m && m.classList.contains('open')) drawGalaxy(now);
+  }
+}
+
+/* ---------- boot ---------- */
+initUI();
+loadSystem('sol');
+setFocusMode('ship', true);
+updateWarpTouchLabel();
+updateTravelBar();
+updateHUD();
+setTimeout(()=>toast('👋 Welcome to the 3D stellar neighbourhood, Captain. Drag to orbit the camera — hold SHIFT to warp. Press M for the galaxy map!',4800),700);
+requestAnimationFrame(loop);

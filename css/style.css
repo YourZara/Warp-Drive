@@ -1,0 +1,192 @@
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --panel:rgba(8,12,26,.80); --border:rgba(255,255,255,.13);
+  --text:#eef1ff; --muted:#98a2c8; --accent:#38bdf8;
+}
+html,body{height:100%;overflow:hidden;background:#02020a;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#scene{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+.glass{background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+button{font-family:inherit}
+button.act{border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;padding:9px 6px;
+  border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
+button.act:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+button.act.on{background:linear-gradient(90deg,#7c6cff,#38bdf8);border:none}
+button.act:disabled{opacity:.55;cursor:default;transform:none}
+button.act:active{transform:scale(.97)}
+
+/* ---------- HUD (top-left) ---------- */
+#hud{position:fixed;top:16px;left:16px;z-index:30;padding:14px 16px;width:302px}
+#hud .kicker{font-size:10px;letter-spacing:.22em;color:var(--accent);font-weight:800}
+#sysName{font-size:20px;font-weight:900;letter-spacing:-.01em;margin:3px 0 1px;
+  background:linear-gradient(90deg,#fff,#7dd3fc 55%,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hud .ship{font-size:12px;color:var(--muted)}
+#hud .ship b{color:#fff}
+#btnGalaxyTop{width:100%;margin-top:10px;padding:9px;border-radius:11px;cursor:pointer;font-weight:800;font-size:13px;
+  color:#fff;border:1px solid rgba(129,140,248,.55);background:linear-gradient(90deg,rgba(56,189,248,.28),rgba(129,140,248,.4));transition:all .15s}
+#btnGalaxyTop:hover{filter:brightness(1.3)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:8px 10px;min-width:0}
+.stat .lab{font-size:9.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val{font-size:14.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val small{font-size:10px;color:var(--muted);font-weight:600}
+#nearestVal{color:#7dd3fc}
+
+/* ---------- mission (left) ---------- */
+#mission{position:fixed;left:16px;top:266px;z-index:30;width:302px;padding:13px 15px;max-height:calc(100vh - 290px);overflow:auto}
+#mission h3{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+#mission h3 span{color:#fff}
+#progWrap{height:7px;border-radius:99px;background:rgba(255,255,255,.09);margin:9px 0 8px;overflow:hidden}
+#prog{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8,#e879f9);transition:width .5s}
+#missionNote{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.subLab{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
+#planetList,#starList{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.plist{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;text-align:left;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#cfd6f5;
+  padding:6px 8px;border-radius:9px;cursor:pointer;transition:all .15s;min-width:0}
+.plist:hover{background:rgba(255,255,255,.11)}
+.plist.sel{border-color:#fff;color:#fff;background:rgba(255,255,255,.13)}
+.plist .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset -2px -2px 3px rgba(0,0,0,.5)}
+.plist .pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist .check{margin-left:auto;font-size:11px;opacity:0;transform:scale(.4);transition:all .3s;flex:none}
+.plist.done .check{opacity:1;transform:scale(1)}
+.plist.done{color:#a7f3d0}
+#sysSelect{width:100%;background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--border);
+  border-radius:10px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer;outline:none}
+#sysSelect option{background:#0b1020}
+
+/* ---------- info (right) ---------- */
+#info{position:fixed;top:16px;right:16px;z-index:30;width:290px;padding:16px 17px;max-height:calc(100vh - 40px);overflow:auto}
+#infoKick{font-size:10px;letter-spacing:.2em;font-weight:800}
+#infoName{font-size:26px;font-weight:900;line-height:1.05;margin:4px 0 2px}
+#infoType{font-size:12px;color:var(--muted)}
+#infoDesc{font-size:12.5px;line-height:1.55;color:#c3caf0;margin:10px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid .cell{background:rgba(255,255,255,.05);border-radius:10px;padding:7px 9px;min-width:0}
+.grid .lab{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.grid .v{font-size:12.5px;font-weight:700;margin-top:2px}
+#distShip{margin-top:11px;font-size:12.5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
+  border-radius:10px;padding:8px 10px;line-height:1.55}
+#distShip b{color:#7dd3fc}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+
+/* ---------- warp gauge (bottom centre) ---------- */
+#warpBox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(440px,50vw);
+  padding:12px 16px 11px;text-align:center;user-select:none}
+#warpRow{display:flex;justify-content:space-between;align-items:baseline}
+#warpLab{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:800}
+#warpVal{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+#warpTrack{height:10px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:7px;overflow:hidden}
+#warpFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#164e63,#22d3ee,#818cf8)}
+#warpBox.hot #warpFill{background:linear-gradient(90deg,#22d3ee,#818cf8,#f0abfc,#fb923c)}
+#warpBox.hot #warpVal{color:#fdba74}
+#warpHint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6}
+#warpHint b{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:10.5px}
+#btnWarpTouch{margin-top:9px;width:100%;padding:10px;border-radius:12px;border:1px solid rgba(129,140,248,.5);
+  background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(129,140,248,.35));color:#fff;font-weight:800;
+  font-size:13px;letter-spacing:.08em;cursor:pointer;touch-action:none}
+#btnWarpTouch:active,#btnWarpTouch.held{background:linear-gradient(90deg,#38bdf8,#818cf8)}
+#btnWarpLimit{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(251,191,36,.55);
+  background:rgba(251,191,36,.12);color:#fde68a;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
+#btnWarpLimit:hover{background:rgba(251,191,36,.25)}
+#btnWarpLimit.on{background:linear-gradient(90deg,#f59e0b,#f97316);color:#fff;border-color:transparent;
+  box-shadow:0 0 18px rgba(249,115,22,.45)}
+#btnDestNames{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(125,211,252,.45);
+  background:rgba(56,189,248,.10);color:#bae6fd;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
+#btnDestNames:hover{background:rgba(56,189,248,.22)}
+#btnDestNames.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent;
+  box-shadow:0 0 16px rgba(56,189,248,.45)}
+
+/* ---------- minimap box (bottom right) ---------- */
+#mapBox{position:fixed;right:16px;bottom:16px;z-index:30;padding:11px 12px;width:216px}
+#mapBox h3{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
+#mapBox h3 span{color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#minimap{display:block;width:192px;height:152px;border-radius:10px;background:rgba(0,0,5,.55)}
+.mapbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.mapbtns button,.maprow button,.focusrow button{border:1px solid var(--border);background:rgba(255,255,255,.06);color:#dbe1ff;border-radius:8px;
+  padding:6px 2px;font-size:11px;font-weight:700;cursor:pointer}
+.mapbtns button:hover,.maprow button:hover,.focusrow button:hover{background:rgba(255,255,255,.15)}
+.mapbtns button.on,.maprow button.on,.focusrow button.on{background:#38bdf8;color:#04202f;border-color:#38bdf8}
+.maprow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
+.maprow.triple{grid-template-columns:repeat(3,1fr)}
+.focusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
+.focusrow button.on{background:#818cf8;color:#fff;border-color:#818cf8}
+
+/* ---------- keys hint ---------- */
+#keysHint{position:fixed;left:16px;bottom:16px;z-index:25;font-size:11px;color:var(--muted);line-height:1.75;
+  background:rgba(8,12,26,.55);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px)}
+#keysHint b{color:#e6eaff;background:rgba(255,255,255,.1);border-radius:4px;padding:0 4px;border:1px solid rgba(255,255,255,.15)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:80;
+  background:rgba(8,12,26,.92);border:1px solid var(--border);padding:10px 18px;border-radius:999px;
+  font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .35s;white-space:nowrap;
+  backdrop-filter:blur(10px);max-width:94vw;text-overflow:ellipsis;overflow:hidden}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- interstellar travel bar ---------- */
+#travelWrap{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:70;width:min(540px,92vw);
+  padding:11px 14px;display:none;align-items:center;gap:12px}
+#travelWrap.show{display:flex}
+#travelText{font-size:12.5px;font-weight:700;white-space:nowrap}
+#travelTrack{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#travelFill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a5b4fc,#f0abfc)}
+#btnAbortTravel{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
+  border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* ---------- modals (galaxy map / help) ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  background:rgba(2,3,10,.72);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+#galaxyCard{width:min(1080px,95vw);max-height:93vh;display:grid;grid-template-columns:1fr 298px;overflow:hidden}
+#galLeft{padding:14px 14px 10px;min-width:0}
+#galLeft h2{font-size:16px;font-weight:900;letter-spacing:.04em}
+#galLeft .sub{font-size:11.5px;color:var(--muted);margin:2px 0 10px}
+#galaxyCanvas{width:100%;height:auto;display:block;border-radius:12px;background:#040612;cursor:pointer}
+#galRight{padding:18px;border-left:1px solid var(--border);overflow:auto}
+#galKick{font-size:10px;letter-spacing:.2em;font-weight:800}
+#galName{font-size:24px;font-weight:900;margin:4px 0 2px;line-height:1.1}
+#galMeta{font-size:12px;color:#7dd3fc;font-weight:700}
+#galDesc{font-size:12.5px;line-height:1.6;color:#c3caf0;margin:10px 0 12px}
+#galPlanets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.gchip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 9px}
+.gchip i{width:9px;height:9px;border-radius:50%;display:block}
+#btnGalWarp{width:100%;padding:12px;font-size:14px}
+#btnGalClose{width:100%;margin-top:8px}
+#helpCard{width:min(520px,94vw);max-height:92vh;overflow:auto;padding:22px 24px}
+#helpCard h2{font-size:20px;font-weight:900;margin-bottom:4px}
+#helpCard p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+#helpCard table{width:100%;border-collapse:collapse;font-size:13px}
+#helpCard td{padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);color:#c3caf0;line-height:1.45}
+#helpCard td:first-child{width:150px;color:#fff;font-weight:700}
+#helpCard b.key{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;white-space:nowrap}
+#btnHelpClose{width:100%;margin-top:16px}
+
+@media (max-height:820px){ #keysHint{display:none} }
+@media (max-width:1080px){
+  #mission{display:none}
+  #keysHint{display:none}
+}
+@media (max-width:860px){
+  #galaxyCard{grid-template-columns:1fr;overflow:auto}
+  #galRight{border-left:none;border-top:1px solid var(--border)}
+  #mapBox{display:none}
+}
+@media (max-width:640px){
+  #info{display:none}
+  #hud{width:calc(100vw - 32px)}
+  #warpBox{width:calc(100vw - 32px)}
+  #warpHint{display:none}
+}
+
+/* galaxy map view toggle */
+.galViewBtns{display:flex;gap:7px;margin:8px 0 9px}
+.galViewBtns button{border:1px solid var(--border);background:rgba(255,255,255,.06);color:#dbe1ff;
+  border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.galViewBtns button:hover{background:rgba(255,255,255,.14)}
+.galViewBtns button.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}

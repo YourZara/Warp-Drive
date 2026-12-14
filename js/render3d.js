@@ -1,0 +1,957 @@
+/* ============================================================
+   render3d.js — real-time 3D rendering on Canvas2D:
+   perspective projection, orbital camera, lit spheres with
+   rotating surface features, true 3D ring planes, asteroid
+   belts, starfield shell, warp streaks, and a low-poly
+   3D starship mesh with per-face lighting.
+   ============================================================ */
+let VW = window.innerWidth, VH = window.innerHeight;
+addEventListener('resize', ()=>{ VW=window.innerWidth; VH=window.innerHeight; });
+
+/* ---------- starfield shell (directions on a sphere) ---------- */
+const skyStars=[];
+(function(){
+  // generic stars
+  for(let i=0;i<1500;i++){
+    const u=Math.random()*2-1, th=Math.random()*TAU, s=Math.sqrt(1-u*u);
+    skyStars.push({x:s*Math.cos(th), y:u, z:s*Math.sin(th),
+      r:Math.random()*1.5+0.5, a:Math.random()*0.7+0.2, tw:Math.random()*TAU,
+      tint:Math.random()<0.12?'#ffd9a0':(Math.random()<0.2?'#a8c8ff':'#ffffff')});
+  }
+  // milky-way band: points concentrated near a tilted great circle
+  const n=V3.norm({x:0.35,y:1,z:0.22});
+  const u=V3.norm(V3.cross(n,{x:1,y:0,z:0}));
+  const v=V3.cross(n,u);
+  for(let i=0;i<700;i++){
+    const th=Math.random()*TAU;
+    const off=((Math.random()+Math.random()-1)*0.16);
+    let d=V3.add(V3.add(V3.scale(u,Math.cos(th)), V3.scale(v,Math.sin(th))), V3.scale(n,off));
+    d=V3.norm(d);
+    skyStars.push({x:d.x,y:d.y,z:d.z, r:Math.random()*1.1+0.4,
+      a:Math.random()*0.5+0.12, tw:Math.random()*TAU,
+      tint:Math.random()<0.25?'#cfe0ff':'#ffffff'});
+  }
+})();
+
+/* interstellar warp tunnel streaks */
+const tunnel=[];
+for(let i=0;i<240;i++) tunnel.push({ang:Math.random()*TAU, rad:Math.random()*900, speed:0.5+Math.random()*1.4, len:0.5+Math.random()});
+
+/* ---------- colour helpers ---------- */
+function shadeColor(hex, amt){ // amt -1..1
+  let r,g,b;
+  if(hex[0]==='#'){ const n=parseInt(hex.slice(1),16); r=(n>>16)&255; g=(n>>8)&255; b=n&255; }
+  else { r=g=b=200; }
+  if(amt>=0){ r+= (255-r)*amt; g+=(255-g)*amt; b+=(255-b)*amt; }
+  else { r*= (1+amt); g*=(1+amt); b*=(1+amt); }
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+/* ---------- camera ---------- */
+const camSmooth = {pos:V3.make(0,0,0), init:false};
+function focusTarget(){
+  const cam=G.cam;
+  if(cam.focus==='body' && G.selected) return bodyPos(G.selected);
+  if(cam.focus==='overview') return {x:0,y:0,z:0};
+  // ship: look slightly ahead of the ship's velocity
+  const lead = G.ship.warp>1.4 ? 0.30 : 0.12;
+  return V3.add(G.ship.pos, V3.scale(G.ship.vel, lead));
+}
+function updateCamera(dt){
+  const cam=G.cam;
+  const target=focusTarget();
+  if(!camSmooth.init || V3.len(V3.sub(target,camSmooth.pos))>4000){
+    camSmooth.pos=V3.clone(target); camSmooth.init=true;
+  } else {
+    const k=1-Math.pow(0.0001, dt); // smooth ~ fast catch-up
+    camSmooth.pos=V3.lerp(camSmooth.pos, target, clamp(k,0,1));
+  }
+  const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
+  const off={ x:cam.dist*cp*Math.sin(cam.yaw), y:cam.dist*sp, z:cam.dist*cp*Math.cos(cam.yaw) };
+  cam.pos=V3.add(camSmooth.pos, off);
+  cam.fwd=V3.norm(V3.sub(camSmooth.pos, cam.pos));
+  let right=V3.cross(cam.fwd,{x:0,y:1,z:0});
+  if(V3.len(right)<0.001) right=V3.cross(cam.fwd,{x:0,y:0,z:1});
+  cam.right=V3.norm(right);
+  cam.up=V3.cross(cam.right, cam.fwd);
+}
+let _focal=600;
+function project(p){
+  const cam=G.cam;
+  const dx=p.x-cam.pos.x, dy=p.y-cam.pos.y, dz=p.z-cam.pos.z;
+  const depth=dx*cam.fwd.x + dy*cam.fwd.y + dz*cam.fwd.z;
+  if(depth<2) return null;
+  const x=dx*cam.right.x + dy*cam.right.y + dz*cam.right.z;
+  const y=dx*cam.up.x + dy*cam.up.y + dz*cam.up.z;
+  const s=_focal/depth;
+  return {x:VW/2 + x*s, y:VH/2 - y*s, depth, s};
+}
+
+/* ---------- planet sphere ---------- */
+function drawPlanetSphere(p, pr, now){
+  const rPx=Math.max(pr.r, 1.1);
+  const star=parentStarOf(p);
+  const sp = star._proj;
+  let lx=0.6, ly=-0.7; // light direction in screen space (toward star)
+  if(sp){ const dx=sp.x-pr.x, dy=sp.y-pr.y, l=Math.hypot(dx,dy)||1; lx=dx/l; ly=dy/l; }
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rPx,0,TAU); ctx.clip();
+
+  // base terminator gradient (light side -> dark side)
+  const g=ctx.createLinearGradient(pr.x+lx*rPx, pr.y+ly*rPx, pr.x-lx*rPx*1.15, pr.y-ly*rPx*1.15);
+  g.addColorStop(0, shadeColor(p.color,0.5));
+  g.addColorStop(0.42, p.color);
+  g.addColorStop(1, p.dark);
+  ctx.fillStyle=g; ctx.fillRect(pr.x-rPx, pr.y-rPx, rPx*2, rPx*2);
+
+  // surface features in the planet's tilted frame
+  ctx.save();
+  ctx.translate(pr.x,pr.y); ctx.rotate(p.tilt||0);
+  const big = rPx>7;
+  if(p.bands){
+    const bands=['rgba(255,255,255,.20)','rgba(0,0,0,.13)','rgba(255,240,210,.16)','rgba(0,0,0,.10)','rgba(255,255,255,.12)','rgba(0,0,0,.15)'];
+    const bh=(rPx*2)/bands.length;
+    bands.forEach((c,i)=>{ ctx.fillStyle=c; ctx.fillRect(-rPx*1.05, -rPx+bh*i, rPx*2.1, bh); });
+    if(p.name==='Jupiter'){
+      const sx=Math.sin(p.rot*0.7)*rPx*0.45;
+      ctx.fillStyle='#d95f43';
+      ctx.beginPath(); ctx.ellipse(sx, rPx*0.32, rPx*0.30, rPx*0.16, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle='#e8836a';
+      ctx.beginPath(); ctx.ellipse(sx, rPx*0.32, rPx*0.17, rPx*0.08, 0, 0, TAU); ctx.fill();
+    }
+  }
+  if(big){
+    for(const spot of p.spots){
+      const lon=spot.lon+p.rot;
+      const cosL=Math.cos(lon);
+      if(cosL<=-0.15) continue; // on the far side
+      const sx=Math.sin(lon)*rPx*0.92;
+      const sy=spot.lat*rPx;
+      const sr=spot.size*rPx*(0.7+0.3*cosL);
+      if(p.feature==='earth'){
+        ctx.fillStyle='rgba(56,168,92,.88)';
+        ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx+sr*0.7,sy+sr*0.3,sr*0.55,0,TAU); ctx.fill();
+      } else if(p.feature==='earthlike'){
+        ctx.fillStyle=spot.dark?'rgba(46,110,70,.55)':'rgba(190,170,120,.4)';
+        ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
+      } else if(p.feature==='venus'){
+        ctx.strokeStyle='rgba(255,240,200,.4)'; ctx.lineWidth=Math.max(1,sr*0.4);
+        ctx.beginPath(); ctx.arc(0,sy,rPx*0.85,0.4,2.4); ctx.stroke();
+      } else if(p.feature==='neptune'||p.feature==='ice'){
+        ctx.fillStyle=spot.dark?'rgba(8,16,70,.45)':'rgba(255,255,255,.5)';
+        ctx.beginPath(); ctx.ellipse(sx,sy,sr*1.4,sr*0.5,0.3,0,TAU); ctx.fill();
+      } else { // rocky / mercury / mars craters & patches
+        ctx.fillStyle=spot.dark?'rgba(0,0,0,.20)':'rgba(255,255,255,.13)';
+        ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
+        if(p.feature==='mercury'||p.feature==='rocky'){
+          ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.lineWidth=Math.max(0.7,sr*0.16);
+          ctx.beginPath(); ctx.arc(sx,sy,sr,Math.PI*1.1,Math.PI*1.8); ctx.stroke();
+        }
+      }
+    }
+    if(p.feature==='earth'||p.feature==='earthlike'){
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.beginPath(); ctx.ellipse(0,-rPx*0.9,rPx*0.4,rPx*0.17,0,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,rPx*0.92,rPx*0.33,rPx*0.14,0,0,TAU); ctx.fill();
+    }
+    if(p.feature==='mars'){
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      ctx.beginPath(); ctx.ellipse(0,-rPx*0.93,rPx*0.3,rPx*0.13,0,0,TAU); ctx.fill();
+    }
+    if(p.feature==='earth'){
+      ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=Math.max(0.8,rPx*0.07);
+      for(let i=-1;i<2;i++){ ctx.beginPath(); ctx.arc(0,i*rPx*0.38,rPx*0.9,0.5,2.1); ctx.stroke(); }
+    }
+  }
+  ctx.restore(); // tilt frame
+
+  // night-side shading
+  const sh=ctx.createLinearGradient(pr.x+lx*rPx*0.9, pr.y+ly*rPx*0.9, pr.x-lx*rPx*0.35, pr.y-ly*rPx*0.35);
+  sh.addColorStop(0.52,'rgba(0,0,8,0)');
+  sh.addColorStop(1,'rgba(0,0,10,.5)');
+  ctx.fillStyle=sh; ctx.fillRect(pr.x-rPx,pr.y-rPx,rPx*2,rPx*2);
+  ctx.restore();
+
+  // atmosphere rim
+  ctx.save();
+  const rim=ctx.createRadialGradient(pr.x,pr.y,rPx*0.82,pr.x,pr.y,rPx*1.06);
+  rim.addColorStop(0,'rgba(0,0,0,0)');
+  rim.addColorStop(1, shadeColor(p.color,0.15).replace('rgb','rgba').replace(')',',0.28)'));
+  ctx.fillStyle=rim;
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rPx*1.06,0,TAU); ctx.fill();
+  ctx.restore();
+}
+
+/* rings drawn as true 3D circle bands in the planet's orbital plane */
+function ringPasses(p, pr){
+  const bands = p.name==='Uranus' ? [1.45,1.65,1.85] : [1.35,1.62,1.9,2.15,2.38];
+  const col = p.ringColor || '214,190,145';
+  const back=[], front=[];
+  for(let bi=0;bi<bands.length;bi++){
+    const fr=bands[bi], rr=p.r*fr;
+    ctx.lineWidth=Math.max(1, pr.r*0.15);
+    ctx.strokeStyle=`rgba(${col},${p.name==='Uranus'?0.55:0.7-bi*0.07})`;
+    let prev=null;
+    for(let i=0;i<=56;i++){
+      const t=i/56*TAU, ca=Math.cos(t)*rr, sa=Math.sin(t)*rr;
+      const w={x:p.x+p.e1[0]*ca+p.e2[0]*sa, y:p.y+p.e1[1]*ca+p.e2[1]*sa, z:p.z+p.e1[2]*ca+p.e2[2]*sa};
+      const s=project(w);
+      if(s && prev){
+        const segDepth=(s.depth+prev.depth)/2;
+        (segDepth>pr.depth?back:front).push({a:prev,b:s,col:ctx.strokeStyle,w:ctx.lineWidth});
+      }
+      prev=s;
+    }
+  }
+  return {back, front};
+}
+function drawRingSegs(segs){
+  ctx.lineCap='round';
+  for(const sg of segs){
+    ctx.strokeStyle=sg.col; ctx.lineWidth=sg.w;
+    ctx.beginPath(); ctx.moveTo(sg.a.x,sg.a.y); ctx.lineTo(sg.b.x,sg.b.y); ctx.stroke();
+  }
+}
+
+/* ---------- star drawing ---------- */
+function drawStarBody(s, pr, now){
+  const rPx=Math.max(pr.r,2);
+  const pulse=1+Math.sin(now*0.002+s.phase*3)*0.02;
+  const R=rPx*pulse;
+  if(s.blackHole){
+    // ambient glow from the infalling disk
+    const halo=ctx.createRadialGradient(pr.x,pr.y,R*0.6,pr.x,pr.y,R*3.4);
+    halo.addColorStop(0,'rgba(255,150,60,.30)');
+    halo.addColorStop(0.5,'rgba(255,100,30,.10)');
+    halo.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=halo;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*3.4,0,TAU); ctx.fill();
+    // the event horizon: a perfect black disc
+    ctx.fillStyle='#000000';
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
+    // photon ring
+    ctx.strokeStyle='#ffd9a0'; ctx.lineWidth=Math.max(1.5,R*0.14);
+    ctx.shadowColor='#ff9a3d'; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.08,0,TAU); ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=Math.max(0.8,R*0.05);
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.18,0,TAU); ctx.stroke();
+    return;
+  }
+  const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*4.4);
+  g.addColorStop(0, s.color);
+  g.addColorStop(0.16, s.glow+'cc');
+  g.addColorStop(0.38, s.glow+'55');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,R*4.4,0,TAU); ctx.fill();
+  const sg=ctx.createRadialGradient(pr.x-R*0.3,pr.y-R*0.3,R*0.1,pr.x,pr.y,R);
+  sg.addColorStop(0,'#ffffff');
+  sg.addColorStop(0.35,s.color);
+  sg.addColorStop(1,shadeColor(s.color,-0.35));
+  ctx.fillStyle=sg;
+  ctx.shadowColor=s.glow; ctx.shadowBlur=26;
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
+  ctx.shadowBlur=0;
+}
+
+/* ---------- major-site scenery: nebula gas, cluster stars,
+   black-hole accretion disk, pulsar beams ---------- */
+function drawSiteExtras(now){
+  const sys=G.system;
+  if(!sys || !sys.siteKind) return;
+
+  if(sys.gasClouds){
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(const c of sys.gasClouds){
+      const pr=project({x:c.x,y:c.y,z:c.z});
+      if(!pr || pr.x<-360 || pr.x>VW+360 || pr.y<-360 || pr.y>VH+360) continue;
+      const rr=clamp(c.r*pr.s, 10, 340);
+      const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,rr);
+      g.addColorStop(0,`rgba(${c.col},${c.a})`);
+      g.addColorStop(1,`rgba(${c.col},0)`);
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if(sys.clusterStars){
+    for(const cs of sys.clusterStars){
+      const pr=project({x:cs.x,y:cs.y,z:cs.z});
+      if(!pr || pr.x<-10 || pr.x>VW+10 || pr.y<-10 || pr.y>VH+10) continue;
+      cs.tw+=0.015;
+      ctx.globalAlpha=clamp(cs.a*(0.7+0.3*Math.sin(cs.tw)),0,1);
+      ctx.fillStyle=cs.tint;
+      ctx.beginPath();
+      ctx.arc(pr.x,pr.y,clamp(cs.r*pr.s,0.6,3),0,TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  if(sys.diskParticles){
+    const c0=sys.stars.find(s=>s.blackHole)||sys.stars[0];
+    const ctr={x:c0.x,y:c0.y,z:c0.z};
+    const e1=sys.diskE1, e2=sys.diskE2;
+    const nrm=sys.diskNormal||[0,1,0];
+    const camP=G.cam.pos;
+    const posOf=(dp,ang)=>{
+      const ca=Math.cos(ang)*dp.r, sa=Math.sin(ang)*dp.r;
+      const dy=dp.dy||0;
+      return {
+        x:ctr.x+e1[0]*ca+e2[0]*sa+nrm[0]*dy,
+        y:ctr.y+e1[1]*ca+e2[1]*sa+nrm[1]*dy,
+        z:ctr.z+e1[2]*ca+e2[2]*sa+nrm[2]*dy};
+    };
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.lineCap='round';
+    for(const dp of sys.diskParticles){
+      const ang=dp.ang + now*0.00042*(170/dp.r);
+      const wp=posOf(dp,ang);
+      const pr=project(wp);
+      if(!pr || pr.x<-10 || pr.x>VW+10 || pr.y<-10 || pr.y>VH+10) continue;
+      // orbital velocity direction (tangent) vs direction to camera → Doppler beaming
+      const sa=Math.sin(ang), ca=Math.cos(ang);
+      const tang={
+        x:-sa*e1[0]+ca*e2[0],
+        y:-sa*e1[1]+ca*e2[1],
+        z:-sa*e1[2]+ca*e2[2]};
+      const toCam=V3.norm(V3.sub(camP,wp));
+      const dop=V3.dot(tang,toCam); // >0 approaching (bright, blue-shifted), <0 receding (dim, red)
+      // temperature colour by radius: white-hot inner edge → orange → deep red
+      let col;
+      if(dp.r<135) col='255,244,224';
+      else if(dp.r<210) col='255,186,110';
+      else if(dp.r<300) col='255,128,58';
+      else col='214,74,38';
+      const bright=clamp(0.36+(dp.r<135?0.5:0.25)+dop*0.7, 0.10, 1.15);
+      const fadeOuter=clamp(1-(dp.r-96)/330,0.2,1);
+      const alpha=clamp(fadeOuter*bright,0.05,1);
+      // short streak along the orbit — flowing plasma, not static dots
+      const prPrev=project(posOf(dp,ang-0.14));
+      ctx.strokeStyle=`rgba(${col},${alpha})`;
+      ctx.lineWidth=clamp(dp.size*pr.s*0.55,0.7,3.2);
+      ctx.beginPath();
+      if(prPrev){ ctx.moveTo(prPrev.x,prPrev.y); ctx.lineTo(pr.x,pr.y); }
+      else { ctx.moveTo(pr.x,pr.y); ctx.lineTo(pr.x+0.1,pr.y+0.1); }
+      ctx.stroke();
+      // relativistic beaming glint on the approaching side
+      if(dop>0.35){
+        ctx.fillStyle=`rgba(210,228,255,${(dop-0.35)*0.85*alpha})`;
+        ctx.beginPath();
+        ctx.arc(pr.x,pr.y,clamp(dp.size*pr.s*0.5,0.7,3),0,TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha=1;
+
+    /* lensed far-side disk halo (arcs bent over & under the shadow) + polar jets */
+    const bhPr=c0._proj;
+    if(bhPr){
+      const a1=project({x:ctr.x+e1[0]*280,y:ctr.y+e1[1]*280,z:ctr.z+e1[2]*280});
+      const a2=project({x:ctr.x+e2[0]*280,y:ctr.y+e2[1]*280,z:ctr.z+e2[2]*280});
+      const nEnd=project({x:ctr.x+nrm[0]*160,y:ctr.y+nrm[1]*160,z:ctr.z+nrm[2]*160});
+      if(a1&&a2&&nEnd){
+        const ax={x:a1.x-bhPr.x,y:a1.y-bhPr.y}, bx={x:a2.x-bhPr.x,y:a2.y-bhPr.y};
+        let nx=nEnd.x-bhPr.x, ny=nEnd.y-bhPr.y;
+        const nl=Math.hypot(nx,ny)||1; nx/=nl; ny/=nl;
+        ctx.save();
+        ctx.globalCompositeOperation='lighter';
+        for(const sgn of [1,-1]){
+          ctx.strokeStyle=sgn>0?'rgba(255,178,102,.32)':'rgba(255,140,70,.24)';
+          ctx.lineWidth=Math.max(2,bhPr.r*0.3);
+          ctx.shadowColor='#ff9a3d'; ctx.shadowBlur=14;
+          ctx.beginPath();
+          for(let i=0;i<=40;i++){
+            const t=i/40*TAU;
+            const px=bhPr.x+nx*bhPr.r*0.95*sgn+ax.x*Math.cos(t)*0.52+bx.x*Math.sin(t)*0.52;
+            const py=bhPr.y+ny*bhPr.r*0.95*sgn+ax.y*Math.cos(t)*0.52+bx.y*Math.sin(t)*0.52;
+            if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.shadowBlur=0;
+        // relativistic jets along the disk axis (the approaching jet is brighter)
+        const jetLen=1150;
+        const flicker=0.85+Math.sin(now*0.004)*0.15;
+        for(const sgn of [1,-1]){
+          const end=project({x:ctr.x+nrm[0]*jetLen*sgn,y:ctr.y+nrm[1]*jetLen*sgn,z:ctr.z+nrm[2]*jetLen*sgn});
+          if(!end) continue;
+          const toward=sgn*(nrm[0]*(camP.x-ctr.x)+nrm[1]*(camP.y-ctr.y)+nrm[2]*(camP.z-ctr.z));
+          const ja=(toward>0?0.5:0.2)*flicker;
+          const lg=ctx.createLinearGradient(bhPr.x,bhPr.y,end.x,end.y);
+          lg.addColorStop(0,`rgba(190,230,255,${ja})`);
+          lg.addColorStop(1,'rgba(190,230,255,0)');
+          ctx.strokeStyle=lg;
+          ctx.lineWidth=Math.max(2,bhPr.r*0.35);
+          ctx.lineCap='round';
+          ctx.beginPath(); ctx.moveTo(bhPr.x,bhPr.y); ctx.lineTo(end.x,end.y); ctx.stroke();
+        }
+      }
+    }
+  }
+
+  if(sys.siteKind==='pulsar'){
+    const ps=sys.stars.find(s=>s.pulsar) || sys.stars[0];
+    const pr=ps._proj;
+    if(pr){
+      ctx.save();
+      ctx.translate(pr.x,pr.y);
+      ctx.rotate(now*0.0011);
+      for(const dir of [-1,1]){
+        const lg=ctx.createLinearGradient(0,0,dir*340,0);
+        lg.addColorStop(0,'rgba(170,225,255,.34)');
+        lg.addColorStop(1,'rgba(170,225,255,0)');
+        ctx.fillStyle=lg;
+        ctx.beginPath();
+        ctx.moveTo(dir*10,-5);
+        ctx.lineTo(dir*340,-26);
+        ctx.lineTo(dir*340,26);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------- other-system sky markers: every destination glows
+   in its own colour in the direction it lies. Fly/warp toward a
+   marker and it grows — hold warp aligned with it to travel there
+   manually (main.js handles the progress & arrival). ---------- */
+function drawDestMarkers(now){
+  if(G.mode!=='system' || !G.system) return;
+  const ship=G.ship;
+  ctx.save();
+  ctx.textAlign='center';
+  for(const dest of allDestinations()){
+    if(dest.id===G.systemId) continue;
+    const dir=destDirection(dest);
+    if(!dir) continue;
+    const far={x:ship.pos.x+dir.x*5200, y:ship.pos.y+dir.y*5200, z:ship.pos.z+dir.z*5200};
+    const pr=project(far);
+    const prog=(G.manualWarp && G.manualWarp.id===dest.id)?G.manualWarp.pct:0;
+    const aligned=prog>0.01;
+    const col=dest.stars[0].glow||dest.stars[0].color||'#ffffff';
+    let mx,my,edge=false;
+    if(pr && pr.x>-60 && pr.x<VW+60 && pr.y>-40 && pr.y<VH+40){
+      mx=pr.x; my=pr.y;
+      if(mx<54||mx>VW-54||my<64||my>VH-54){ edge=true; mx=clamp(mx,54,VW-54); my=clamp(my,64,VH-54); }
+    } else {
+      // behind the camera (or far off-axis): bearing indicator at the screen edge
+      const rel=V3.sub(far,G.cam.pos);
+      const bx=V3.dot(rel,G.cam.right), by=-V3.dot(rel,G.cam.up);
+      const bl=Math.hypot(bx,by)||1;
+      const rr=Math.min(VW,VH)/2-58;
+      mx=VW/2 + bx/bl*rr;
+      my=VH/2 + by/bl*rr;
+      edge=true;
+    }
+    const pulse=Math.sin(now*0.004+dest.gx*0.37)*1.6;
+    const rr2=Math.max(dest.siteKind?10:8, 9+prog*30+pulse);
+    ctx.save();
+    ctx.globalAlpha=edge?0.62:0.95;
+    // glow core
+    ctx.fillStyle=col;
+    ctx.shadowColor=col; ctx.shadowBlur=aligned?26:16;
+    if(dest.siteKind){
+      ctx.translate(mx,my); ctx.rotate(Math.PI/4);
+      const s2=rr2*0.72;
+      ctx.fillRect(-s2,-s2,s2*2,s2*2);
+      ctx.translate(-mx,-my); ctx.rotate(-Math.PI/4);
+    } else {
+      ctx.beginPath(); ctx.arc(mx,my,rr2*0.62,0,TAU); ctx.fill();
+      // sparkle cross
+      ctx.strokeStyle=col; ctx.lineWidth=1.2;
+      ctx.beginPath();
+      ctx.moveTo(mx-rr2*1.7,my); ctx.lineTo(mx-rr2*0.8,my);
+      ctx.moveTo(mx+rr2*0.8,my); ctx.lineTo(mx+rr2*1.7,my);
+      ctx.moveTo(mx,my-rr2*1.7); ctx.lineTo(mx,my-rr2*0.8);
+      ctx.moveTo(mx,my+rr2*0.8); ctx.lineTo(mx,my+rr2*1.7);
+      ctx.stroke();
+    }
+    ctx.shadowBlur=0;
+    // manual-warp progress ring
+    if(aligned){
+      ctx.strokeStyle='rgba(255,255,255,.9)';
+      ctx.lineWidth=3;
+      ctx.beginPath();
+      ctx.arc(mx,my,rr2+10,-Math.PI/2,-Math.PI/2+prog*TAU);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.25)';
+      ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(mx,my,rr2+10,0,TAU); ctx.stroke();
+    }
+    // edge direction arrow
+    if(edge){
+      const ang=Math.atan2(my-VH/2, mx-VW/2);
+      ctx.save();
+      ctx.translate(mx,my); ctx.rotate(ang);
+      ctx.fillStyle=col;
+      ctx.beginPath();
+      ctx.moveTo(rr2+13,0); ctx.lineTo(rr2+2,-6); ctx.lineTo(rr2+2,6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    // labels (toggleable via 🏷 button — off by default to avoid sky clutter)
+    if(G.destNames){
+      const nm=dest.name.split('—')[0].trim();
+      ctx.font='700 11.5px system-ui, sans-serif';
+      const lyTxt=dest.ly===0?'home':(dest.ly>=1000?(dest.ly/1000).toFixed(dest.ly>=10000?0:1)+'k ly':dest.ly+' ly');
+      ctx.fillStyle='rgba(0,0,0,.6)';
+      ctx.fillText(nm, mx+1, my-rr2-14);
+      ctx.fillStyle=aligned?'#ffffff':col;
+      ctx.fillText(nm, mx, my-rr2-15);
+      ctx.font='600 10px system-ui, sans-serif';
+      ctx.fillStyle='rgba(200,212,245,.85)';
+      ctx.fillText(aligned?`warp ${Math.round(prog*100)}% · keep heading`:(edge?'off-axis · turn to face it':lyTxt), mx, my+rr2+16);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 3D ship mesh ---------- */
+const SHIP_VERTS=[
+  [21,0,0],[2,4.5,0],[2,-4.5,0],[-17,3,0],[-17,-3,0],
+  [-3,0,-8],[-3,0,8],[-19,0,-27],[-19,0,27],[-7,1,-14],[-7,1,14],
+  [-2,3.6,-16],[-22,3.6,-16],[-2,3.6,16],[-22,3.6,16],
+  [-3,-2,-7],[-3,-2,7],[-2,0.8,-16],[-22,0.8,-16],[-2,0.8,16],[-22,0.8,16],
+  [12,2.8,0]
+];
+const SHIP_FACES=[
+  // hull top & bottom
+  [0,5,1,'#e9efff'],[0,1,6,'#d3ddef'],[0,2,5,'#aebadd'],[0,6,2,'#c2cdec'],
+  [1,3,5,'#dbe4f7'],[1,6,3,'#ccd8f0'],[2,15,4,'#8fa1c4'],[2,4,16,'#9db0d2'],
+  [1,5,3,'#e2eaf9'],[1,3,6,'#d6e0f3'],[2,4,15,'#97a9cc'],[2,16,4,'#a5b6d6'],
+  // wings (top faces)
+  [5,9,7,'#7d8fc0'],[5,7,3,'#6d7fb2'],[6,8,10,'#7d8fc0'],[6,3,8,'#6d7fb2'],
+  // wings (underside)
+  [5,7,9,'#57679a'],[6,10,8,'#57679a'],
+  // nacelles: top, outer, underside (left z-, right z+)
+  [11,12,18,'#aebadd'],[11,18,17,'#aebadd'],[11,17,9,'#8fa1c4'],
+  [13,19,14,'#aebadd'],[13,14,20,'#aebadd'],[13,10,19,'#8fa1c4'],
+  // canopy
+  [21,9,10,'#67e8f9']
+];
+function shipBasis(){
+  const F=V3.norm(G.ship.heading);
+  const upRef = Math.abs(F.y)>0.92 ? {x:0,y:0,z:1} : {x:0,y:1,z:0};
+  const R=V3.norm(V3.cross(F,upRef));
+  const U=V3.cross(R,F);
+  return {F,R,U};
+}
+function shipWorldPoint(local, basis){
+  const p=G.ship.pos;
+  return {
+    x:p.x + basis.F.x*local[0] + basis.U.x*local[1] + basis.R.x*local[2],
+    y:p.y + basis.F.y*local[0] + basis.U.y*local[1] + basis.R.y*local[2],
+    z:p.z + basis.F.z*local[0] + basis.U.z*local[1] + basis.R.z*local[2]
+  };
+}
+function nearestStarPos(){
+  let best=null, bd=Infinity;
+  for(const s of G.system.stars){
+    const d=V3.len(V3.sub({x:s.x,y:s.y,z:s.z},G.ship.pos));
+    if(d<bd){ bd=d; best={x:s.x,y:s.y,z:s.z}; }
+  }
+  return best||{x:0,y:0,z:0};
+}
+function drawShip(now){
+  const ship=G.ship, basis=shipBasis();
+  const verts=SHIP_VERTS.map(v=>shipWorldPoint(v,basis));
+  const projs=verts.map(project);
+  const warp01=warpNorm(ship.warp);
+
+  // warp trail: long glowing ribbon (sampled by distance in main.js)
+  if(ship.trail.length>1){
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+    const pts=ship.trail.map(tp=>project(tp));
+    const hot=ship.warp>1.5;
+    // wide soft under-glow pass
+    ctx.strokeStyle=hot?'rgba(56,189,248,.15)':'rgba(251,191,36,.12)';
+    ctx.lineWidth=hot?9:5;
+    ctx.shadowColor=hot?'#38bdf8':'#f59e0b'; ctx.shadowBlur=10;
+    ctx.beginPath();
+    let pen=false;
+    for(const s of pts){
+      if(s){ if(!pen){ctx.moveTo(s.x,s.y);pen=true;} else ctx.lineTo(s.x,s.y); }
+      else pen=false;
+    }
+    ctx.stroke();
+    // bright core, tapering toward the tail
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1], b=pts[i];
+      if(!a||!b) continue;
+      const t=i/pts.length;
+      ctx.strokeStyle=hot?`rgba(170,225,255,${0.15+t*0.8})`:`rgba(255,205,120,${0.12+t*0.65})`;
+      ctx.lineWidth=0.6+t*(hot?3.2:2.2);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // warp bubble along heading (screen ellipse)
+  const noseP=projs[0], tailP=projs[3];
+  if(ship.warp>1.05 && noseP && tailP){
+    const cx=(noseP.x+tailP.x)/2, cy=(noseP.y+tailP.y)/2;
+    const ang=Math.atan2(noseP.y-tailP.y, noseP.x-tailP.x);
+    const len=Math.hypot(noseP.x-tailP.x,noseP.y-tailP.y)||20;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(ang);
+    const brx=len*(0.95+warp01*0.7), bry=brx*0.52;
+    const bg=ctx.createRadialGradient(0,0,brx*0.3,0,0,brx);
+    bg.addColorStop(0,'rgba(80,180,255,0)');
+    bg.addColorStop(0.85,`rgba(90,190,255,${0.10+warp01*0.20})`);
+    bg.addColorStop(0.97,`rgba(160,225,255,${0.35+warp01*0.42})`);
+    bg.addColorStop(1,'rgba(160,225,255,0)');
+    ctx.fillStyle=bg;
+    ctx.beginPath(); ctx.ellipse(0,0,brx,bry,0,0,TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // engine glow at nacelle tails
+  if(ship.warp>1.2){
+    for(const idx of [12,14]){
+      const s=projs[idx]; if(!s) continue;
+      const gr=6+warp01*14;
+      const gg=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,gr*2.2);
+      gg.addColorStop(0,'rgba(200,240,255,.95)');
+      gg.addColorStop(0.4,'rgba(110,200,255,.55)');
+      gg.addColorStop(1,'rgba(110,200,255,0)');
+      ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(s.x,s.y,gr*2.2,0,TAU); ctx.fill();
+    }
+  }
+  // impulse flame
+  if(ship.thrusting && ship.warp<2 && noseP && tailP){
+    const back=projs[4]||tailP;
+    const dx=back.x-noseP.x, dy=back.y-noseP.y, l=Math.hypot(dx,dy)||1;
+    const fl=14+Math.random()*10;
+    const tip={x:back.x+dx/l*fl, y:back.y+dy/l*fl};
+    const fg=ctx.createLinearGradient(back.x,back.y,tip.x,tip.y);
+    fg.addColorStop(0,'rgba(255,255,255,.95)'); fg.addColorStop(0.35,'rgba(255,170,60,.9)'); fg.addColorStop(1,'rgba(255,80,20,0)');
+    ctx.fillStyle=fg;
+    ctx.beginPath();
+    ctx.moveTo(back.x-dy/l*3, back.y+dx/l*3);
+    ctx.lineTo(tip.x,tip.y);
+    ctx.lineTo(back.x+dy/l*3, back.y-dx/l*3);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // faces, painter-sorted far -> near, lit by nearest star
+  const lightPos=nearestStarPos();
+  const faces=[];
+  for(const f of SHIP_FACES){
+    const a=projs[f[0]], b=projs[f[1]], c=projs[f[2]];
+    if(!a||!b||!c) continue;
+    const A=verts[f[0]],B=verts[f[1]],C=verts[f[2]];
+    const n=V3.norm(V3.cross(V3.sub(B,A),V3.sub(C,A)));
+    const centroid={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3,z:(A.z+B.z+C.z)/3};
+    const ld=V3.norm(V3.sub(lightPos,centroid));
+    const diff=Math.abs(V3.dot(n,ld));
+    faces.push({pts:[a,b,c], depth:(a.depth+b.depth+c.depth)/3,
+      col:shadeColor(f[3], -0.55+diff*0.62)});
+  }
+  faces.sort((p,q)=>q.depth-p.depth);
+  for(const fc of faces){
+    ctx.fillStyle=fc.col;
+    ctx.strokeStyle='rgba(8,12,28,.4)'; ctx.lineWidth=0.7;
+    ctx.beginPath();
+    ctx.moveTo(fc.pts[0].x,fc.pts[0].y);
+    ctx.lineTo(fc.pts[1].x,fc.pts[1].y);
+    ctx.lineTo(fc.pts[2].x,fc.pts[2].y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // canopy highlight
+  const can=projs[21];
+  if(can){
+    ctx.save(); ctx.translate(can.x,can.y);
+    ctx.fillStyle='rgba(140,240,255,.95)';
+    ctx.shadowColor='#67e8f9'; ctx.shadowBlur=10;
+    ctx.beginPath(); ctx.ellipse(0,0,Math.max(2,can.s*3.2),Math.max(1.2,can.s*1.8),0,0,TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // distant marker diamond when ship is tiny on screen
+  const mid=(noseP&&tailP)?{x:(noseP.x+tailP.x)/2,y:(noseP.y+tailP.y)/2}:null;
+  const shipLen=(noseP&&tailP)?Math.hypot(noseP.x-tailP.x,noseP.y-tailP.y):999;
+  if(mid && shipLen<34){
+    const rr=13+Math.sin(now*0.006)*2;
+    ctx.save(); ctx.translate(mid.x,mid.y); ctx.rotate(Math.PI/4);
+    ctx.strokeStyle= ship.warp>1.5?'#7dd3fc':'#fbbf24'; ctx.lineWidth=1.6;
+    ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=7;
+    ctx.strokeRect(-rr/1.4,-rr/1.4,rr*1.43,rr*1.43);
+    ctx.restore();
+  }
+  // nav blink at ship centre
+  const centre=project(ship.pos);
+  if(centre && Math.sin(now*0.009)>0.55){
+    ctx.fillStyle='#ff6b6b';
+    ctx.beginPath(); ctx.arc(centre.x,centre.y-4,1.6,0,TAU); ctx.fill();
+  }
+  return centre;
+}
+
+/* ---------- main render ---------- */
+function render(now){
+  const cam=G.cam, ship=G.ship;
+  const warp01=warpNorm(ship.warp);
+  const fov=(cam.fov + (G.mode==='travel'?14:warp01*9)) * Math.PI/180;
+  _focal=(VH*0.5)/Math.tan(fov/2);
+
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#02020a'; ctx.fillRect(0,0,VW,VH);
+
+  /* nebula backdrop tinted by camera direction (parallax) */
+  ctx.save();
+  const nbx=Math.sin(cam.yaw)*120, nby=Math.sin(cam.pitch)*-80;
+  const nebs=[
+    [VW*0.25+nbx, VH*0.32+nby, Math.max(VW,VH)*0.42,'rgba(76,29,149,0.10)'],
+    [VW*0.78+nbx*0.6, VH*0.68+nby*0.5, Math.max(VW,VH)*0.5,'rgba(8,145,178,0.08)'],
+    [VW*0.55-nbx*0.8, VH*0.10-nby, Math.max(VW,VH)*0.34,'rgba(190,24,93,0.05)'],
+  ];
+  for(const [x,y,r,c] of nebs){
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,c); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+  }
+  ctx.restore();
+
+  /* starfield shell */
+  const camVel = cam.focus==='ship' ? ship.vel : {x:0,y:0,z:0};
+  const camSpeed=V3.len(camVel);
+  // black-hole lensing setup: bending of background light around the hole
+  const bhStar=G.system?blackHoleOf(G.system):null;
+  let bhP=null, bhRpx=0, bhLensR=0;
+  if(bhStar){
+    const pr0=project({x:bhStar.x,y:bhStar.y,z:bhStar.z});
+    if(pr0){ bhP=pr0; bhRpx=bhStar.size*pr0.s; bhLensR=Math.max(135,bhRpx*7); }
+  }
+  ctx.lineCap='round';
+  for(const s of skyStars){
+    const px=cam.pos.x+s.x*8000, py=cam.pos.y+s.y*8000, pz=cam.pos.z+s.z*8000;
+    const pr=project({x:px,y:py,z:pz});
+    if(!pr) continue;
+    if(pr.x<-40||pr.x>VW+40||pr.y<-40||pr.y>VH+40) continue;
+    let sx=pr.x, sy=pr.y;
+    if(bhP){
+      const dx=sx-bhP.x, dy=sy-bhP.y, d=Math.hypot(dx,dy);
+      if(d<bhLensR && d>1){
+        const fall=1-d/bhLensR;
+        const push=fall*fall*bhRpx*2.4;
+        const ux=dx/d, uy=dy/d, tx=-uy, ty=ux;
+        sx+=ux*push*0.55 + tx*push*0.85;   // outward + tangential deflection
+        sy+=uy*push*0.55 + ty*push*0.85;
+      }
+    }
+    s.tw+=0.02;
+    ctx.globalAlpha=clamp(s.a*(0.65+0.35*Math.sin(s.tw)),0,1);
+    if(camSpeed>60 && ship.warp>1.4){
+      const streak=clamp(camSpeed*0.045*Math.min(ship.warp,30),18,2800);
+      const ux=camVel.x/camSpeed, uy=camVel.y/camSpeed, uz=camVel.z/camSpeed;
+      const end=project({x:px-ux*streak, y:py-uy*streak, z:pz-uz*streak});
+      if(end){
+        ctx.strokeStyle=s.tint; ctx.lineWidth=Math.max(0.7,s.r*0.7);
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(end.x,end.y); ctx.stroke();
+        continue;
+      }
+    }
+    ctx.fillStyle=s.tint;
+    ctx.beginPath(); ctx.arc(sx,sy,s.r,0,TAU); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // Einstein ring: lensed light of distant stars smeared into a ring
+  if(bhP && bhP.x>-220 && bhP.x<VW+220 && bhP.y>-220 && bhP.y<VH+220){
+    ctx.save();
+    ctx.strokeStyle='rgba(170,205,255,.20)';
+    ctx.lineWidth=1.4;
+    ctx.setLineDash([6,9]);
+    ctx.lineDashOffset=-now*0.01;
+    ctx.beginPath(); ctx.arc(bhP.x,bhP.y,bhRpx*2.15,0,TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  if(G.mode==='travel'){
+    /* interstellar tunnel */
+    const cx=VW/2, cy=VH/2, maxR=Math.hypot(VW,VH)*0.62;
+    const dtF=0.016;
+    for(const t of tunnel){
+      t.rad += t.speed*900*dtF*(0.7+warp01);
+      if(t.rad>maxR){ t.rad=Math.random()*80; t.ang=Math.random()*TAU; t.len=0.5+Math.random(); }
+      const x1=cx+Math.cos(t.ang)*t.rad, y1=cy+Math.sin(t.ang)*t.rad;
+      const ll=t.len*(10+t.rad*0.12);
+      const x2=cx+Math.cos(t.ang)*(t.rad+ll), y2=cy+Math.sin(t.ang)*(t.rad+ll);
+      ctx.strokeStyle=`rgba(170,220,255,${clamp(t.rad/maxR,0.06,0.9)})`;
+      ctx.lineWidth=1+ (t.rad/maxR)*2.2;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,190);
+    cg.addColorStop(0,'rgba(190,230,255,.55)'); cg.addColorStop(1,'rgba(190,230,255,0)');
+    ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(cx,cy,190,0,TAU); ctx.fill();
+    return;
+  }
+
+  const sys=G.system; if(!sys) return;
+
+  /* collect bodies */
+  G.screenBodies.length=0;
+  const drawables=[];
+  for(const s of sys.stars){
+    const pr=project({x:s.x,y:s.y,z:s.z}); if(!pr) continue;
+    pr.r=s.size*pr.s;
+    s._proj=pr;
+    const rec={body:s, x:pr.x,y:pr.y,r:pr.r,depth:pr.depth,star:true};
+    drawables.push(rec); G.screenBodies.push(rec);
+  }
+  for(const p of sys.planets){
+    const pr=project({x:p.x,y:p.y,z:p.z}); if(!pr) continue;
+    pr.r=p.r*pr.s;
+    p._proj=pr;
+    const rec={body:p, x:pr.x,y:pr.y,r:pr.r,depth:pr.depth,star:false};
+    drawables.push(rec); G.screenBodies.push(rec);
+  }
+
+  /* major-site scenery (behind bodies) */
+  drawSiteExtras(now);
+
+  /* orbit lines (3D) */
+  for(const p of sys.planets){
+    const parent = p.parent<0?{x:0,y:0,z:0}:starPosOf(sys,p.parent);
+    const isSel=G.selected===p, isAuto=G.autopilot===p;
+    ctx.strokeStyle= isAuto?'rgba(125,211,252,.8)':(isSel?p.color:'rgba(255,255,255,.14)');
+    ctx.globalAlpha=isSel||isAuto?0.85:1;
+    ctx.lineWidth=isSel||isAuto?1.6:1;
+    if(!(isSel||isAuto)) ctx.setLineDash([5,6]);
+    ctx.beginPath();
+    let pen=false;
+    for(let i=0;i<=72;i++){
+      const a=i/72*TAU, ca=Math.cos(a)*p.orbit, sa=Math.sin(a)*p.orbit;
+      const s=project({
+        x:parent.x+p.e1[0]*ca+p.e2[0]*sa,
+        y:parent.y+p.e1[1]*ca+p.e2[1]*sa,
+        z:parent.z+p.e1[2]*ca+p.e2[2]*sa});
+      if(s){ if(!pen){ctx.moveTo(s.x,s.y);pen=true;} else ctx.lineTo(s.x,s.y); }
+      else pen=false;
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+  }
+
+  /* asteroid belt */
+  if(sys.asteroids && cam.dist<5200){
+    const p0=sys.stars[0];
+    for(const a of sys.asteroids){
+      const pr=project({x:p0.x+Math.cos(a.a)*a.r, y:p0.y+a.y, z:p0.z+Math.sin(a.a)*a.r});
+      if(!pr||pr.x<-10||pr.x>VW+10||pr.y<-10||pr.y>VH+10) continue;
+      ctx.globalAlpha=0.85;
+      ctx.fillStyle=`rgba(${140*a.shade+40|0},${120*a.shade+35|0},${100*a.shade+30|0},.9)`;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(0.7,a.s*pr.s*2),0,TAU); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  /* bodies far -> near */
+  drawables.sort((a,b)=>b.depth-a.depth);
+  for(const d of drawables){
+    const b=d.body;
+    const onScreen = d.x>-160&&d.x<VW+160&&d.y>-160&&d.y<VH+160;
+    if(!onScreen) continue;
+    const pr=b._proj;
+    if(d.star){ drawStarBody(b,pr,now); continue; }
+
+    let frontSegs=null;
+    if(b.rings){ const rp=ringPasses(b,pr); drawRingSegs(rp.back); frontSegs=rp.front; }
+    drawPlanetSphere(b,pr,now);
+    if(b.rings&&frontSegs) drawRingSegs(frontSegs);
+
+    // Earth moon
+    if(b.moon && b.moonPos){
+      const mp=project(b.moonPos);
+      if(mp){ ctx.fillStyle='#c9ced6'; ctx.beginPath(); ctx.arc(mp.x,mp.y,Math.max(1.1,2.6*mp.s),0,TAU); ctx.fill(); }
+    }
+
+    // discovery marker
+    if(isDiscovered(b)){
+      ctx.strokeStyle='rgba(110,255,190,.8)'; ctx.lineWidth=1.3;
+      ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r+5+Math.sin(now*0.004)*1.5,0,TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // selection reticle
+    if(G.selected===b){
+      const rr=pr.r+11+Math.sin(now*0.005)*2;
+      ctx.strokeStyle=b.color; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.stroke();
+      for(let k=0;k<4;k++){
+        const a3=now*0.0006+k*Math.PI/2+Math.PI/4;
+        ctx.beginPath();
+        ctx.moveTo(pr.x+Math.cos(a3)*rr, pr.y+Math.sin(a3)*rr);
+        ctx.lineTo(pr.x+Math.cos(a3)*(rr+6), pr.y+Math.sin(a3)*(rr+6));
+        ctx.stroke();
+      }
+    }
+    if(G.autopilot===b){
+      ctx.strokeStyle='#7dd3fc'; ctx.lineWidth=2;
+      ctx.setLineDash([8,5]);
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r+19+Math.sin(now*0.008)*2,0,TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  /* autopilot guidance line (3D) */
+  if(G.autopilot){
+    const a=project(ship.pos), b=project(bodyPos(G.autopilot));
+    if(a&&b){
+      ctx.strokeStyle='rgba(125,211,252,.4)'; ctx.lineWidth=1.4;
+      ctx.setLineDash([9,7]);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  const shipCentre=drawShip(now);
+
+  /* labels */
+  ctx.textAlign='center';
+  for(const rec of G.screenBodies){
+    const b=rec.body;
+    if(rec.x<-80||rec.x>VW+80||rec.y<-60||rec.y>VH+40) continue;
+    const dShip=V3.len(V3.sub(bodyPos(b), ship.pos));
+    const show = G.selected===b || G.autopilot===b || rec.r>3.2 || dShip<650 || (b.kind==='star'&&cam.dist<4200);
+    if(!show) continue;
+    const discovered = b.kind==='planet' && isDiscovered(b);
+    ctx.font='700 11px system-ui, sans-serif';
+    const ly=rec.y-rec.r-9;
+    ctx.fillStyle='rgba(0,0,0,.55)';
+    ctx.fillText(b.name, rec.x+1, ly+1);
+    ctx.fillStyle = G.selected===b?'#ffffff':(discovered?'#a7f3d0':'rgba(228,234,255,.88)');
+    ctx.fillText(b.name, rec.x, ly);
+    if(G.autopilot===b && dShip>200){
+      ctx.font='600 10px system-ui, sans-serif';
+      ctx.fillStyle='rgba(125,211,252,.95)';
+      ctx.fillText(fmtDist(dShip,b), rec.x, ly-13);
+    }
+  }
+  if(shipCentre){
+    ctx.font='800 11px system-ui, sans-serif';
+    ctx.fillStyle='rgba(0,0,0,.55)';
+    ctx.fillText('SSV Aurora', shipCentre.x+1, shipCentre.y-22);
+    ctx.fillStyle= ship.warp>1.5?'#7dd3fc':'#fde68a';
+    ctx.fillText('SSV Aurora', shipCentre.x, shipCentre.y-23);
+  }
+
+  /* coloured markers for every other destination in the sky */
+  drawDestMarkers(now);
+
+  /* warp vignette */
+  if(ship.warp>2){
+    const a=warp01*0.85;
+    const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.35,VW/2,VH/2,Math.max(VW,VH)*0.75);
+    vg.addColorStop(0,'rgba(40,80,255,0)');
+    vg.addColorStop(1,`rgba(60,90,255,${a*0.18})`);
+    ctx.fillStyle=vg; ctx.fillRect(0,0,VW,VH);
+  }
+}

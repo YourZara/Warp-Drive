@@ -1,0 +1,265 @@
+/* ============================================================
+   state.js — global game state, 3D vector helpers, body
+   positions per frame, camera, ship, persistence.
+   ============================================================ */
+
+/* ---------- tiny 3D vector helpers (plain {x,y,z}) ---------- */
+const V3 = {
+  make:(x,y,z)=>({x:x||0,y:y||0,z:z||0}),
+  clone:v=>({x:v.x,y:v.y,z:v.z}),
+  add:(a,b)=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z}),
+  sub:(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}),
+  scale:(a,s)=>({x:a.x*s,y:a.y*s,z:a.z*s}),
+  dot:(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z,
+  cross:(a,b)=>({x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x}),
+  len:a=>Math.hypot(a.x,a.y,a.z),
+  norm:a=>{ const l=Math.hypot(a.x,a.y,a.z)||1; return {x:a.x/l,y:a.y/l,z:a.z/l}; },
+  lerp:(a,b,t)=>({x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:a.z+(b.z-a.z)*t}),
+};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAU=Math.PI*2;
+
+/* ---------- global state ---------- */
+const G = {
+  systemId:'sol',
+  system:null,                 // current system object
+  mode:'system',               // 'system' | 'travel'
+  timeScale:1,
+  simYears:0,
+  clock:0,
+  selected:null,               // body (planet or star)
+  autopilot:null,              // target body or null
+  discovered:new Set(),        // "systemId:planetName"
+  storageKey:'sol3d-progress-v2',
+  cam:{
+    yaw:0.85, pitch:0.52, dist:260,
+    focus:'ship',              // 'ship' | 'body' | 'overview'
+    pos:V3.make(),             // computed per frame
+    fwd:V3.make(0,0,-1), right:V3.make(1,0,0), up:V3.make(0,1,0),
+    fov:62,
+  },
+  ship:{
+    pos:V3.make(0,0,0), vel:V3.make(0,0,0),
+    heading:V3.make(0,0,-1),   // direction the nose points
+    warp:1, thrusting:false, trail:[], trailTimer:0,
+  },
+  travel:null,                 // {toSys, fromId, t, dur, name}
+  screenBodies:[],             // filled by renderer each frame
+  hover:null,
+  shake:0,
+  warpHeld:false,
+  warpUnlimited:false,          // "Remove limit" — warp factor can spool to 1000
+  manualWarp:null,              // {id, pct} — manual warp flight toward another system
+  timeDilation:1,               // gravitational time dilation near a black hole (<=1)
+  destNames:false,              // show names on destination sky markers (off = uncluttered sky)
+};
+
+/* ---------- warp helpers (limited WF<=9.9, or unlimited WF<=1000) ---------- */
+function warpNorm(w){ // 0..1 visual intensity scale
+  if(w<=1) return 0;
+  return clamp(Math.log(w)/Math.log(9.9), 0, 1);
+}
+function warpSpeedCap(w){
+  let cap=170+warpNorm(w)*2350;
+  if(w>9.9) cap+=(Math.log10(w)-0.9956)*12000;   // WF100 ≈ 14k u/s, WF1000 ≈ 26.5k u/s
+  return cap;
+}
+function warpAccel(w){
+  let a=600+warpNorm(w)*2800;
+  if(w>9.9) a+=(Math.log10(w)-0.9956)*5000;
+  return a;
+}
+function spoolWarp(dt, held){
+  const ship=G.ship;
+  if(G.warpUnlimited){
+    const target=held?1000:1;
+    const k=held?0.9:1.7;                    // exponential spool — reaches ~WF1000 in a few seconds
+    ship.warp+=(target-ship.warp)*Math.min(1,dt*k);
+    if(!held && ship.warp<1.01) ship.warp=1;
+  } else {
+    const target=held?9.9:1;
+    const rate=held?2.4:4.5;
+    ship.warp+=clamp(target-ship.warp,-rate*dt,rate*dt);
+    if(!held && ship.warp<1.001) ship.warp=1;
+  }
+}
+function blackHoleOf(sys){
+  const s=sys||G.system;
+  if(!s || !s.stars) return null;
+  return s.stars.find(x=>x.blackHole) || null;
+}
+/* direction (in local world axes) from the current system toward another destination */
+function destDirection(dest){
+  const cur=G.system;
+  if(!dest || !cur) return null;
+  const rx=(dest.gx||0)-(cur.gx||0), rz=(dest.gz||0)-(cur.gz||0);
+  let sum=0; for(let i=0;i<dest.id.length;i++) sum+=dest.id.charCodeAt(i);
+  const ry=(((sum%7)-3)*0.055);       // slight elevation so markers sit at varied heights
+  const v={x:rx,y:ry,z:rz};
+  if(V3.len(v)<0.001) return null;
+  return V3.norm(v);
+}
+
+function saveProgress(){
+  try{ localStorage.setItem(G.storageKey, JSON.stringify([...G.discovered])); }catch(e){}
+}
+function loadProgress(){
+  try{
+    const raw=localStorage.getItem(G.storageKey);
+    if(raw) G.discovered=new Set(JSON.parse(raw));
+  }catch(e){}
+}
+loadProgress();
+
+function getSystem(id){
+  return SYSTEMS.find(s=>s.id===id)
+      || (typeof SITES!=='undefined' ? SITES.find(s=>s.id===id) : null)
+      || SYSTEMS[0];
+}
+function allDestinations(){
+  const sites=(typeof SITES!=='undefined')?SITES:[];
+  return SYSTEMS.concat(sites);
+}
+function bodyKey(b){ return b.systemId+':'+b.name; }
+function planetId(p){ return p.systemId+':'+p.name; }
+function isDiscovered(p){ return G.discovered.has(planetId(p)); }
+
+/* ---------- per-frame body positions ---------- */
+function starPosOf(sys, idx){
+  const s=sys.stars[idx];
+  return {x:s.x, y:s.y, z:s.z};
+}
+function updatePositions(dtSim, dtReal){
+  const sys=G.system; if(!sys) return;
+  // stars (binary companions orbit the barycentre)
+  for(const s of sys.stars){
+    s.px=s.x; s.py=s.y; s.pz=s.z;
+    if(s.orbitR>0 && dtSim>0){
+      s.angle=(s.angle + dtSim*TAU/s.psec)%TAU;
+      s.x=Math.cos(s.angle)*s.orbitR;
+      s.z=Math.sin(s.angle)*s.orbitR;
+      s.y=Math.sin(s.angle*0.7)*s.orbitR*0.06;
+    } else { s.x=0; s.y=0; s.z=0; }
+  }
+  // planets
+  for(const p of sys.planets){
+    p.px=p.x; p.py=p.y; p.pz=p.z;
+    if(dtSim>0){
+      p.angle=(p.angle + dtSim*TAU/p.periodSec)%TAU;
+      p.rot += dtSim*p.spin*(p.periodSec>120?0.4:1);
+      if(p.moon && p.name==='Earth') p.moonAngle=((p.moonAngle||0)+dtSim*0.9)%TAU;
+    }
+    const parentPos = p.parent<0 ? {x:0,y:0,z:0} : starPosOf(sys,p.parent);
+    const ca=Math.cos(p.angle)*p.orbit, sa=Math.sin(p.angle)*p.orbit;
+    p.x = parentPos.x + p.e1[0]*ca + p.e2[0]*sa;
+    p.y = parentPos.y + p.e1[1]*ca + p.e2[1]*sa;
+    p.z = parentPos.z + p.e1[2]*ca + p.e2[2]*sa;
+    if(dtReal>0){
+      p.vx=(p.x-p.px)/dtReal; p.vy=(p.y-p.py)/dtReal; p.vz=(p.z-p.pz)/dtReal;
+    }
+    p.pos = p.pos || V3.make();
+    p.pos.x=p.x; p.pos.y=p.y; p.pos.z=p.z;
+  }
+  // asteroids
+  if(sys.asteroids && dtSim>0){
+    for(const a of sys.asteroids){
+      const per = 95*Math.pow(a.r/560,1.5);
+      a.a=(a.a + dtSim*TAU/per)%TAU;
+    }
+  }
+  // moon of Earth rides along (rendered by renderer via this)
+  const earth = sys.planets.find(p=>p.name==='Earth');
+  if(earth){
+    const ma=earth.moonAngle||0;
+    earth.moonPos = earth.moonPos || V3.make();
+    earth.moonPos.x=earth.x+Math.cos(ma)*earth.r*2.4;
+    earth.moonPos.y=earth.y+Math.sin(ma)*earth.r*0.9;
+    earth.moonPos.z=earth.z+Math.sin(ma)*earth.r*2.4;
+  }
+}
+function bodyPos(b){
+  if(!b) return V3.make();
+  if(b.kind==='star') return {x:b.x,y:b.y,z:b.z};
+  return {x:b.x,y:b.y,z:b.z};
+}
+function parentStarOf(p){
+  const sys=getSystem(p.systemId);
+  if(p.parent<0){
+    // barycentre: use the brightest star for lighting direction
+    return sys.stars.reduce((best,s)=> (s.size>(best?best.size:0)?s:best), sys.stars[0]);
+  }
+  return sys.stars[p.parent];
+}
+function nearestBody(){
+  let best=null, bestD=Infinity;
+  const sp=G.ship.pos;
+  for(const s of G.system.stars){
+    const d=V3.len(V3.sub({x:s.x,y:s.y,z:s.z}, sp));
+    if(d<bestD){ bestD=d; best=s; }
+  }
+  for(const p of G.system.planets){
+    const d=V3.len(V3.sub({x:p.x,y:p.y,z:p.z}, sp));
+    if(d<bestD){ bestD=d; best=p; }
+  }
+  return {body:best, dist:bestD};
+}
+function fmtDist(worldDist, body){
+  // convert world units to (approximate) AU via the body's own px/AU scale
+  let pxPerAu = 365; // fallback ~Earth
+  if(body && body.kind==='planet' && body.pxPerAu) pxPerAu=body.pxPerAu;
+  else if(body && body.kind==='star'){
+    const sys=getSystem(body.systemId);
+    // use a planet of this star (or a circumbinary planet) for the scale
+    const p0=sys.planets.find(p=>p.parent===body.index)
+          || sys.planets.find(p=>p.parent<0);
+    if(p0) pxPerAu=p0.pxPerAu;
+  }
+  const au = worldDist/pxPerAu;
+  if(au>=1) return au.toFixed(2)+' AU';
+  const mkm=au*149.6;
+  if(mkm>=1) return mkm.toFixed(1)+' million km';
+  return Math.max(1,Math.round(au*149.6e6)).toLocaleString()+' km';
+}
+function totalPlanetCount(){
+  return allDestinations().reduce((n,s)=>n+s.planets.length,0);
+}
+function discoveredCount(){
+  return G.discovered.size;
+}
+
+/* ---------- system loading ---------- */
+function placeShipNear(body, dist){
+  // place the ship beside a body, moving roughly tangentially
+  const bp=bodyPos(body);
+  const ang=Math.atan2(bp.z,bp.x)+0.6;
+  const off = (body.r||10) + (dist||85);
+  G.ship.pos.x=bp.x+Math.cos(ang)*off;
+  G.ship.pos.y=bp.y+off*0.35;
+  G.ship.pos.z=bp.z+Math.sin(ang)*off;
+  const tang={x:-Math.sin(ang), y:0, z:Math.cos(ang)};
+  G.ship.vel=V3.scale(tang, 26);
+  G.ship.heading=V3.norm(tang);
+  G.ship.trail.length=0;
+}
+function loadSystem(id, opts){
+  opts=opts||{};
+  G.systemId=id;
+  G.system=getSystem(id);
+  G.autopilot=null;
+  G.travel=null;
+  G.mode='system';
+  updatePositions(0,0);
+  // reset camera to a nice chase view
+  G.cam.yaw=0.85; G.cam.pitch=0.55; G.cam.dist=270; G.cam.focus='ship';
+  // ship starts near the habitable-zone world (or the first planet)
+  const homeName=G.system.habitable;
+  const home=G.system.planets.find(p=>p.name===homeName) || G.system.planets[0];
+  placeShipNear(home, 95);
+  G.ship.warp=1;
+  G.selected = home;
+  if(typeof onSystemLoaded==='function') onSystemLoaded(opts);
+  if(typeof selectBody==='function') selectBody(home, true);
+  if(typeof refreshMission==='function') refreshMission();
+  if(typeof syncCourseBtn==='function') syncCourseBtn();
+  if(typeof updateWarpTouchLabel==='function') updateWarpTouchLabel();
+}
