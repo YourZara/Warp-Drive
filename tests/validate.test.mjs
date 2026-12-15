@@ -32,7 +32,8 @@ function loadContext() {
       ' this.manualWarpRemainingLy=manualWarpRemainingLy; this.fmtLy=fmtLy;' +
       ' this.isSystemCharted=isSystemCharted; this.discoveredInSystem=discoveredInSystem;' +
       ' this.buildSaveObject=buildSaveObject; this.validateSaveObject=validateSaveObject;' +
-      ' this.applySaveToLocalStorage=applySaveToLocalStorage;',
+      ' this.applySaveToLocalStorage=applySaveToLocalStorage;' +
+      ' this.loadProgress=loadProgress; this.loadMeta=loadMeta; this.loadShipCfg=loadShipCfg; this.loadSettings=loadSettings;',
     ctx
   );
   vm.runInContext(read('js/sites.js') + '\nthis.SITES=SITES;', ctx);
@@ -47,8 +48,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 56, 'expected 56 star systems');
-  assert.equal(SITES.length, 23, 'expected 23 major galactic sites');
+  assert.equal(SYSTEMS.length, 69, 'expected 69 star systems');
+  assert.equal(SITES.length, 28, 'expected 28 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -61,19 +62,24 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    159,
-    'expected 159 worlds across star systems'
+    187,
+    'expected 187 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    66,
-    'expected 66 features across major sites'
+    81,
+    'expected 81 features across major sites'
   );
 
   const requiredPlanetFields = [
     'name', 'type', 'color', 'dark', 'orbit', 'r', 'au', 'yrs',
     'spin', 'tilt', 'dia', 'period', 'day', 'moons', 'temp', 'desc',
   ];
+  const pulsarSystem = SYSTEMS.find(s => s.id === 'psr1257');
+  assert.ok(pulsarSystem && pulsarSystem.stars.some(s => s.pulsar),
+    'PSR B1257+12 should host a pulsar star for lighthouse-beam rendering');
+  assert.equal(pulsarSystem.planets.length, 3, 'pulsar system should have three planets');
+
   // new scenery generators must produce render data for the galaxy / planetary kinds
   for (const site of SITES) {
     if (site.siteKind === 'galaxy') {
@@ -280,6 +286,38 @@ test('loadSystem records visited destinations', () => {
   ctx.loadSystem(mars.id);
   assert.ok(G.visited.has('vega'));
   assert.equal(JSON.parse(ctx._store.get('sol3d-meta-v1')).visited.includes('vega'), true);
+});
+
+test('local loaders sanitise malformed saved values', () => {
+  const ctx = loadContext();
+  const { G } = ctx;
+  ctx._store.set('sol3d-progress-v2', JSON.stringify(['sol:Earth', 42, null, 'vega:Vega']));
+  ctx.loadProgress();
+  assert.deepEqual(Array.from(G.discovered).sort(), ['sol:Earth', 'vega:Vega']);
+
+  ctx._store.set('sol3d-ship-v1', JSON.stringify({
+    model: 'bogus', tint: ['x', 1, 2], engine: 'javascript:alert(1)', name: '  ', lights: 'yes', trail: 0,
+  }));
+  ctx.loadShipCfg();
+  assert.equal(G.shipModel, 'odyssey');
+  assert.equal(G.shipTint, null);
+  assert.equal(G.engineColor, '#7dd3fc');
+  assert.equal(G.shipName, 'SSV Aurora');
+  assert.equal(G.shipLights, true);
+  assert.equal(G.shipTrail, false);
+
+  ctx._store.set('sol3d-settings-v1', JSON.stringify({ warpMax: 'not-a-number', destNames: 1, quality: 'ultra' }));
+  ctx.loadSettings();
+  assert.equal(G.warpMax, 9.9);
+  assert.equal(G.destNames, true);
+  assert.equal(G.perfQuality, 'auto');
+});
+
+test('loadSystem falls back to a valid destination for unknown ids', () => {
+  const ctx = loadContext();
+  ctx.loadSystem('does-not-exist');
+  assert.equal(ctx.G.systemId, 'sol');
+  assert.ok(ctx.G.visited.has('sol'));
 });
 
 test('loadSystem clears stale manual warp state', () => {

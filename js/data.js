@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 56 star systems, their stars
+   data.js — Stellar catalogue: 69 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -1090,6 +1090,237 @@ const SYSTEMS = [
      desc:'A giant planet whose temperature swings by over 1,000 °C in hours as it whips past its star — triggering violent shockwaves and storms.'},
   ]
 }
+,
+{
+  id:'hd209458', name:'HD 209458', ly:157, dir:[0.55,-0.82], habitable:'HD 209458 b',
+  tagline:'Osiris · the first transiting exoplanet',
+  desc:'A Sun-like star 157 light-years away whose giant planet HD 209458 b — nicknamed Osiris — was the first exoplanet ever seen crossing the face of its star, and the first found to be evaporating into space.',
+  stars:[
+    {name:'HD 209458', type:'G0 V · Sun-like star', color:'#ffe2a6', glow:'#ffc266', size:41, dia:'≈ 1.2 million km', temp:'≈ 6,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright solar-type star in Pegasus, barely larger and hotter than the Sun.'}
+  ],
+  planets:[
+    {name:'HD 209458 b', type:'Hot Jupiter · evaporating atmosphere', color:'#d9b48a', dark:'#8a6a45', feature:'jupiter', orbit:250, r:21, au:0.047, yrs:0.0096, spin:2.6, tilt:0.08, bands:true,
+     dia:'≈ 1.38× Jupiter', period:'3.52 days', day:'Tidally locked', moons:'None', temp:'≈ 1,000 °C',
+     desc:'Nicknamed Osiris, this swollen gas giant trails a vast comet-like tail of escaping hydrogen as its atmosphere boils away into space.'},
+  ]
+},
+{
+  id:'pollux', name:'Pollux', ly:33.8, dir:[-0.45,0.89], habitable:'Pollux b',
+  tagline:'Thestias · a giant planet around a giant star',
+  desc:'The brightest star in Gemini, an orange giant 33.8 light-years away that has swollen as it ages — and hosts a confirmed giant planet, Thestias, circling it every 590 days.',
+  stars:[
+    {name:'Pollux', type:'K0 III · orange giant', color:'#ffb36b', glow:'#ff9a3d', size:56, dia:'≈ 12 million km', temp:'≈ 4,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A cool, luminous orange giant — the nearest giant star to the Sun — suspected of hosting a magnetic cycle and a faint stellar companion.'}
+  ],
+  planets:[
+    {name:'Pollux b', type:'Gas giant · Thestias', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:350, r:21, au:1.64, yrs:1.61, spin:2.4, tilt:0.12, bands:true,
+     dia:'≈ 1.1× Jupiter', period:'589.6 days', day:'Unknown', moons:'Unknown', temp:'≈ 130 °C',
+     desc:'Also known as Thestias, this giant world was discovered by precise radial-velocity measurements of its star’s gentle wobble.'},
+  ]
+},
+{
+  id:'epsindi', name:'Epsilon Indi', ly:11.87, dir:[0.35,0.94], habitable:'ε Indi Ab',
+  tagline:'Nearby orange dwarf · directly imaged super-Jupiter',
+  desc:'One of the Sun’s closest stellar neighbours, an orange dwarf 11.9 light-years away accompanied by a pair of brown dwarfs and a cold, directly imaged super-Jupiter, ε Indi Ab.',
+  stars:[
+    {name:'ε Indi A', type:'K4.5 V · orange dwarf', color:'#ffb47a', glow:'#ff8f3d', size:34, dia:'≈ 1.0 million km', temp:'≈ 4,600 °C', orbitR:0, psec:0, phase:0,
+     desc:'A high-velocity orange dwarf racing through the solar neighbourhood, accompanied on a vast orbit by two cool brown dwarfs.'}
+  ],
+  planets:[
+    {name:'ε Indi Ab', type:'Gas giant · directly imaged', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:340, r:22, au:11.6, yrs:45, spin:2.2, tilt:0.15, bands:true,
+     dia:'≈ 3.2× Jupiter', period:'≈ 45 years', day:'Unknown', moons:'Possible', temp:'≈ −150 °C',
+     desc:'A cold super-Jupiter photographed directly in 2019 — one of the closest known gas giants to the Solar System.'},
+  ]
+},
+{
+  id:'gliese12', name:'Gliese 12', ly:40, dir:[-0.72,-0.58], habitable:'Gliese 12 b',
+  tagline:'Red dwarf · temperate Earth-size world',
+  desc:'A quiet red dwarf 40 light-years away hosting Gliese 12 b — an Earth-sized world with a temperate orbit, discovered in 2024 and one of the best nearby targets in the search for potentially habitable planets.',
+  stars:[
+    {name:'Gliese 12', type:'M4 V · red dwarf', color:'#ff7a52', glow:'#e64f26', size:21, dia:'≈ 330,000 km', temp:'≈ 3,300 °C', orbitR:0, psec:0, phase:0,
+     desc:'A small, calm red dwarf in Pisces, far less active than most stars of its kind.'}
+  ],
+  planets:[
+    {name:'Gliese 12 b', type:'Temperate rocky planet · Earth-size', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:180, r:6, au:0.066, yrs:0.035, spin:1.6, tilt:0.2,
+     dia:'≈ 0.96× Earth', period:'12.8 days', day:'Tidally locked?', moons:'Unknown', temp:'≈ 42 °C (equilibrium)',
+     desc:'A Venus-sized rocky world receiving only about 1.6 times Earth’s starlight — cool enough that liquid water could survive on its surface if it has an atmosphere.'},
+  ]
+},
+{
+  id:'gj357', name:'GJ 357', ly:31, dir:[-0.72,-0.55], habitable:'GJ 357 d',
+  tagline:'Red dwarf · three temperate-to-hot super-Earths',
+  desc:'A cool red dwarf 31 light-years away with a trio of planets: two scorching super-Earths and an outer candidate world, GJ 357 d, that may sit in the habitable zone.',
+  stars:[
+    {name:'GJ 357', type:'M2.5 V · red dwarf', color:'#ff8560', glow:'#e6552a', size:27, dia:'≈ 470,000 km', temp:'≈ 3,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A dim, stable red dwarf in Hydra — its small size makes the tug of its orbiting planets easier to detect.'}
+  ],
+  planets:[
+    {name:'GJ 357 b', type:'Hot super-Earth', color:'#c98a6a', dark:'#7a4c2c', feature:'rocky', orbit:160, r:6, au:0.035, yrs:0.0108, spin:1.6, tilt:0.15,
+     dia:'≈ 1.2× Earth', period:'3.93 days', day:'Tidally locked', moons:'None', temp:'≈ 260 °C',
+     desc:'A blazing rocky super-Earth racing around its star every four days — among the hottest nearby Earth-size worlds.'},
+    {name:'GJ 357 c', type:'Warm super-Earth', color:'#b89a86', dark:'#705a48', feature:'mars', orbit:255, r:6.5, au:0.061, yrs:0.025, spin:1.5, tilt:0.2,
+     dia:'≈ 1.3× Earth', period:'9.12 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 130 °C',
+     desc:'A warm rocky world just outside its sibling b’s orbit — too hot for liquid water, but a useful comparison for studying rocky atmospheres.'},
+    {name:'GJ 357 d', type:'Habitable-zone super-Earth · candidate', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:390, r:7, au:0.204, yrs:0.152, spin:1.3, tilt:0.25,
+     dia:'Candidate · ≥ 6× Earth mass', period:'55.7 days', day:'Unknown', moons:'Unknown', temp:'≈ −53 °C (equilibrium, candidate)',
+     desc:'A candidate super-Earth in the outer habitable zone — if it has a thick atmosphere, it could be warm enough to hold liquid water.'},
+  ]
+},
+{
+  id:'kepler69', name:'Kepler-69', ly:2390, dir:[0.62,0.62], habitable:'Kepler-69 c',
+  tagline:'Sun-like star · habitable-zone super-Earth candidate',
+  desc:'A Sun-like star 2,390 light-years away with two planets: a warm sub-Neptune and Kepler-69 c, a super-Earth-sized world orbiting in the habitable zone.',
+  stars:[
+    {name:'Kepler-69', type:'G4 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:39, dia:'≈ 1.0 million km', temp:'≈ 5,600 °C', orbitR:0, psec:0, phase:0,
+     desc:'A yellow main-sequence star slightly cooler than the Sun, in the constellation Cygnus.'}
+  ],
+  planets:[
+    {name:'Kepler-69 b', type:'Warm sub-Neptune', color:'#8fa8c9', dark:'#4d6484', feature:'neptune', orbit:185, r:7, au:0.094, yrs:0.0375, spin:1.4, tilt:0.2,
+     dia:'≈ 2.2× Earth', period:'13.7 days', day:'Unknown', moons:'Unknown', temp:'Hot',
+     desc:'A gaseous sub-Neptune skimming close to its star, likely shrouded in a thick hydrogen-helium envelope.'},
+    {name:'Kepler-69 c', type:'Habitable-zone super-Earth · candidate', color:'#6ba8d9', dark:'#2f5680', feature:'earthlike', orbit:340, r:8.5, au:0.64, yrs:0.66, spin:1.3, tilt:0.25,
+     dia:'≈ 1.7× Earth', period:'242 days', day:'Unknown', moons:'Unknown', temp:'≈ −10 °C (est.)',
+     desc:'A super-Earth-sized world in the habitable zone — astronomers initially hoped it was an Earth twin, though it may be a Venus-like or water-rich world.'},
+  ]
+},
+{
+  id:'kepler444', name:'Kepler-444', ly:116, dir:[0.12,0.99], habitable:'Kepler-444 f',
+  tagline:'11-billion-year-old star · five tiny rocky planets',
+  desc:'An ancient Sun-like star 116 light-years away, nearly three times the age of the Solar System, whose five rocky planets are all smaller than Earth and huddle closer to their star than Mercury does to the Sun.',
+  stars:[
+    {name:'Kepler-444', type:'K0 V · ancient star', color:'#ffcf8f', glow:'#ffa94d', size:34, dia:'≈ 0.8 million km', temp:'≈ 4,900 °C', orbitR:0, psec:0, phase:0,
+     desc:'One of the oldest known planet-hosting stars — its planetary system formed over 11 billion years ago, when the universe was young.'}
+  ],
+  planets:[
+    {name:'Kepler-444 b', type:'Rocky sub-Earth', color:'#c9a189', dark:'#7a5a48', feature:'mercury', orbit:150, r:4.5, au:0.042, yrs:0.0099, spin:1.7, tilt:0.1,
+     dia:'≈ 0.40× Earth', period:'3.60 days', day:'Tidally locked', moons:'None', temp:'Hot',
+     desc:'The innermost of five tiny scorched worlds — barely larger than Mercury and far too hot for life.'},
+    {name:'Kepler-444 c', type:'Rocky sub-Earth', color:'#b8a89a', dark:'#6e6259', feature:'rocky', orbit:190, r:5, au:0.049, yrs:0.0125, spin:1.6, tilt:0.2,
+     dia:'≈ 0.50× Earth', period:'4.55 days', day:'Tidally locked', moons:'None', temp:'Hot',
+     desc:'A small rocky planet locked in a tight orbital dance with its four siblings.'},
+    {name:'Kepler-444 d', type:'Rocky sub-Earth', color:'#d9a08a', dark:'#8a5f4a', feature:'mars', orbit:235, r:5.2, au:0.060, yrs:0.017, spin:1.5, tilt:0.15,
+     dia:'≈ 0.53× Earth', period:'6.19 days', day:'Tidally locked', moons:'None', temp:'Very hot',
+     desc:'A little larger than Mars but far hotter, orbiting inside the habitable zone’s inner edge.'},
+    {name:'Kepler-444 e', type:'Rocky sub-Earth', color:'#c98a6a', dark:'#7a4c2c', feature:'rocky', orbit:280, r:5.3, au:0.070, yrs:0.0212, spin:1.5, tilt:0.25,
+     dia:'≈ 0.55× Earth', period:'7.74 days', day:'Tidally locked', moons:'None', temp:'Very hot',
+     desc:'A rocky world only slightly bigger than Venus, baked by a star that has shone for over 11 billion years.'},
+    {name:'Kepler-444 f', type:'Rocky sub-Earth', color:'#a8b8c9', dark:'#58697a', feature:'ice', orbit:330, r:5.8, au:0.081, yrs:0.0267, spin:1.4, tilt:0.3,
+     dia:'≈ 0.74× Earth', period:'9.74 days', day:'Tidally locked', moons:'None', temp:'Hot',
+     desc:'The outermost of the five — still searingly hot, but the largest of this remarkable ancient family of rocky worlds.'},
+  ]
+},
+{
+  id:'kepler1647', name:'Kepler-1647', ly:3700, dir:[0.78,-0.5], habitable:'Kepler-1647 b',
+  tagline:'Two suns · circumbinary gas giant in the habitable zone',
+  desc:'A binary star 3,700 light-years away whose two suns whirl around each other every 11 days while a giant planet — Kepler-1647 b — circles both of them in a 3-year orbit.',
+  stars:[
+    {name:'Kepler-1647 A', type:'F7 V · yellow-white star', color:'#fff0c0', glow:'#ffd27a', size:43, dia:'≈ 1.3 million km', temp:'≈ 6,200 °C', orbitR:0, psec:0, phase:0,
+     desc:'The larger and hotter of the pair, slightly more massive than the Sun.'},
+    {name:'Kepler-1647 B', type:'K-type orange dwarf', color:'#ffc080', glow:'#ff9e4d', size:34, dia:'≈ 0.9 million km', temp:'≈ 4,900 °C', orbitR:64, psec:210, phase:1.2,
+     desc:'The cooler companion sun, closely bound to A in an 11-day stellar waltz.'}
+  ],
+  planets:[
+    {name:'Kepler-1647 b', type:'Circumbinary gas giant · habitable zone', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:420, r:22, au:2.72, yrs:3.03, spin:2.2, tilt:0.12, bands:true, parent:-1,
+     dia:'≈ 1.5× Jupiter', period:'1,107 days', day:'Unknown', moons:'Possible exomoons', temp:'≈ −70 °C (est.)',
+     desc:'A Jupiter-sized world orbiting two suns at once — the largest circumbinary planet known and one of the few found in its system’s habitable zone.'},
+  ]
+},
+{
+  id:'wasp107', name:'WASP-107', ly:212, dir:[-0.58,-0.72], habitable:'WASP-107 b',
+  tagline:'Cotton-candy planet · a super-puff with methane skies',
+  desc:'An orange dwarf 212 light-years away with one of the strangest worlds known: WASP-107 b, a giant planet so low in density it is nicknamed the “cotton-candy planet”, with methane, carbon dioxide and water vapour in its skies.',
+  stars:[
+    {name:'WASP-107', type:'K6 V · orange dwarf', color:'#ffb080', glow:'#ff8c4d', size:30, dia:'≈ 0.8 million km', temp:'≈ 4,400 °C', orbitR:0, psec:0, phase:0,
+     desc:'A cool, diminutive star in Virgo — small enough that the planet’s transits leave a deep, easily measured shadow.'}
+  ],
+  planets:[
+    {name:'WASP-107 b', type:'Super-puff gas giant · cotton-candy world', color:'#e8c8a8', dark:'#9a7a5a', feature:'jupiter', orbit:205, r:19, au:0.055, yrs:0.0157, spin:2.8, tilt:0.1, bands:true,
+     dia:'≈ 0.94× Jupiter', period:'5.72 days', day:'Tidally locked', moons:'None', temp:'≈ 500 °C',
+     desc:'A puffed-up world with less than a tenth of Jupiter’s mass yet nearly the same size — recent observations found methane, carbon dioxide, water and sulphur dioxide in its fluffy atmosphere.'},
+    {name:'WASP-107 c', type:'Outer gas giant', color:'#c8b8a8', dark:'#7a6c5e', feature:'jupiter', orbit:380, r:20, au:1.8, yrs:3.0, spin:2.0, tilt:0.25, bands:true,
+     dia:'≈ 1.0× Jupiter', period:'≈ 1,100 days', day:'Unknown', moons:'Unknown', temp:'≈ −80 °C',
+     desc:'A far-out giant on a stretched, eccentric orbit, hinting that the inner super-puff may have been nudged inward by a planetary sibling.'},
+  ]
+},
+{
+  id:'hd110067', name:'HD 110067', ly:105, dir:[0.30,0.72], habitable:'HD 110067 e',
+  tagline:'Six sub-Neptunes in a perfect resonant chain',
+  desc:'A quiet orange dwarf 105 light-years away with six sub-Neptune planets locked in a rare, unbroken chain of orbital resonances — a pristine fossil from the birth of a planetary system.',
+  stars:[
+    {name:'HD 110067', type:'K0 V · orange dwarf', color:'#ffd9a0', glow:'#ffb85c', size:36, dia:'≈ 1.0 million km', temp:'≈ 5,100 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright, well-behaved star in Coma Berenices whose planets have stayed in lockstep since the system formed billions of years ago.'}
+  ],
+  planets:[
+    {name:'HD 110067 b', type:'Sub-Neptune · resonant chain', color:'#7fb8c9', dark:'#3f6878', feature:'neptune', orbit:155, r:6.5, au:0.059, yrs:0.0155, spin:1.5, tilt:0.2,
+     dia:'≈ 2.4× Earth', period:'≈ 5.6 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'The innermost of six sub-Neptunes, each orbiting in a precise rhythm with its neighbours — every three orbits of one pair match two of the next.'},
+    {name:'HD 110067 c', type:'Sub-Neptune · resonant chain', color:'#8fc8d9', dark:'#476b7a', feature:'neptune', orbit:205, r:6.8, au:0.079, yrs:0.0232, spin:1.5, tilt:0.25,
+     dia:'≈ 2.6× Earth', period:'≈ 8.5 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'A slightly larger sub-Neptune whose clockwork orbit keeps time with its five siblings.'},
+    {name:'HD 110067 d', type:'Sub-Neptune · resonant chain', color:'#9db8d9', dark:'#4c6a8f', feature:'neptune', orbit:255, r:6.7, au:0.105, yrs:0.0348, spin:1.4, tilt:0.3,
+     dia:'≈ 2.5× Earth', period:'≈ 12.7 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'A puffy sub-Neptune likely wrapped in a thick hydrogen-rich envelope, its orbit locked to its neighbours by gravity.'},
+    {name:'HD 110067 e', type:'Sub-Neptune · resonant chain', color:'#b8a8d9', dark:'#5d4c80', feature:'neptune', orbit:310, r:6.6, au:0.141, yrs:0.052, spin:1.4, tilt:0.25,
+     dia:'≈ 2.5× Earth', period:'≈ 19 days', day:'Unknown', moons:'Unknown', temp:'Cooler',
+     desc:'A cool sub-Neptune in the middle of the chain — a natural laboratory for comparing the family’s sizes and atmospheres.'},
+    {name:'HD 110067 f', type:'Sub-Neptune · resonant chain', color:'#8fb8c9', dark:'#476b7a', feature:'neptune', orbit:365, r:6.5, au:0.188, yrs:0.078, spin:1.3, tilt:0.3,
+     dia:'≈ 2.5× Earth', period:'≈ 29 days', day:'Unknown', moons:'Unknown', temp:'Cool',
+     desc:'The second-outermost sub-Neptune, locked in a 3:2 resonance with the inner worlds.'},
+    {name:'HD 110067 g', type:'Sub-Neptune · resonant chain', color:'#7fa8c9', dark:'#3f5c7a', feature:'ice', orbit:420, r:6.4, au:0.251, yrs:0.117, spin:1.2, tilt:0.35,
+     dia:'≈ 2.4× Earth', period:'≈ 43 days', day:'Unknown', moons:'Unknown', temp:'Cool',
+     desc:'The outermost of the six — a cool sub-Neptune completing one of the longest resonant chains ever discovered.'},
+  ]
+},
+{
+  id:'wasp121', name:'WASP-121', ly:858, dir:[-0.38,0.93], habitable:'WASP-121 b',
+  tagline:'Ultra-hot Jupiter · metal clouds and iron rain',
+  desc:'A yellow-white star 858 light-years away whose planet WASP-121 b is one of the most extreme worlds known: an ultra-hot Jupiter with day-side clouds of vaporised iron and titanium, glittering rains of molten metal and supersonic winds.',
+  stars:[
+    {name:'WASP-121', type:'F6 V · yellow-white star', color:'#fff4d0', glow:'#ffe2a0', size:44, dia:'≈ 1.5 million km', temp:'≈ 6,400 °C', orbitR:0, psec:0, phase:0,
+     desc:'A hot, bright star in Puppis, just hot enough to bake its giant planet’s atmosphere into a glowing furnace.'}
+  ],
+  planets:[
+    {name:'WASP-121 b', type:'Ultra-hot Jupiter · Tylos', color:'#d9a06a', dark:'#8a5a2e', feature:'jupiter', orbit:220, r:23, au:0.025, yrs:0.0035, spin:2.9, tilt:0.08, bands:true,
+     dia:'≈ 1.75× Jupiter', period:'1.27 days', day:'Tidally locked', moons:'None', temp:'≈ 3,000 °C dayside',
+     desc:'Also known as Tylos, this planet hugs its star 40 times closer than Mercury orbits the Sun — its nightside is cool enough for clouds of iron and titanium to condense and rain down.'},
+  ]
+},
+{
+  id:'kelt9', name:'KELT-9', ly:670, dir:[0.48,0.8], habitable:'KELT-9 b',
+  tagline:'Hottest known exoplanet · an inferno around a blue star',
+  desc:'A massive blue-white star 670 light-years away whose planet KELT-9 b is the hottest exoplanet ever found — a gas giant heated to nearly 4,000 °C, so scorched that its atmosphere is evaporating and metals vaporise into clouds.',
+  stars:[
+    {name:'KELT-9', type:'A-type blue-white star', color:'#e6efff', glow:'#a8c8ff', size:52, dia:'≈ 3.5 million km', temp:'≈ 10,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A hot, luminous star more than twice the Sun’s mass — its intense blue-white light makes nearby planets glow like embers.'}
+  ],
+  planets:[
+    {name:'KELT-9 b', type:'Ultra-hot Jupiter · hottest known exoplanet', color:'#e8a07a', dark:'#8a4c2c', feature:'jupiter', orbit:230, r:23, au:0.035, yrs:0.004, spin:2.8, tilt:0.1, bands:true,
+     dia:'≈ 1.9× Jupiter', period:'1.48 days', day:'Tidally locked', moons:'None', temp:'≈ 4,000 °C dayside',
+     desc:'Hotter than many stars: its dayside is warm enough to vaporise iron and titanium, creating glowing metal-vapour clouds and a comet-like wake of escaping gas.'},
+  ]
+},
+{
+  id:'psr1257', name:'PSR B1257+12', ly:2300, dir:[-0.55,0.62], habitable:'Draugr',
+  tagline:'Lich · the first exoplanets ever discovered',
+  desc:'A millisecond pulsar 2,300 light-years away spinning 161 times a second. In 1992 astronomers found three planets orbiting its clockwork pulses — the first exoplanets ever detected, and the first worlds found around a stellar corpse.',
+  stars:[
+    {name:'PSR B1257+12', type:'Millisecond pulsar · 161 spins/sec · named Lich', color:'#cfe8ff', glow:'#8fc4ff', size:15, dia:'≈ 20 km', temp:'≈ 1 million °C', orbitR:0, psec:0, phase:0, pulsar:true,
+     desc:'The city-sized collapsed core of a dead star, spinning 161 times a second and sweeping lighthouse beams of radio waves across space.'}
+  ],
+  planets:[
+    {name:'Draugr', type:'Pulsar planet · first exoplanet ever found', color:'#b8a89a', dark:'#6e6259', feature:'mercury', orbit:150, r:4.5, au:0.19, yrs:0.069, spin:1.7, tilt:0.15,
+     dia:'≈ 0.4× Earth (est.)', period:'25.3 days', day:'Tidally locked', moons:'None', temp:'Irradiated',
+     desc:'Also known as PSR B1257+12 b — a scorched, likely rocky world with a mass smaller than the Moon’s, announced in 1992 as the first planet beyond the Solar System.'},
+    {name:'Poltergeist', type:'Pulsar planet · super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:270, r:7, au:0.36, yrs:0.182, spin:1.5, tilt:0.2,
+     dia:'≈ 1.6× Earth (est.)', period:'66.5 days', day:'Unknown', moons:'Unknown', temp:'Cold',
+     desc:'Also known as PSR B1257+12 c — a rocky super-Earth several times more massive than Earth, orbiting a pulsar’s silent, pulsing ember.'},
+    {name:'Phobetor', type:'Pulsar planet · super-Earth', color:'#9db8d9', dark:'#4c6a8f', feature:'ice', orbit:390, r:7, au:0.46, yrs:0.269, spin:1.4, tilt:0.25,
+     dia:'≈ 1.5× Earth (est.)', period:'98.2 days', day:'Unknown', moons:'Unknown', temp:'Cold',
+     desc:'Also known as PSR B1257+12 d — the outermost of the pulsar’s three known planets, discovered in 1994.'},
+  ]
+}
+
 ];
 
 /* ---------- derived data & helpers ---------- */

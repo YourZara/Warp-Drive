@@ -250,6 +250,19 @@ function drawStarBody(s, pr, now){
     ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.18,0,TAU); ctx.stroke();
     return;
   }
+  if(s.pulsar){
+    // neutron star: tiny brilliant core with a tight blue-white halo
+    const halo=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*5.5);
+    halo.addColorStop(0,'rgba(255,255,255,.95)');
+    halo.addColorStop(0.12,'rgba(190,230,255,.75)');
+    halo.addColorStop(0.35,'rgba(120,180,255,.25)');
+    halo.addColorStop(1,'rgba(80,140,255,0)');
+    ctx.fillStyle=halo;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*5.5,0,TAU); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(1.6,R*0.62),0,TAU); ctx.fill();
+    return;
+  }
   const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*4.4);
   g.addColorStop(0, s.color);
   g.addColorStop(0.16, s.glow+'cc');
@@ -271,7 +284,8 @@ function drawStarBody(s, pr, now){
    black-hole accretion disk, pulsar beams ---------- */
 function drawSiteExtras(now){
   const sys=G.system;
-  if(!sys || !sys.siteKind) return;
+  if(!sys) return;
+  if(!sys.siteKind && !sys.stars.some(s=>s.pulsar)) return;
 
   if(sys.gasClouds){
     ctx.save();
@@ -425,8 +439,8 @@ function drawSiteExtras(now){
     }
   }
 
-  if(sys.siteKind==='pulsar'){
-    const ps=sys.stars.find(s=>s.pulsar) || sys.stars[0];
+  const ps=sys.stars.find(s=>s.pulsar);
+  if(ps){
     const pr=ps._proj;
     if(pr){
       ctx.save();

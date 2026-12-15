@@ -516,6 +516,113 @@ const SITES = [
      desc:'Fingerprint-like knots of silicon, oxygen, iron and other elements forged inside the star and flung into space.'},
   ]
 }
+,
+{
+  id:'smc', name:'Small Magellanic Cloud', ly:200000, dir:[-0.8,0.55], siteKind:'galaxy',
+  galAng:2.15, galFrac:1.03, habitable:'SMC Bar',
+  tagline:'Dwarf satellite galaxy · the Wing and NGC 346',
+  desc:'A small, irregular companion galaxy 200,000 light-years away, being stretched and pulled apart by the Milky Way and its larger neighbour, the Large Magellanic Cloud. Its bright bar and star-forming Wing glow with young blue clusters.',
+  stars:[
+    {name:'SMC Core', type:'Dwarf galaxy core · hundreds of millions of stars', color:'#ffe3ae', glow:'#ffbe55', size:30, dia:'≈ 7,000 ly across', temp:'Mixed star populations', orbitR:0, psec:0, phase:0,
+     desc:'The crowded, elongated heart of the Small Magellanic Cloud, dominated by older stars and gas streams torn loose by gravity.'}
+  ],
+  planets:[
+    {name:'SMC Bar', type:'Elongated stellar bar', color:'#ffe3ae', dark:'#a07d45', feature:'venus', orbit:235, r:15, au:500, yrs:4, spin:0.4, tilt:0.3,
+     dia:'≈ 7,000 ly long', period:'—', day:'—', moons:'—', temp:'Older stars',
+     desc:'The bright central bar of the galaxy — a dense, stretched ribbon of stars shaped by tidal forces.'},
+    {name:'SMC Wing', type:'Star-forming wing', color:'#bcd4ff', dark:'#546f94', feature:'ice', orbit:365, r:13, au:1200, yrs:12, spin:0.4, tilt:0.5,
+     dia:'≈ 3,000 ly across', period:'—', day:'—', moons:'—', temp:'Young hot stars',
+     desc:'A bridge of gas and young blue stars reaching toward the Large Magellanic Cloud, lit up by vigorous star formation.'},
+    {name:'NGC 346', type:'Bright open cluster · stellar nursery', color:'#dfeaff', dark:'#6b7c9c', feature:'neptune', orbit:500, r:11, au:1800, yrs:20, spin:0.4, tilt:0.6,
+     dia:'≈ 200 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'The brightest star-forming region in the Small Magellanic Cloud — a glittering nursery of massive young stars and glowing gas.'},
+  ]
+},
+{
+  id:'pinwheel', name:'Pinwheel Galaxy', ly:21000000, dir:[0.25,-0.95], siteKind:'galaxy',
+  galAng:5.55, galFrac:1.15, habitable:'Pinwheel Spiral Arms',
+  tagline:'M101 · a face-on grand-design spiral in Ursa Major',
+  desc:'One of the largest and most beautiful face-on spiral galaxies in the sky, 21 million light-years away. Its lopsided, sprawling arms are studded with pink star-forming regions and blue clusters, tugged by companion galaxies.',
+  stars:[
+    {name:'M101 Core', type:'Supermassive black hole · ~30M M☉', color:'#ffe3ae', glow:'#ffbe55', size:30, dia:'Galaxy ≈ 170,000 ly across', temp:'Hot core', orbitR:0, psec:0, phase:0,
+     desc:'A modest supermassive black hole anchoring the bright yellow nucleus of the Pinwheel Galaxy.'}
+  ],
+  planets:[
+    {name:'Pinwheel Spiral Arms', type:'Grand-design spiral arms', color:'#bcd4ff', dark:'#546f94', feature:'ice', orbit:260, r:17, au:30000, yrs:300, spin:0.4, tilt:0.4,
+     dia:'≈ 170,000 ly span', period:'—', day:'—', moons:'—', temp:'Young star-forming disk',
+     desc:'Long, luminous arms of gas, dust and young blue stars winding outward from the core — their lopsided shape hints at a past galactic collision.'},
+    {name:'M101 Starburst Knots', type:'Giant H II regions', color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:400, r:13, au:50000, yrs:600, spin:0.4, tilt:0.55,
+     dia:'Thousands of pink nebulae', period:'—', day:'—', moons:'—', temp:'Hot ionised hydrogen',
+     desc:'Brilliant pink knots scattered along the spiral arms, each a vast stellar nursery blazing with newborn massive stars.'},
+    {name:'NGC 5474 Companion', type:'Distorted companion galaxy', color:'#ffe0b0', dark:'#9a7a45', feature:'mars', orbit:540, r:11, au:80000, yrs:1200, spin:0.4, tilt:0.65,
+     dia:'≈ 30,000 ly across', period:'—', day:'—', moons:'—', temp:'Mixed stars & gas',
+     desc:'A smaller peculiar galaxy orbiting M101 and visibly warped by its massive neighbour’s gravity.'},
+  ]
+},
+{
+  id:'catseye', name:"Cat's Eye Nebula", ly:3300, dir:[0.62,-0.78], siteKind:'planetary',
+  galAng:1.60, galFrac:0.60, habitable:"Cat's Eye inner bubble",
+  tagline:'NGC 6543 · intricate rings from a dying sun',
+  desc:'One of the most complex planetary nebulae known, 3,300 light-years away: a dying Sun-like star has shed glowing shells that form a hypnotic eye of concentric rings, jets and bubbles.',
+  stars:[
+    {name:"Cat's Eye central star", type:'White dwarf · dying sun', color:'#e6f2ff', glow:'#9fd4ff', size:12, dia:'≈ 15,000 km', temp:'≈ 80,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A blisteringly hot white dwarf — the exposed core of a Sun-like star that puffed off its outer layers and is now fading into the dark.'}
+  ],
+  planets:[
+    {name:"Cat's Eye inner bubble", type:'Bright inner shell', color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:225, r:14, au:0.05, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.2 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'A glowing turquoise bubble of gas inflated by the central star’s fast wind, sculpted by mysterious jet-like outflows.'},
+    {name:"Cat's Eye rings", type:'Concentric gas shells', color:'#ff9a8a', dark:'#8a3e3a', feature:'venus', orbit:365, r:13, au:0.15, yrs:0.9, spin:0.4, tilt:0.45,
+     dia:'≈ 0.5 ly across', period:'—', day:'—', moons:'—', temp:'Cooling gas',
+     desc:'A bullseye of faint concentric rings expelled in pulses every 1,500 years or so — a fossil record of the dying star’s final heartbeats.'},
+    {name:"Cat's Eye jets", type:'Bipolar outflows', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:505, r:11, au:0.25, yrs:1.6, spin:0.4, tilt:0.75,
+     dia:'≈ 0.4 ly jets', period:'—', day:'—', moons:'—', temp:'Fast shock gas',
+     desc:'Narrow jets shooting out of the nebula’s poles, punching through the glowing shells and creating knots and arcs far from the core.'},
+  ]
+},
+{
+  id:'dumbbell', name:'Dumbbell Nebula', ly:1360, dir:[-0.78,0.25], siteKind:'planetary',
+  galAng:2.75, galFrac:0.52, habitable:'Dumbbell core',
+  tagline:'M27 · the first planetary nebula ever discovered',
+  desc:'The first planetary nebula ever spotted, in 1764: a glowing hourglass-shaped cloud 1,360 light-years away, thrown off by a dying star and shining pink and turquoise across its twin lobes.',
+  stars:[
+    {name:'Dumbbell central star', type:'White dwarf · hot stellar remnant', color:'#e6f2ff', glow:'#9fd4ff', size:11, dia:'≈ 12,000 km', temp:'≈ 90,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'The tiny, fierce white dwarf at the heart of the Dumbbell — the fuel-exhausted core of the star that created the nebula.'}
+  ],
+  planets:[
+    {name:'Dumbbell core', type:'Bright central hourglass', color:'#ff8aa8', dark:'#7a2e4a', feature:'venus', orbit:220, r:14, au:0.05, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.3 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'The bright pink waist of the nebula, where gas glows intensely under the white dwarf’s ultraviolet glare.'},
+    {name:'Dumbbell lobes', type:'Twin expanding lobes', color:'#7fd8e8', dark:'#2e6a7a', feature:'ice', orbit:365, r:13, au:0.12, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 1.5 ly long', period:'—', day:'—', moons:'—', temp:'Cooling plasma',
+     desc:'Two huge lobes of gas stretching away from the central star, shaped like a dumbbell and glowing turquoise with oxygen emission.'},
+    {name:'Dumbbell outer halo', type:'Faint extended halo', color:'#b8c4e0', dark:'#5d6a88', feature:'neptune', orbit:500, r:11, au:0.3, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'≈ 3 ly across', period:'—', day:'—', moons:'—', temp:'Very cold faint gas',
+     desc:'A vast, dim envelope of gas expelled earlier in the star’s life, still expanding into interstellar space.'},
+  ]
+},
+{
+  id:'veil', name:'Veil Nebula', ly:2400, dir:[0.15,0.98], siteKind:'nebula',
+  galAng:4.75, galFrac:0.58, habitable:'Eastern Veil',
+  tagline:'Cygnus Loop · a supernova’s glowing shockwave',
+  desc:'A delicate lacework of glowing gas 2,400 light-years away — the expanding shockwave of a supernova that exploded between 10,000 and 20,000 years ago, now stretched across the sky in coloured filaments.',
+  stars:[
+    {name:'52 Cygni', type:'K0 III · foreground star', color:'#ffd9a0', glow:'#ffbe55', size:26, dia:'≈ 9 million km', temp:'≈ 4,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright orange giant that happens to lie along the line of sight to the Western Veil, lighting up the dust in front of it.'}
+  ],
+  planets:[
+    {name:'Eastern Veil', type:'NGC 6992 · shock filaments', color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:235, r:15, au:0.1, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 50 ly of filaments', period:'—', day:'—', moons:'—', temp:'Shock-heated gas',
+     desc:'A brilliant curtain of turquoise filamentary gas — the supernova blast wave slamming into interstellar material and lighting it up.'},
+    {name:'Western Veil', type:'NGC 6960 · the Witch’s Broom', color:'#ff8a8a', dark:'#7a2e2e', feature:'venus', orbit:365, r:13, au:0.2, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 35 ly long', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'A long, sweeping broom of red and turquoise gas crossing in front of the star 52 Cygni — a favourite target for astrophotographers.'},
+    {name:"Pickering's Triangle", type:'Faint supernova shock sheet', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:505, r:11, au:0.3, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'≈ 20 ly sheet', period:'—', day:'—', moons:'—', temp:'Cool shock gas',
+     desc:'A faint triangular wisp between the brighter Veil branches, where the supernova shockwave appears to ripple across the sky.'},
+  ]
+}
+
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -565,7 +672,11 @@ SITES.forEach(sys=>{
       nebula:['255,140,90','120,200,255','255,180,120','200,120,255','255,120,150'],
       pulsar:['255,150,80','110,210,230','255,190,120','150,230,255']
     };
-    const pal=palettes[sys.siteKind]||palettes.nebula;
+    let pal=palettes[sys.siteKind]||palettes.nebula;
+    if(sys.id==='veil') pal=['90,230,210','255,110,140','120,190,255','255,150,170','80,210,200'];
+    if(sys.id==='horsehead') pal=['255,120,90','150,100,90','255,170,110','90,80,100','230,100,110'];
+    if(sys.id==='catseye') pal=['90,230,200','120,200,255','255,140,130','170,240,230'];
+    if(sys.id==='dumbbell') pal=['255,130,170','110,220,240','255,160,140','130,200,255'];
     sys.gasClouds=[];
     for(let i=0;i<30;i++){
       const th=R()*TAU, rad=70+Math.pow(R(),0.7)*(sys.siteKind==='pulsar'?380:500);
@@ -578,7 +689,9 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='planetary'){
     const palettes={
       ring:['120,210,255','90,170,255','255,120,110','170,230,255','130,120,255'],
-      helix:['90,210,230','255,140,90','120,180,255','255,180,120','80,230,210']
+      helix:['90,210,230','255,140,90','120,180,255','255,180,120','80,230,210'],
+      catseye:['90,230,200','120,200,255','255,140,130','170,240,230','140,140,255'],
+      dumbbell:['255,130,170','110,220,240','255,160,140','130,200,255','230,120,150']
     };
     const pal=palettes[sys.id]||palettes.helix;
     sys.gasClouds=[];
@@ -594,7 +707,7 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='galaxy'){
     // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
     // pink star-forming knots — a whole galaxy in miniature
-    const arms = ['andromeda','whirlpool','triangulum','sombra'].includes(sys.id) ? 2 : 1;
+    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
     for(let i=0;i<1500;i++){

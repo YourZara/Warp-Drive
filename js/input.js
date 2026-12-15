@@ -21,8 +21,13 @@ addEventListener('keydown', e=>{
   // While typing in a field, let the browser handle keys (spaces, letters, arrows)
   // instead of flying the ship or firing shortcuts.
   if(isEditableTarget(e.target)){
-    if(e.code==='Escape' && typeof e.target.blur==='function') e.target.blur();
-    return;
+    if(e.code==='Escape' && typeof e.target.blur==='function'){ e.target.blur(); }
+    else return;
+  }
+  if(e.code==='Escape' || e.code==='KeyM' || e.code==='KeyB' || e.code==='KeyH'){} else {
+    const modalOpen=['galaxyModal','settingsModal','helpModal','logbookModal','shipModal']
+      .some(id=>document.getElementById(id)?.classList.contains('open'));
+    if(modalOpen) return;
   }
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   if(e.repeat){ keys[e.code]=true; return; }

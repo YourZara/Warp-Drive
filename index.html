@@ -16,8 +16,10 @@
   <h1 id="sysName">Sol — Solar System</h1>
   <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b> · warp-class explorer</div>
   <button id="btnGalaxyTop">🌌 Galaxy Map — warp to another star system (M)</button>
-  <button id="btnSettings">⚙ Settings</button>
-  <button id="btnLogbook">🗂 Discovery Logbook (B)</button>
+  <div class="hudRow">
+    <button id="btnSettings">⚙ Settings</button>
+    <button id="btnLogbook">🗂 Logbook (B)</button>
+  </div>
   <div class="stats">
     <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
     <div class="stat"><div class="lab">Warp Factor</div><div class="val" id="warpStat">1.0</div></div>
@@ -137,7 +139,7 @@
 <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="glass" id="helpCard">
     <h2 id="helpTitle">🚀 How to fly — Stellar Voyage 3D</h2>
-    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through <b>56 real star systems</b> and <b>23 major galactic sites</b> — 225 worlds &amp; features — in true 3D.
+    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through <b>69 real star systems</b> and <b>28 major galactic sites</b> — 268 worlds &amp; features — in true 3D.
        Fly to each world to scan and discover it, track your progress in the <b>Discovery Logbook</b>, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
     <table>
       <tr><td>Drag mouse</td><td>Orbit the 3D camera around your ship / target</td></tr>
@@ -183,7 +185,7 @@
     </div>
     <div id="logList" class="logList"></div>
     <div class="setSec">
-      <div class="setTitle">🏆 Achievements</div>
+      <div class="setTitle" id="achTitle">🏆 Achievements</div>
       <div id="achGrid" class="achGrid"></div>
     </div>
   </div>
@@ -246,7 +248,7 @@
     <div class="shipCustom">
       <div class="scRow"><span class="scLab">Hull tint</span><div id="tintRow" class="swRow"></div></div>
       <div class="scRow"><span class="scLab">Engine glow</span><div id="engRow" class="swRow"></div></div>
-      <div class="scRow"><span class="scLab">Ship name</span><input id="shipNameIn" maxlength="24" spellcheck="false" placeholder="Name your ship…" aria-label="Ship name"></div>
+      <div class="scRow"><span class="scLab">Ship name</span><input id="shipNameIn" maxlength="32" spellcheck="false" placeholder="Name your ship…" aria-label="Ship name"></div>
       <div class="scRow btnRow"><button id="tglLights"></button><button id="tglTrail"></button></div>
     </div>
   </div>

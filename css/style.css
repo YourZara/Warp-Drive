@@ -162,8 +162,10 @@ button.act:active{transform:scale(.97)}
 .qRow{display:flex;gap:7px;flex-wrap:wrap}
 .qBtn{padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,255,.35);background:rgba(128,140,248,.08);color:#c7d2fe;font-weight:800;font-size:12.5px;cursor:pointer}
 .qBtn.sel{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
-#btnSettings{margin-top:8px;width:100%;padding:8px 14px;border-radius:999px;border:1px solid rgba(148,163,255,.45);
-  background:rgba(20,28,64,.55);color:#e0e7ff;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+.hudRow{display:flex;gap:7px;margin-top:8px}
+.hudRow button{flex:1;min-width:0;padding:8px 8px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;
+  border:1px solid rgba(148,163,255,.45);background:rgba(20,28,64,.55);color:#e0e7ff;backdrop-filter:blur(8px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #btnSettings:hover{background:rgba(67,76,160,.6)}
 
 /* ---------- minimap box (bottom right) ---------- */
@@ -258,10 +260,9 @@ button.act:active{transform:scale(.97)}
 .galViewBtns button.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
 
 /* ---------- logbook / codex ---------- */
-#btnLogbook{margin-top:6px;width:100%;padding:8px 14px;border-radius:999px;border:1px solid rgba(125,211,252,.4);
-  background:rgba(14,34,58,.55);color:#e0f2fe;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+#btnLogbook{border-color:rgba(125,211,252,.4);background:rgba(14,34,58,.55);color:#e0f2fe}
 #btnLogbook:hover{background:rgba(30,64,110,.65)}
-#mission{top:308px;max-height:calc(100vh - 332px)}
+#mission{top:326px;max-height:calc(100vh - 342px)}
 .logbookPanel{width:min(960px,96vw);max-height:92vh;overflow:auto;padding:22px 24px}
 .logbookPanel .kick{font-size:10px;letter-spacing:.22em;color:#7dd3fc;font-weight:800}
 .logStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:14px 0 12px}

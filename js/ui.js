@@ -153,7 +153,15 @@ const ACHIEVEMENTS=[
   {id:'charted10', icon:'🏅', name:'Systematic Survey', desc:'Fully chart 10 destinations',
    check:()=>allDestinations().filter(isSystemCharted).length>=10},
   {id:'all_charted', icon:'🌟', name:'Omniscient', desc:'Fully chart every destination',
-   check:()=>allDestinations().length>0 && allDestinations().every(isSystemCharted)}
+   check:()=>allDestinations().length>0 && allDestinations().every(isSystemCharted)},
+  {id:'charted20', icon:'🗺️', name:'Master Cartographer', desc:'Fully chart 20 destinations',
+   check:()=>allDestinations().filter(isSystemCharted).length>=20},
+  {id:'site_surveyor', icon:'🛰️', name:'Site Surveyor', desc:'Visit 10 major galactic sites',
+   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind; }).length>=10},
+  {id:'island_universe', icon:'🌌', name:'Island Universe', desc:'Visit another galaxy',
+   check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind==='galaxy'; })},
+  {id:'pulsar_pioneer', icon:'📡', name:'Pulsar Pioneer', desc:'Visit a pulsar destination',
+   check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && (d.siteKind==='pulsar' || (d.stars||[]).some(s=>s.pulsar)); })}
 ];
 let _achTimer=null;
 function achievementDesc(a){ return typeof a.desc==='function'?a.desc():a.desc; }
@@ -184,11 +192,15 @@ function checkAchievements(silent){
 
 /* ---------- discovery logbook (galactic codex) ---------- */
 let logFilter='all', logQuery='';
-function openLogbook(){
-  // keep only one full-screen panel in front at a time
-  ['galaxyModal','settingsModal','helpModal'].forEach(id=>{
+function closePanels(exceptId){
+  ['galaxyModal','settingsModal','helpModal','logbookModal','shipModal'].forEach(id=>{
+    if(id===exceptId) return;
     const el=$(id); if(el) el.classList.remove('open');
   });
+}
+function openLogbook(){
+  // keep only one full-screen panel in front at a time
+  closePanels('logbookModal');
   renderLogbook();
   const m=$('logbookModal'); if(m) m.classList.add('open');
   const si=$('logSearch'); if(si) setTimeout(()=>si.focus(), 40);
@@ -256,6 +268,11 @@ function renderLogbook(){
     else list.innerHTML='<div class="logEmpty">No worlds match your filter — try another search or filter.</div>';
   }
 
+  const at=$('achTitle');
+  if(at){
+    const unlockedN=ACHIEVEMENTS.filter(a=>G.achievements.has(a.id)).length;
+    at.textContent=`🏆 Achievements (${unlockedN}/${ACHIEVEMENTS.length})`;
+  }
   const ag=$('achGrid');
   if(ag){
     ag.innerHTML=ACHIEVEMENTS.map(a=>{
@@ -606,7 +623,7 @@ function drawGalaxyStructure(g, w, h, now){
   }
   labelQueue.sort((a,b)=>b.pri-a.pri);
   for(const {sys,p,force} of labelQueue){
-    if(!force && !sys.siteKind && sys.id!=='sol') continue;
+    if(!force && !sys.siteKind && sys.id!=='sol' && !(sys.ly<=50)) continue;
     const nm=galShortName(sys);
     g.font=(sys.id===galSelectedId?'800':'600')+' 11px system-ui';
     if(!galLabelFits(g,labelBoxes,p.x,p.y-12,nm,force)) continue;
@@ -736,7 +753,7 @@ function toggleGalaxy(force){
   const m=$('galaxyModal');
   const open = force!==undefined?force:!m.classList.contains('open');
   if(open){
-    closeLogbook(); closeSettings(); toggleHelp(false);
+    closePanels('galaxyModal');
     galHoverId=null;
   }
   m.classList.toggle('open', open);
@@ -745,6 +762,7 @@ function toggleGalaxy(force){
 function toggleHelp(force){
   const m=$('helpModal'); if(!m) return;
   const open=force!==undefined?force:!m.classList.contains('open');
+  if(open) closePanels('helpModal');
   m.classList.toggle('open', open);
 }
 
@@ -789,6 +807,7 @@ function cycleShip(){
   toast(`🚀 ${SHIP_MODELS[G.shipModel].name} — ${SHIP_MODELS[G.shipModel].desc}`);
 }
 function openHangar(){
+  closePanels('shipModal');
   buildHangar();
   $('shipModal').classList.add('open');
 }
@@ -863,6 +882,7 @@ function applyWarpMax(v,announce=true){
   AudioEngine.pluck(740);
 }
 function openSettings(){
+  closePanels('settingsModal');
   syncSettingsUI();
   $('settingsModal').classList.add('open');
 }

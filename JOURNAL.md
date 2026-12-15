@@ -98,3 +98,25 @@ every 20 minutes.
     Cassiopeia A (pulsar remnant), Sombrero Galaxy (M104; 2-arm spiral).
   - **Grand total: 225 unique worlds/features**; README, help modal and
     tests (8 passing) updated.
+
+- 2026-12-15T16:35Z — UX hardening + catalogue wave 4:
+  - Settings/Hangar HUD buttons now sit side-by-side (`hudRow`), logbook
+    header shows unlocked achievement count (`x/20`), and all full-screen
+    panels are mutually exclusive (logbook, galaxy map, settings, help,
+    hangar).
+  - Flight keys are suppressed while a modal is open; ESC from a search input
+    now blurs and closes the panel. Ship-name input capped at 32 chars.
+  - Hardened local loaders (`loadProgress`, `loadShipCfg`, `loadSettings`) to
+    filter/sanitise malformed localStorage data; `loadSystem` falls back to a
+    valid destination id; removed duplicate logbook re-render.
+  - Added 13 more real systems → **69 systems / 187 worlds**: HD 209458,
+    Pollux, Epsilon Indi, Gliese 12, GJ 357, Kepler-69, Kepler-444,
+    Kepler-1647, WASP-107, HD 110067, WASP-121, KELT-9 and millisecond pulsar
+    PSR B1257+12 (Draugr, Poltergeist, Phobetor).
+  - Added 5 more sites → **28 sites / 81 features**: Small Magellanic Cloud,
+    Pinwheel Galaxy, Cat's Eye Nebula, Dumbbell Nebula, Veil Nebula.
+  - Pulsar systems now render lighthouse beams and a neutron-star core in
+    normal star systems; 4 new achievements (20 total); special palettes for
+    Cat's Eye/Dumbbell/Veil/Horsehead; 2-arm Pinwheel spiral.
+  - **Grand total: 268 unique worlds/features**; README, help modal and tests
+    (10 passing) updated.

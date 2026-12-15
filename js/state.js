@@ -127,7 +127,8 @@ function saveProgress(){
 function loadProgress(){
   try{
     const raw=localStorage.getItem(G.storageKey);
-    if(raw) G.discovered=new Set(JSON.parse(raw));
+    const d=raw?JSON.parse(raw):null;
+    if(Array.isArray(d)) G.discovered=new Set(d.filter(x=>typeof x==='string'));
   }catch(e){}
 }
 loadProgress();
@@ -217,16 +218,24 @@ function saveShipCfg(){
     model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
     name:G.shipName, lights:G.shipLights, trail:G.shipTrail })); }catch(e){}
 }
+function sanitizeShipCfg(d){
+  const s=(d && typeof d==='object')?d:{};
+  const model=(typeof SHIP_MODELS!=='undefined' && SHIP_MODELS[s.model]) ? s.model : G.shipModel;
+  const tint=Array.isArray(s.tint)&&s.tint.length===3&&s.tint.every(v=>Number.isFinite(+v))
+    ? s.tint.map(v=>clamp(+v,0,3)) : null;
+  const engine=(typeof s.engine==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(s.engine)) ? s.engine : G.engineColor;
+  const name=(typeof s.name==='string'&&s.name.trim()) ? s.name.trim().slice(0,32) : G.shipName;
+  return { model, tint, engine, name,
+    lights:s.lights==null?G.shipLights:!!s.lights,
+    trail:s.trail==null?G.shipTrail:!!s.trail };
+}
 function loadShipCfg(){
   try{
-    const d=JSON.parse(localStorage.getItem('sol3d-ship-v1')||'null');
-    if(!d) return;
-    if(typeof SHIP_MODELS!=='undefined' && SHIP_MODELS[d.model]) G.shipModel=d.model;
-    if(Array.isArray(d.tint)) G.shipTint=d.tint;
-    if(d.engine) G.engineColor=d.engine;
-    if(d.name) G.shipName=d.name;
-    if(d.lights!=null) G.shipLights=!!d.lights;
-    if(d.trail!=null) G.shipTrail=!!d.trail;
+    const raw=localStorage.getItem('sol3d-ship-v1');
+    if(!raw) return;
+    const cfg=sanitizeShipCfg(JSON.parse(raw));
+    G.shipModel=cfg.model; G.shipTint=cfg.tint; G.engineColor=cfg.engine;
+    G.shipName=cfg.name; G.shipLights=cfg.lights; G.shipTrail=cfg.trail;
   }catch(e){}
 }
 
@@ -238,10 +247,11 @@ function saveSettings(){
 function loadSettings(){
   try{
     const d=JSON.parse(localStorage.getItem('sol3d-settings-v1')||'null');
-    if(!d) return;
-    if(d.warpMax) G.warpMax=clamp(+d.warpMax,2,100000);
+    if(!d || typeof d!=='object') return;
+    const wm=Number(d.warpMax);
+    if(Number.isFinite(wm)) G.warpMax=clamp(wm,2,100000);
     if(d.destNames!=null) G.destNames=!!d.destNames;
-    if(d.quality) G.perfQuality=d.quality;
+    if(['auto','high','med','lite'].includes(d.quality)) G.perfQuality=d.quality;
   }catch(e){}
 }
 
@@ -382,9 +392,10 @@ function placeShipNear(body, dist){
 }
 function loadSystem(id, opts){
   opts=opts||{};
-  G.system=getSystem(id);
-  G.systemId=id;
-  G.visited.add(id);
+  const sys=getSystem(id);
+  G.system=sys;
+  G.systemId=sys.id;
+  G.visited.add(sys.id);
   saveMeta();
   G.autopilot=null;
   G.travel=null;
