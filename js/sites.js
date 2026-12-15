@@ -730,6 +730,157 @@ const SITES = [
   ]
 }
 
+,
+{
+  id:'southernring', name:'Southern Ring Nebula', ly:2000, dir:[-0.62,0.42], siteKind:'planetary',
+  galAng:3.1, galFrac:0.50, habitable:'Southern Ring Inner Shell',
+  tagline:'NGC 3132 · layered petals of a dying sun',
+  desc:'A glowing planetary nebula 2,000 light-years away in Vela, made famous by the James Webb Space Telescope. Concentric shells of gas look like translucent petals around a dying star — with a cooler companion star hidden in the glare.',
+  stars:[
+    {name:'NGC 3132 White Dwarf', type:'White dwarf · dying sun', color:'#e6f2ff', glow:'#9fd4ff', size:12, dia:'≈ 10,000 km', temp:'≈ 100,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'The blisteringly hot core of the star that shed the Southern Ring Nebula, flooding the shells with ultraviolet light.'},
+    {name:'NGC 3132 Companion', type:'Binary companion star · cooler sun', color:'#ffcf9a', glow:'#ffae55', size:24, dia:'≈ 1.0 million km', temp:'≈ 5,500 °C', orbitR:55, psec:340, phase:1.1,
+     desc:'A cooler companion star revealed by JWST, partly wrapped in dust and circling the white dwarf.'}
+  ],
+  planets:[
+    {name:'Southern Ring Inner Shell', type:'Bright inner ring', color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:230, r:15, au:0.06, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.4 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'A bright turquoise ring of gas sculpted by the central star’s winds, glowing with oxygen emission.'},
+    {name:'Southern Ring Outer Shell', type:'Layered petal-like shells', color:'#ff9a8a', dark:'#8a3e3a', feature:'venus', orbit:365, r:14, au:0.18, yrs:0.9, spin:0.4, tilt:0.48,
+     dia:'≈ 1.5 ly across', period:'—', day:'—', moons:'—', temp:'Cooling gas',
+     desc:'A series of nested, translucent shells expelled in pulses, each ring glowing red-orange with ionised hydrogen.'},
+    {name:'NGC 3132 Dust Ribbons', type:'Radial dust lanes', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:510, r:11, au:0.3, yrs:1.6, spin:0.4, tilt:0.68,
+     dia:'Fine radial spokes', period:'—', day:'—', moons:'—', temp:'Cool molecular dust',
+     desc:'Streaks of cool dust radiating outward from the centre like spokes on a wheel — visible in infrared light as red and gold edges.'},
+  ]
+},
+{
+  id:'ghostjupiter', name:'Ghost of Jupiter', ly:4800, dir:[0.52,0.68], siteKind:'planetary',
+  galAng:4.1, galFrac:0.52, habitable:'Ghost of Jupiter Eye',
+  tagline:'NGC 3242 · the Eye Nebula',
+  desc:'A planetary nebula 4,800 light-years away in Hydra, called the Ghost of Jupiter for its eerie resemblance to a tiny blue planet. At its heart lies a white dwarf and a bright elliptical bubble ringed by a faint red halo and fast jets.',
+  stars:[
+    {name:'NGC 3242 White Dwarf', type:'White dwarf · central star', color:'#e6f2ff', glow:'#9fd4ff', size:12, dia:'≈ 10,000 km', temp:'≈ 75,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'The hot, exposed core of the nebula’s progenitor star, blazing in ultraviolet light.'}
+  ],
+  planets:[
+    {name:'Ghost of Jupiter Eye', type:'Bright inner bubble', color:'#8fd8e8', dark:'#356f82', feature:'ice', orbit:225, r:15, au:0.05, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.3 ly across', period:'—', day:'—', moons:'—', temp:'Hot glowing gas',
+     desc:'A crisp, bluish-green elliptical bubble of ionised gas that looks startlingly like a ghostly eye.'},
+    {name:'Ghost of Jupiter Halo', type:'Outer red-glowing halo', color:'#ff9a8a', dark:'#8a3e3a', feature:'venus', orbit:365, r:13, au:0.15, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 2 ly across', period:'—', day:'—', moons:'—', temp:'Cooling gas',
+     desc:'A faint reddish envelope surrounding the blue eye — older gas expelled before the main bubble was blown.'},
+    {name:'NGC 3242 Jets', type:'Fast low-ionisation jets', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:505, r:11, au:0.28, yrs:1.6, spin:0.4, tilt:0.68,
+     dia:'≈ 0.2 ly jets', period:'—', day:'—', moons:'—', temp:'Fast shock gas',
+     desc:'Two narrow jets punching out through the eye along its poles, carving bright knots far beyond the main shell.'},
+  ]
+},
+{
+  id:'littledumbbell', name:'Little Dumbbell Nebula', ly:2500, dir:[-0.82,-0.45], siteKind:'planetary',
+  galAng:2.4, galFrac:0.38, habitable:'Little Dumbbell Ring',
+  tagline:'M76 · a tiny bipolar hourglass in Perseus',
+  desc:'A planetary nebula about 2,500 light-years away in Perseus, also catalogued as NGC 650 and NGC 651. Two glowing lobes of gas flank a bright central ring, giving the nebula the shape of a tiny dumbbell.',
+  stars:[
+    {name:'M76 Central Star', type:'White dwarf · faint central star', color:'#e6f2ff', glow:'#9fd4ff', size:11, dia:'≈ 10,000 km', temp:'≈ 60,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A faint white dwarf at the heart of the Little Dumbbell, the collapsed core of the star that shed the nebula.'}
+  ],
+  planets:[
+    {name:'Little Dumbbell Ring', type:'Bright equatorial ring', color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:225, r:14, au:0.05, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.3 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'A bright central ring of gas glowing blue-green, seen almost edge-on.'},
+    {name:'Little Dumbbell Lobes', type:'Twin bipolar lobes', color:'#ff8aa8', dark:'#7a2e4a', feature:'venus', orbit:365, r:14, au:0.14, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 1 ly end to end', period:'—', day:'—', moons:'—', temp:'Cooling plasma',
+     desc:'Two lobe-shaped clouds extending on either side of the ring, glowing red from hydrogen and blue-green from oxygen.'},
+    {name:'Little Dumbbell Halo', type:'Faint outer envelope', color:'#b8c4e0', dark:'#5d6a88', feature:'neptune', orbit:505, r:11, au:0.3, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'≈ 2 ly across', period:'—', day:'—', moons:'—', temp:'Very faint cool gas',
+     desc:'A tenuous outer halo of gas expelled long before the bright bipolar lobes, slowly fading into the interstellar dark.'},
+  ]
+},
+{
+  id:'boomerang', name:'Boomerang Nebula', ly:5000, dir:[0.42,-0.3], siteKind:'nebula',
+  galAng:5.3, galFrac:0.42, habitable:'Boomerang Cold Lobes',
+  tagline:'The coldest place in the universe',
+  desc:'A pre-planetary nebula 5,000 light-years away in Centaurus and the coldest natural place known: its expanding gas is chilled to about 1 kelvin (−272 °C), just above absolute zero. It is shaped like a two-lobed boomerang by a hidden central star.',
+  stars:[
+    {name:'Boomerang Central Star', type:'Pre-white-dwarf star · hidden core', color:'#fff0d0', glow:'#ffd9a0', size:14, dia:'Hidden by dust', temp:'≈ 5,000 °C (est.)', orbitR:0, psec:0, phase:0,
+     desc:'A dying star still hidden inside a thick cocoon of dust, feeding the fastest-expanding nebular wind known.'}
+  ],
+  planets:[
+    {name:'Boomerang Cold Lobes', type:'Ultra-cold expanding gas lobes', color:'#7fc8ff', dark:'#3a6a94', feature:'ice', orbit:230, r:15, au:0.2, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:'≈ 1 ly across', period:'Expanding at 164 km/s', day:'—', moons:'—', temp:'≈ 1 K (−272 °C) — coldest known natural place',
+     desc:'Two expanding lobes of gas chilled far below the cosmic microwave background — the coldest natural object ever measured.'},
+    {name:'Boomerang Dust Core', type:'Dense central dust cocoon', color:'#8a6a5a', dark:'#3a2a24', feature:'rocky', orbit:365, r:12, au:0.08, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 0.2 ly across', period:'—', day:'—', moons:'—', temp:'Cold dense dust',
+     desc:'A thick shroud of dust hiding the central star and shaping the outflow into its boomerang-like form.'},
+    {name:'Boomerang Outer Halo', type:'Faint warm glow', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:505, r:11, au:0.5, yrs:1.6, spin:0.4, tilt:0.68,
+     dia:'≈ 2 ly across', period:'—', day:'—', moons:'—', temp:'Cool faint gas',
+     desc:'A faint halo of older gas glowing in visible light around the frozen expanding lobes.'},
+  ]
+},
+{
+  id:'california', name:'California Nebula', ly:1000, dir:[0.62,0.75], siteKind:'nebula',
+  galAng:0.9, galFrac:0.40, habitable:'California Gas Ridge',
+  tagline:'NGC 1499 · a glowing red state of ionised hydrogen',
+  desc:'A vast emission nebula about 1,000 light-years away in Perseus. Its elongated shape reminded astronomers of the state of California, and its red glow comes from hydrogen ionised by the nearby blue giant star Xi Persei.',
+  stars:[
+    {name:'Xi Persei', type:'O7.5 III · blue giant', color:'#bcd8ff', glow:'#7fb4ff', size:44, dia:'≈ 15 million km', temp:'≈ 30,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'Also known as Menkib, a hot, massive blue giant whose ultraviolet light makes the California Nebula glow.'}
+  ],
+  planets:[
+    {name:'California Gas Ridge', type:'Bright H II emission ridge', color:'#ff8a6b', dark:'#7a3e2e', feature:'venus', orbit:235, r:16, au:0.5, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:'≈ 100 ly long', period:'—', day:'—', moons:'—', temp:'≈ 10,000 K ionised gas',
+     desc:'A long, dense ridge of gas glowing deep red with hydrogen-alpha emission — the brightest part of the nebula.'},
+    {name:'NGC 1499 Filaments', type:'Wispy ionised filaments', color:'#ff9ec4', dark:'#7a3e55', feature:'ice', orbit:365, r:13, au:1.0, yrs:1.0, spin:0.4, tilt:0.5,
+     dia:'≈ 100 ly span', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'Delicate threads and waves of glowing gas stretching along the nebula, shaped by stellar winds and magnetic fields.'},
+    {name:'Perseus Dust Lane', type:'Dark molecular cloud', color:'#6a5a6a', dark:'#2a222a', feature:'rocky', orbit:505, r:11, au:1.5, yrs:1.8, spin:0.4, tilt:0.65,
+     dia:'Dense cold dust', period:'—', day:'—', moons:'—', temp:'Cold molecular gas',
+     desc:'A dark band of cool dust silhouetted against the glowing gas — a stellar nursery still waiting to collapse into new suns.'},
+  ]
+},
+{
+  id:'bubble', name:'Bubble Nebula', ly:11000, dir:[0.08,0.88], siteKind:'nebula',
+  galAng:3.9, galFrac:0.66, habitable:'Bubble Shell',
+  tagline:'NGC 7635 · a cosmic bubble blown by a stellar wind',
+  desc:'A glowing nebula roughly 11,000 light-years away in Cassiopeia. A massive young star called BD+60 2522 blows a fierce wind at 2,000 km/s, inflating a near-perfect bubble of gas more than 7 light-years across.',
+  stars:[
+    {name:'BD+60 2522', type:'O6.5 III · massive blue star', color:'#cfe0ff', glow:'#8fb8ff', size:46, dia:'≈ 12 million km', temp:'≈ 35,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A massive, extremely luminous O-type star roughly 44 times the Sun’s mass, driving the nebula’s expanding bubble with its intense wind.'}
+  ],
+  planets:[
+    {name:'Bubble Shell', type:'Thin glowing outer shell', color:'#7fd8e8', dark:'#2e6a7a', feature:'ice', orbit:230, r:16, au:0.4, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:'≈ 7 ly across', period:'Expanding at 2,000 km/s winds', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'A thin, nearly spherical shell of swept-up gas glowing blue-green, the outer edge of the stellar wind bubble.'},
+    {name:'Bubble Inner Cavity', type:'Hot low-density cavity', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:365, r:12, au:0.7, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 4 ly across', period:'—', day:'—', moons:'—', temp:'Hot low-density plasma',
+     desc:'The hollow interior blown clear by the central star’s wind, glowing faintly with ionised gas.'},
+    {name:'Bubble Bow Shock', type:'Shock-heated gas ridge', color:'#ff8a8a', dark:'#7a2e2e', feature:'mars', orbit:505, r:11, au:1.0, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'Bright compression arc', period:'—', day:'—', moons:'—', temp:'Shock-heated gas',
+     desc:'The bright curved rim where the expanding bubble slams into denser surrounding molecular clouds.'},
+  ]
+},
+{
+  id:'m87', name:'M87 (Virgo A)', ly:53000000, dir:[-0.92,0.28], siteKind:'galaxy', elliptical:true,
+  galAng:2.95, galFrac:0.90, habitable:'M87 Globular Cluster Swarm',
+  tagline:'Virgo A · giant elliptical galaxy with the first black hole ever imaged',
+  desc:'A colossal elliptical galaxy 53 million light-years away, dominating the heart of the Virgo Cluster. At its core sits M87*, a supermassive black hole of 6.5 billion solar masses — the first black hole ever photographed — blasting a relativistic jet thousands of light-years into space.',
+  stars:[
+    {name:'M87*', type:'Supermassive black hole · 6.5B M☉', color:'#ffd9a0', glow:'#ff9a3d', size:24, dia:'Event horizon ≈ 57 billion km across', temp:'Accretion disk: billions of °C', orbitR:0, psec:0, phase:0, blackHole:true,
+     desc:'The supermassive black hole at the heart of M87, weighing 6.5 billion Suns. Its shadow was captured by the Event Horizon Telescope in 2019.'}
+  ],
+  planets:[
+    {name:'M87* Event Horizon', type:'Black hole shadow & accretion disk', color:'#ffb36b', dark:'#8a4c1c', feature:'venus', orbit:230, r:14, au:5000, yrs:40, spin:0.4, tilt:0.32,
+     dia:'≈ 57 billion km across', period:'—', day:'—', moons:'—', temp:'Relativistic plasma',
+     desc:'The dark shadow of M87* surrounded by a blazing orange ring of infalling gas, heated to billions of degrees.'},
+    {name:'M87 Relativistic Jet', type:'Polar plasma jet · near light speed', color:'#bcd8ff', dark:'#546a94', feature:'ice', orbit:380, r:14, au:40000, yrs:300, spin:0.4, tilt:0.55,
+     dia:'≈ 5,000 ly long', period:'—', day:'—', moons:'—', temp:'Particle jet at near light speed',
+     desc:'A narrow beam of plasma blasted from the black hole’s polar region, reaching thousands of light-years into the Virgo Cluster and glowing blue in X-rays.'},
+    {name:'M87 Globular Cluster Swarm', type:'Rich globular cluster system', color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:540, r:12, au:60000, yrs:600, spin:0.4, tilt:0.65,
+     dia:'≈ 12,000 star clusters', period:'—', day:'—', moons:'—', temp:'Ancient starlight',
+     desc:'One of the largest known families of globular clusters — over 12,000 tightly bound swarms of ancient stars orbiting the giant galaxy.'},
+  ]
+}
+
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -787,6 +938,9 @@ SITES.forEach(sys=>{
     if(sys.id==='tycho') pal=['255,150,120','120,200,255','255,200,150','150,160,255'];
     if(sys.id==='butterfly') pal=['255,130,170','110,220,240','255,160,120','130,200,255'];
     if(sys.id==='eskimo') pal=['110,230,210','255,170,110','120,200,255','255,200,150'];
+    if(sys.id==='boomerang') pal=['110,190,255','230,240,255','255,170,120','140,210,255'];
+    if(sys.id==='california') pal=['255,120,90','255,160,140','255,90,120','200,100,120'];
+    if(sys.id==='bubble') pal=['90,220,230','120,190,255','255,140,130','255,180,120'];
     sys.gasClouds=[];
     for(let i=0;i<30;i++){
       const th=R()*TAU, rad=70+Math.pow(R(),0.7)*(sys.siteKind==='pulsar'?380:500);
@@ -803,7 +957,10 @@ SITES.forEach(sys=>{
       catseye:['90,230,200','120,200,255','255,140,130','170,240,230','140,140,255'],
       dumbbell:['255,130,170','110,220,240','255,160,140','130,200,255','230,120,150'],
       butterfly:['255,130,170','110,220,240','255,160,120','130,200,255','240,110,140'],
-      eskimo:['110,230,210','255,170,110','120,200,255','255,200,150','90,220,200']
+      eskimo:['110,230,210','255,170,110','120,200,255','255,200,150','90,220,200'],
+      southernring:['90,220,210','255,150,120','120,190,255','255,190,150','150,140,255'],
+      ghostjupiter:['110,230,240','255,150,120','120,200,255','255,190,150','100,220,230'],
+      littledumbbell:['120,220,240','255,140,170','255,180,120','140,190,255','230,120,150']
     };
     const pal=palettes[sys.id]||palettes.helix;
     sys.gasClouds=[];
@@ -819,34 +976,50 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='galaxy'){
     // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
     // pink star-forming knots — a whole galaxy in miniature
+    // (elliptical galaxies instead get a smooth, golden ellipsoid swarm)
     const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
-    for(let i=0;i<1500;i++){
-      const isCore=R()<0.28;
-      let x,y,z,tint;
-      if(isCore){
+    if(sys.elliptical){
+      for(let i=0;i<1500;i++){
         const u=R()*2-1, th=R()*TAU, sq=Math.sqrt(1-u*u);
-        const rad=90*Math.pow(R(),1.6);
-        x=sq*Math.cos(th)*rad; z=sq*Math.sin(th)*rad; y=u*rad*0.55;
-        tint=R()<0.75?'#ffe3ae':'#fff3dc';
-      } else {
-        const arm=Math.floor(R()*arms);
-        const t=Math.pow(R(),0.62);
-        const scatter=(R()-0.5)*(0.55*(1-t*0.45)+0.08);
-        const ang=arm*TAU/arms + t*4.8 + scatter;
-        const rad=22+t*440;
-        let dx=Math.cos(ang)*rad, dz=Math.sin(ang)*rad;
-        const dy=(R()-0.5)*(8+rad*0.09);
-        y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
-        z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
-        x=dx;
+        const rad=560*Math.pow(R(),1.42);
+        const x=sq*Math.cos(th)*rad*1.12;
+        const y=u*rad*0.64;
+        const z=sq*Math.sin(th)*rad*0.86;
         const r2=R();
-        tint = r2<0.08?'#ff9ec4':(r2<0.42?'#bcd4ff':(r2<0.75?'#e6f0ff':'#ffe0a8'));
+        const tint = r2<0.70?'#ffe3ae':(r2<0.88?'#fff3dc':(r2<0.95?'#ffcf8a':'#bcd4ff'));
+        sys.galaxyParticles.push({
+          x,y,z, r:0.8+R()*1.8, a:0.30+R()*0.55, tw:R()*TAU, tint
+        });
       }
-      sys.galaxyParticles.push({
-        x,y,z, r:0.8+R()*1.9, a:0.35+R()*0.6, tw:R()*TAU, tint
-      });
+    } else {
+      for(let i=0;i<1500;i++){
+        const isCore=R()<0.28;
+        let x,y,z,tint;
+        if(isCore){
+          const u=R()*2-1, th=R()*TAU, sq=Math.sqrt(1-u*u);
+          const rad=90*Math.pow(R(),1.6);
+          x=sq*Math.cos(th)*rad; z=sq*Math.sin(th)*rad; y=u*rad*0.55;
+          tint=R()<0.75?'#ffe3ae':'#fff3dc';
+        } else {
+          const arm=Math.floor(R()*arms);
+          const t=Math.pow(R(),0.62);
+          const scatter=(R()-0.5)*(0.55*(1-t*0.45)+0.08);
+          const ang=arm*TAU/arms + t*4.8 + scatter;
+          const rad=22+t*440;
+          let dx=Math.cos(ang)*rad, dz=Math.sin(ang)*rad;
+          const dy=(R()-0.5)*(8+rad*0.09);
+          y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
+          z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
+          x=dx;
+          const r2=R();
+          tint = r2<0.08?'#ff9ec4':(r2<0.42?'#bcd4ff':(r2<0.75?'#e6f0ff':'#ffe0a8'));
+        }
+        sys.galaxyParticles.push({
+          x,y,z, r:0.8+R()*1.9, a:0.35+R()*0.6, tw:R()*TAU, tint
+        });
+      }
     }
   }
   if(sys.siteKind==='cluster'){
@@ -865,7 +1038,7 @@ SITES.forEach(sys=>{
       });
     }
   }
-  if(sys.siteKind==='blackhole'){
+  if(sys.siteKind==='blackhole' || sys.stars.some(st=>st.blackHole)){
     sys.diskParticles=[];
     for(let i=0;i<850;i++){
       const rr=96+Math.pow(R(),1.5)*285;         // inner edge at the ISCO — plunging-region gap inside

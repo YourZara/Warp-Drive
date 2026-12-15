@@ -161,7 +161,17 @@ const ACHIEVEMENTS=[
   {id:'island_universe', icon:'🌌', name:'Island Universe', desc:'Visit another galaxy',
    check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind==='galaxy'; })},
   {id:'pulsar_pioneer', icon:'📡', name:'Pulsar Pioneer', desc:'Visit a pulsar destination',
-   check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && (d.siteKind==='pulsar' || (d.stars||[]).some(s=>s.pulsar)); })}
+   check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && (d.siteKind==='pulsar' || (d.stars||[]).some(s=>s.pulsar)); })},
+  {id:'nebula_nomad', icon:'🌫️', name:'Nebula Nomad', desc:'Visit 5 nebulae or planetary nebulae',
+   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && (d.siteKind==='nebula' || d.siteKind==='planetary'); }).length>=5},
+  {id:'galaxy_trotter', icon:'🌠', name:'Galaxy Trotter', desc:'Visit 5 galaxies',
+   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind==='galaxy'; }).length>=5},
+  {id:'lava_hunter', icon:'🌋', name:'Lava Hunter', desc:'Discover 5 lava worlds',
+   check:()=>[...G.discovered].filter(id=>{ const [sid, ...rest]=id.split(':'); const sys=allDestinations().find(x=>x.id===sid); const p=sys && sys.planets.find(q=>q.name===rest.join(':')); return p && p.feature==='lava'; }).length>=5},
+  {id:'chart40', icon:'🧭', name:'Atlas Maker', desc:'Fully chart 40 destinations',
+   check:()=>allDestinations().filter(isSystemCharted).length>=40},
+  {id:'deep_sky', icon:'🔭', name:'Deep-Sky Surveyor', desc:'Visit 20 major galactic sites',
+   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind; }).length>=20}
 ];
 let _achTimer=null;
 function achievementDesc(a){ return typeof a.desc==='function'?a.desc():a.desc; }
@@ -234,6 +244,8 @@ function renderLogbook(){
     let shown=0;
     for(const sys of dests){
       if(logFilter==='charted' && !isSystemCharted(sys)) continue;
+      if(logFilter==='systems' && sys.siteKind) continue;
+      if(logFilter==='sites' && !sys.siteKind) continue;
       const sysMatch = q && (sys.name.toLowerCase().includes(q) || (sys.tagline||'').toLowerCase().includes(q));
       const worlds=sys.planets.filter(p=>{
         if(logFilter==='found' && !isDiscovered(p)) return false;

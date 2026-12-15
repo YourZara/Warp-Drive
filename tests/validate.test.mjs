@@ -48,8 +48,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 79, 'expected 79 star systems');
-  assert.equal(SITES.length, 33, 'expected 33 major galactic sites');
+  assert.equal(SYSTEMS.length, 100, 'expected 100 star systems');
+  assert.equal(SITES.length, 40, 'expected 40 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -62,13 +62,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    198,
-    'expected 198 worlds across star systems'
+    232,
+    'expected 232 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    96,
-    'expected 96 features across major sites'
+    117,
+    'expected 117 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -79,6 +79,10 @@ test('catalogue and ship data are internally consistent', () => {
   assert.ok(pulsarSystem && pulsarSystem.stars.some(s => s.pulsar),
     'PSR B1257+12 should host a pulsar star for lighthouse-beam rendering');
   assert.equal(pulsarSystem.planets.length, 3, 'pulsar system should have three planets');
+  const diamondPulsar = SYSTEMS.find(s => s.id === 'psr1719');
+  assert.ok(diamondPulsar && diamondPulsar.stars.some(s => s.pulsar),
+    'PSR J1719-1438 should host a pulsar star');
+  assert.equal(diamondPulsar.planets[0].period, '2.17 hours', 'diamond planet should keep its 2.17-hour year');
 
   // debris belts should generate drifting asteroid particles
   const sol = SYSTEMS.find(s => s.id === 'sol');
@@ -98,6 +102,11 @@ test('catalogue and ship data are internally consistent', () => {
         `${site.id}: planetary nebula gas clouds missing`);
     }
   }
+  const m87 = SITES.find(s => s.id === 'm87');
+  assert.ok(m87 && m87.elliptical && m87.galaxyParticles.length === 1500,
+    'M87 should render a 1,500-particle elliptical galaxy');
+  assert.ok(m87.stars.some(s => s.blackHole) && m87.diskParticles.length > 500,
+    'M87* should render a black hole with an accretion disk');
 
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);

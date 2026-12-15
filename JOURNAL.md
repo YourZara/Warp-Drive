@@ -136,3 +136,22 @@ every 20 minutes.
   - Custom palettes for Butterfly/Eskimo/Tycho scenery, PSR B1620-26 beams;
     README, help modal and tests synced (11 passing).
   - **Grand total: 294 unique worlds/features.**
+
+- 2026-12-15T16:55Z — Catalogue wave 6 + logbook filters (349 worlds):
+  - Added 21 more real systems (replacing/refreshing 5 existing nearby
+    systems with NASA Exoplanet Archive values) → **100 systems / 232 worlds**:
+    Teegarden's Star (3 worlds incl. 2024 d), Ross 128, Luyten's Star,
+    Lacaille 9352 (4 worlds incl. newly listed d & e), Gliese 667 (3-star),
+    Gliese 876 (4-planet resonance), Gliese 436, 61 Virginis, HD 149026,
+    TrES-2, KELT-11, Kepler-78, Kepler-1520, TOI-1338 (2 circumbinary worlds),
+    Kepler-413, PSR J1719-1438 (diamond planet), WASP-43, WASP-76, WASP-17,
+    K2-229, LTT 1445, GJ 9827, Kepler-9, Kepler-453, Kepler-8 and HD 17156.
+  - Added 7 more sites → **40 sites / 117 features**: Southern Ring Nebula,
+    Ghost of Jupiter, Little Dumbbell Nebula, Boomerang Nebula, California
+    Nebula, Bubble Nebula and M87 (Virgo A).
+  - M87 renders as a 1,500-particle golden elliptical galaxy with M87*'s
+    black hole shadow, accretion disk, lensed arcs and polar jets.
+  - New scenery palettes for the new nebulae; 5 new achievements (25 total);
+    logbook gains Star systems / Major sites filters; README, help modal and
+    tests synced (11 passing).
+  - **Grand total: 349 unique worlds/features.**
