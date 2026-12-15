@@ -99,7 +99,7 @@ every 20 minutes.
   - **Grand total: 225 unique worlds/features**; README, help modal and
     tests (8 passing) updated.
 
-- 2026-12-15T16:35Z — UX hardening + catalogue wave 4:
+- 2026-12-15T16:27Z — UX hardening + catalogue wave 4:
   - Settings/Hangar HUD buttons now sit side-by-side (`hudRow`), logbook
     header shows unlocked achievement count (`x/20`), and all full-screen
     panels are mutually exclusive (logbook, galaxy map, settings, help,
@@ -120,3 +120,19 @@ every 20 minutes.
     Cat's Eye/Dumbbell/Veil/Horsehead; 2-arm Pinwheel spiral.
   - **Grand total: 268 unique worlds/features**; README, help modal and tests
     (10 passing) updated.
+
+- 2026-12-15T16:36Z — Save resume, debris belts + catalogue wave 5 (294 worlds):
+  - The last visited destination is now saved in meta and restored on boot
+    (`G.savedSystem`), and save import filters discovered worlds/visited sites
+    against the real catalogue before applying them.
+  - Debris belts now render for Epsilon Eridani, Vega, Fomalhaut,
+    Beta Pictoris and 51 Eridani alongside Sol (drifting asteroid particles).
+  - Added 10 more real systems → **79 systems / 198 worlds**: Gamma Cephei
+    (Tadmor), Gliese 687, Gliese 832, Tau Boötis, Rho Coronae Borealis,
+    16 Cygni, Gliese 674, LHS 3844, OGLE-2005-BLG-390L and pulsar binary
+    PSR B1620-26 (Methuselah, oldest known planet).
+  - Added 5 more sites → **33 sites / 96 features**: Cigar Galaxy, Antennae
+    Galaxies, Butterfly Nebula, Eskimo Nebula and Tycho's Supernova Remnant.
+  - Custom palettes for Butterfly/Eskimo/Tycho scenery, PSR B1620-26 beams;
+    README, help modal and tests synced (11 passing).
+  - **Grand total: 294 unique worlds/features.**

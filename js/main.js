@@ -415,7 +415,7 @@ function initUI(){
       G.visited=new Set([G.systemId]);
       G.achievements.clear();
       G.stats={jumps:0,manualTrips:0,maxWarp:1};
-      G.manualWarp=null; G.autopilot=null;
+      G.manualWarp=null; G.autopilot=null; G.savedSystem=null;
       G.warpMax=9.9; G.destNames=false; G.perfQuality='auto';
       G.perf.fps=60; G.perf.stride=1;
       if(G.ship.warp>G.warpMax) G.ship.warp=G.warpMax;
@@ -605,7 +605,8 @@ function loop(now){
 loadShipCfg();
 loadSettings();
 initUI();
-loadSystem('sol');
+const startId=(G.savedSystem && allDestinations().some(d=>d.id===G.savedSystem)) ? G.savedSystem : 'sol';
+loadSystem(startId);
 setFocusMode('ship', true);
 updateWarpTouchLabel();
 updateTravelBar();

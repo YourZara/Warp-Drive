@@ -64,6 +64,7 @@ const G = {
   engineColor:'#7dd3fc',        // engine glow colour
   shipLights:true,              // nav lights + lit windows layer
   shipTrail:true,               // warp trail ribbon
+  savedSystem:null,             // last destination id from meta (restored at boot)
 };
 
 /* ---------- warp helpers (spool targets the user-set G.warpMax) ---------- */
@@ -136,7 +137,7 @@ loadProgress();
 /* ---------- meta progress: visited destinations, achievements, lifetime stats ---------- */
 function saveMeta(){
   try{ localStorage.setItem(G.storageMetaKey, JSON.stringify({
-    visited:[...G.visited], achievements:[...G.achievements], stats:G.stats })); }catch(e){}
+    visited:[...G.visited], achievements:[...G.achievements], stats:G.stats, current:G.systemId })); }catch(e){}
 }
 function loadMeta(){
   try{
@@ -144,6 +145,7 @@ function loadMeta(){
     if(!d) return;
     if(Array.isArray(d.visited)) G.visited=new Set(d.visited.filter(x=>typeof x==='string'));
     if(Array.isArray(d.achievements)) G.achievements=new Set(d.achievements.filter(x=>typeof x==='string'));
+    if(typeof d.current==='string') G.savedSystem=d.current;
     if(d.stats && typeof d.stats==='object'){
       const num=(v,def)=>Number.isFinite(+v)?Math.max(0,+v):def;
       G.stats={
@@ -165,7 +167,7 @@ function buildSaveObject(){
     settings:{ warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality },
     ship:{ model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
            name:G.shipName, lights:G.shipLights, trail:G.shipTrail },
-    meta:{ visited:[...G.visited], achievements:[...G.achievements], stats:{...G.stats} }
+    meta:{ visited:[...G.visited], achievements:[...G.achievements], stats:{...G.stats}, current:G.systemId }
   };
 }
 function validateSaveObject(d){
@@ -179,7 +181,11 @@ function validateSaveObject(d){
 function applySaveToLocalStorage(d){
   if(!validateSaveObject(d)) return false;
   try{
-    localStorage.setItem(G.storageKey, JSON.stringify(d.discovered.filter(x=>typeof x==='string')));
+    const dests=allDestinations();
+    const validSys=new Set(dests.map(s=>s.id));
+    const validWorlds=new Set();
+    for(const s of dests) for(const p of s.planets) validWorlds.add(s.id+':'+p.name);
+    localStorage.setItem(G.storageKey, JSON.stringify(d.discovered.filter(x=>typeof x==='string' && validWorlds.has(x))));
     if(d.ship){
       const s=d.ship;
       const validModel=(typeof SHIP_MODELS!=='undefined' && SHIP_MODELS[s.model]) ? s.model : 'odyssey';
@@ -197,8 +203,9 @@ function applySaveToLocalStorage(d){
       quality:['auto','high','med','lite'].includes(d.settings.quality)?d.settings.quality:'auto' }));
     if(d.meta){
       const meta={};
-      if(Array.isArray(d.meta.visited)) meta.visited=d.meta.visited.filter(x=>typeof x==='string');
+      if(Array.isArray(d.meta.visited)) meta.visited=d.meta.visited.filter(x=>typeof x==='string' && validSys.has(x));
       if(Array.isArray(d.meta.achievements)) meta.achievements=d.meta.achievements.filter(x=>typeof x==='string');
+      if(typeof d.meta.current==='string' && validSys.has(d.meta.current)) meta.current=d.meta.current;
       if(d.meta.stats && typeof d.meta.stats==='object'){
         meta.stats={
           jumps:Math.max(0,+d.meta.stats.jumps||0),

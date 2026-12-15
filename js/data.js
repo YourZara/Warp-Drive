@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 69 star systems, their stars
+   data.js — Stellar catalogue: 79 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -247,6 +247,7 @@ const SYSTEMS = [
   id:'eridani', name:'Epsilon Eridani', ly:10.5, dir:[-0.2,0.98], habitable:'Epsilon Eridani b',
   tagline:'Young Sun-like star · ringed debris disk',
   desc:'A youthful, restless K-dwarf only 10 ly away, ringed by a dusty debris disk like a baby Solar System — and a long-debated giant planet.',
+  belt:[570,640,200],
   stars:[
     {name:'Epsilon Eridani', type:'K2 V · orange dwarf', color:'#ffbf80', glow:'#ff9e4d', size:38, dia:'≈ 1,014,000 km', temp:'5,084 °C', orbitR:0, psec:0, phase:0,
      desc:'A Sun-like youngster (800 million years old) with stellar tantrums — its flares would make Earth’s aurora look tame.'}
@@ -515,6 +516,7 @@ const SYSTEMS = [
   id:'fomalhaut', name:'Fomalhaut', ly:25.1, dir:[0.25,-0.95], habitable:'Fomalhaut debris belt',
   tagline:'Young blue star · dramatic debris ring',
   desc:'The “Lonely Star of Autumn” — a young, bright blue-white star encircled by a sharp ring of icy debris. A supposed planet imaged inside the ring turned out to be an expanding dust cloud.',
+  belt:[290,360,180],
   stars:[
     {name:'Fomalhaut', type:'A3 V · blue-white star', color:'#e8f0ff', glow:'#a8c8ff', size:46, dia:'≈ 2.1 million km', temp:'8,590 °C', orbitR:0, psec:0, phase:0,
      desc:'Only 440 million years old — a stellar youngster blazing 17 times brighter than the Sun.'}
@@ -535,6 +537,7 @@ const SYSTEMS = [
   id:'vega', name:'Vega', ly:25.0, dir:[-0.6,-0.75], habitable:'Vega debris disk',
   tagline:'Blazing standard star · archetypal debris disk',
   desc:'The fifth-brightest star in the night sky and the standard of astronomical brightness. Its spinning debris disk was the first ever detected around another star — a young system still forming planets.',
+  belt:[285,365,180],
   stars:[
     {name:'Vega', type:'A0 V · blue-white star', color:'#dfe9ff', glow:'#9fc4ff', size:50, dia:'≈ 2.8 million km', temp:'9,600 °C', orbitR:0, psec:0, phase:0,
      desc:'A rapid spinner seen nearly pole-on, only 450 million years old and 40 times brighter than the Sun.'}
@@ -816,6 +819,7 @@ const SYSTEMS = [
   id:'betapic', name:'Beta Pictoris', ly:63.4, dir:[0.42,-0.6], habitable:'Beta Pictoris debris disk',
   tagline:'Young star · planet-forming debris disk',
   desc:'A young, bright star 63 light-years away surrounded by a famous edge-on debris disk — and at least two giant planets carving gaps in the dust. One of the best places to see planetary systems in the making.',
+  belt:[335,405,180],
   stars:[
     {name:'Beta Pictoris', type:'A6 V · young blue-white star', color:'#e8f0ff', glow:'#a8c8ff', size:44, dia:'≈ 1.7 million km', temp:'8,050 °C', orbitR:0, psec:0, phase:0,
      desc:'Only about 20 million years old — a stellar infant still surrounded by the leftover building blocks of planets.'}
@@ -1029,6 +1033,7 @@ const SYSTEMS = [
   id:'51eri', name:'51 Eridani', ly:96, dir:[0.62,0.5], habitable:'51 Eridani debris disk',
   tagline:'Young Sun-like star · directly imaged cool giant',
   desc:'A young Sun-like star 96 light-years away — only about 20 million years old — with a directly imaged giant planet 51 Eri b and a warm debris disk, a glimpse of what our Solar System looked like in its infancy.',
+  belt:[345,410,160],
   stars:[
     {name:'51 Eridani', type:'F8 V · young Sun-like star', color:'#fff0c0', glow:'#ffd27a', size:42, dia:'≈ 1.4 million km', temp:'6,200 °C', orbitR:0, psec:0, phase:0,
      desc:'A bright, youthful star in Eridanus still surrounded by leftover planet-building material.'}
@@ -1318,6 +1323,157 @@ const SYSTEMS = [
     {name:'Phobetor', type:'Pulsar planet · super-Earth', color:'#9db8d9', dark:'#4c6a8f', feature:'ice', orbit:390, r:7, au:0.46, yrs:0.269, spin:1.4, tilt:0.25,
      dia:'≈ 1.5× Earth (est.)', period:'98.2 days', day:'Unknown', moons:'Unknown', temp:'Cold',
      desc:'Also known as PSR B1257+12 d — the outermost of the pulsar’s three known planets, discovered in 1994.'},
+  ]
+}
+
+,
+{
+  id:'gammacep', name:'Gamma Cephei', ly:45, dir:[-0.15,0.99], habitable:'Tadmor',
+  tagline:'Binary star · eccentric giant Tadmor',
+  desc:'A nearby binary star 45 light-years away in Cepheus. Its primary, an orange subgiant, hosts Tadmor — a giant planet on a stretched orbit, one of the earliest exoplanet discoveries around a star like the Sun.',
+  stars:[
+    {name:'γ Cephei A', type:'K1 III-IV · orange subgiant', color:'#ffb36b', glow:'#ff9a3d', size:46, dia:'≈ 6.5 million km', temp:'≈ 4,800 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bloated orange star beginning to exhaust the hydrogen in its core, slowly swelling toward its giant phase.'},
+    {name:'γ Cephei B', type:'M4 V · red dwarf', color:'#ff7555', glow:'#e64522', size:20, dia:'≈ 350,000 km', temp:'≈ 3,200 °C', orbitR:70, psec:1100, phase:1.4,
+     desc:'A faint red dwarf companion circling the subgiant on a wide, slow orbit.'}
+  ],
+  planets:[
+    {name:'Tadmor', type:'Eccentric gas giant', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:330, r:20, au:2.04, yrs:2.47, spin:2.3, tilt:0.15, bands:true,
+     dia:'≈ 1.6× Jupiter', period:'903 days', day:'Unknown', moons:'Possible', temp:'≈ 100 °C (est.)',
+     desc:'Also known as Gamma Cephei Ab — an early exoplanet discovery that swings between 1.4 and 2.8 AU on a distinctly eccentric path.'},
+  ]
+},
+{
+  id:'gliese687', name:'Gliese 687', ly:14.8, dir:[-0.9,-0.42], habitable:'Gliese 687 b',
+  tagline:'Nearby red dwarf · Neptune-mass world',
+  desc:'A quiet red dwarf only 14.8 light-years away, orbited by a Neptune-mass planet that whips around it in just 38 days — one of the closest known Neptune-like exoplanets.',
+  stars:[
+    {name:'Gliese 687', type:'M3 V · red dwarf', color:'#ff7555', glow:'#e64522', size:23, dia:'≈ 400,000 km', temp:'≈ 3,400 °C', orbitR:0, psec:0, phase:0,
+     desc:'A faint nearby red dwarf in Draco, calm and stable — a good place to look for a close-in Neptune.'}
+  ],
+  planets:[
+    {name:'Gliese 687 b', type:'Neptune-mass exoplanet', color:'#5f9fd9', dark:'#2c5282', feature:'neptune', orbit:230, r:9, au:0.163, yrs:0.104, spin:1.4, tilt:0.25,
+     dia:'≈ 4× Earth (est.)', period:'38.1 days', day:'Unknown', moons:'Unknown', temp:'Cool',
+     desc:'A close-in Neptune-mass world discovered through its star’s wobble — likely a small gas giant with a deep, cold atmosphere.'},
+  ]
+},
+{
+  id:'gliese832', name:'Gliese 832', ly:16.2, dir:[0.5,-0.6], habitable:'Gliese 832 c',
+  tagline:'Red dwarf · cold outer giant & habitable-zone candidate',
+  desc:'A red dwarf 16.2 light-years away with a distant Saturn-sized giant, Gliese 832 b, and an intriguing super-Earth candidate, Gliese 832 c, near the inner edge of the habitable zone.',
+  stars:[
+    {name:'Gliese 832', type:'M1.5 V · red dwarf', color:'#ff8060', glow:'#e6502a', size:28, dia:'≈ 500,000 km', temp:'≈ 3,550 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright red dwarf in Grus, just far enough from the Sun to be a tempting target for future interstellar probes.'}
+  ],
+  planets:[
+    {name:'Gliese 832 b', type:'Cold gas giant', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:450, r:18, au:3.5, yrs:9.4, spin:2.2, tilt:0.15, bands:true,
+     dia:'≈ 0.7× Jupiter', period:'≈ 9.4 years', day:'Unknown', moons:'Possible', temp:'≈ −130 °C',
+     desc:'A Saturn-sized giant on a wide, slow orbit — like a cooler, smaller cousin of Jupiter.'},
+    {name:'Gliese 832 c', type:'Habitable-zone super-Earth · candidate', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:205, r:6.5, au:0.162, yrs:0.098, spin:1.5, tilt:0.2,
+     dia:'≈ 1.8× Earth (est.)', period:'35.7 days (candidate)', day:'Unknown', moons:'Unknown', temp:'≈ 5 °C (est.)',
+     desc:'A super-Earth candidate receiving roughly Earth-like starlight — promising, though its eccentric orbit and thick atmosphere could swing temperatures wildly.'},
+  ]
+},
+{
+  id:'taubootis', name:'Tau Boötis', ly:51, dir:[0.7,-0.3], habitable:'Tau Boötis b',
+  tagline:'Hot Jupiter around a bright yellow-white star',
+  desc:'A bright yellow-white star 51 light-years away with a massive hot Jupiter, Tau Boötis b, orbiting in just 3.3 days — one of the first exoplanets ever discovered and a laboratory for studying exoplanet winds.',
+  stars:[
+    {name:'Tau Boötis', type:'F7 V · yellow-white star', color:'#fff0c0', glow:'#ffd27a', size:41, dia:'≈ 1.4 million km', temp:'≈ 6,300 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright, magnetically active star in Boötes whose magnetic field is known to flip over time.'}
+  ],
+  planets:[
+    {name:'Tau Boötis b', type:'Hot Jupiter', color:'#e0b080', dark:'#8a5f3a', feature:'jupiter', orbit:240, r:21, au:0.049, yrs:0.0091, spin:2.7, tilt:0.1, bands:true,
+     dia:'≈ 1.1× Jupiter', period:'3.31 days', day:'Tidally locked', moons:'None', temp:'≈ 1,500 °C',
+     desc:'One of the first hot Jupiters ever found — a doomed giant skimming its star with a scorching, windswept atmosphere.'},
+  ]
+},
+{
+  id:'rhocrb', name:'Rho Coronae Borealis', ly:56.3, dir:[-0.3,-0.85], habitable:'Rho Coronae Borealis b',
+  tagline:'Sun-like star · temperate gas giant',
+  desc:'A Sun-like star 56 light-years away with a temperate gas giant, Rho Coronae Borealis b, circling in a 40-day orbit — one of the earliest known planets to occupy a relatively cool zone around a solar-type star.',
+  stars:[
+    {name:'Rho Coronae Borealis', type:'G0 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:39, dia:'≈ 1.1 million km', temp:'≈ 5,800 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright solar-type star in the Northern Crown, slightly hotter and more luminous than the Sun.'}
+  ],
+  planets:[
+    {name:'Rho Coronae Borealis b', type:'Temperate gas giant', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:285, r:19, au:0.224, yrs:0.109, spin:2.4, tilt:0.12, bands:true,
+     dia:'≈ 1.0× Jupiter', period:'39.8 days', day:'Unknown', moons:'Unknown', temp:'≈ 220 °C',
+     desc:'A Jupiter-sized world discovered in 1997 — warm rather than blazing, a giant planet in the zone where rocky worlds might also form.'},
+  ]
+},
+{
+  id:'16cygni', name:'16 Cygni', ly:69, dir:[0.8,0.35], habitable:'16 Cygni Bb',
+  tagline:'Solar-twin binary · eccentric planet around Cygni B',
+  desc:'A pair of Sun-like stars 69 light-years away, each a near-twin of our Sun. Around the cooler star, 16 Cygni B, swings a giant planet on a wildly eccentric orbit, one of the first exoplanets found in a binary system.',
+  stars:[
+    {name:'16 Cygni A', type:'G1.5 V · solar twin', color:'#ffe0a0', glow:'#ffc266', size:39, dia:'≈ 1.1 million km', temp:'≈ 5,800 °C', orbitR:0, psec:0, phase:0,
+     desc:'A near-perfect solar twin — one of the best studied Sun-like stars in the sky.'},
+    {name:'16 Cygni B', type:'G2.5 V · solar twin', color:'#ffdca0', glow:'#ffbe66', size:37, dia:'≈ 1.0 million km', temp:'≈ 5,600 °C', orbitR:85, psec:900, phase:1.7,
+     desc:'The slightly cooler twin, circled by a massive eccentric planet.'}
+  ],
+  planets:[
+    {name:'16 Cygni Bb', type:'Eccentric gas giant', color:'#d8c0a0', dark:'#8a7455', feature:'jupiter', orbit:360, r:19, au:1.7, yrs:2.19, spin:2.2, tilt:0.15, bands:true, parent:1,
+     dia:'≈ 1.7× Jupiter', period:'799 days', day:'Unknown', moons:'Unknown', temp:'≈ −40 °C (varies)',
+     desc:'A giant planet whose orbit swings from 0.5 to nearly 3 AU — its seasons would be unimaginably extreme.'},
+  ]
+},
+{
+  id:'gliese674', name:'Gliese 674', ly:14.8, dir:[0.4,-0.9], habitable:'Gliese 674 b',
+  tagline:'Red dwarf · close-in Neptune',
+  desc:'A red dwarf 14.8 light-years away in Ara, hosting a warm Neptune-mass planet that completes an orbit in under five days.',
+  stars:[
+    {name:'Gliese 674', type:'M3 V · red dwarf', color:'#ff7050', glow:'#e64020', size:24, dia:'≈ 420,000 km', temp:'≈ 3,400 °C', orbitR:0, psec:0, phase:0,
+     desc:'A cool, faint red dwarf in the southern constellation Ara — barely visible without a telescope.'}
+  ],
+  planets:[
+    {name:'Gliese 674 b', type:'Warm Neptune-mass exoplanet', color:'#7fa8d9', dark:'#3f5882', feature:'neptune', orbit:205, r:7, au:0.039, yrs:0.0128, spin:1.4, tilt:0.2,
+     dia:'≈ 3× Earth (est.)', period:'4.69 days', day:'Tidally locked?', moons:'Unknown', temp:'Warm',
+     desc:'A Neptune-mass world detected by radial velocity in 2007 — hot enough to have a puffed-up, cloud-streaked atmosphere.'},
+  ]
+},
+{
+  id:'lhs3844', name:'LHS 3844', ly:48.6, dir:[-0.5,-0.35], habitable:'LHS 3844 b',
+  tagline:'Ultra-short-period lava world · 11-hour year',
+  desc:'A red dwarf 48.6 light-years away with one of the shortest planetary years ever measured: LHS 3844 b races around its star in just 11 hours, its dayside likely a scorched lava landscape.',
+  stars:[
+    {name:'LHS 3844', type:'M3.5 V · red dwarf', color:'#ff7555', glow:'#e64522', size:22, dia:'≈ 380,000 km', temp:'≈ 3,300 °C', orbitR:0, psec:0, phase:0,
+     desc:'A small cool star in Indus, discovered to host a planet by TESS in 2019.'}
+  ],
+  planets:[
+    {name:'LHS 3844 b', type:'Ultra-short-period rocky lava world', color:'#d95f43', dark:'#6b2414', feature:'lava', orbit:150, r:6, au:0.0062, yrs:0.00127, spin:1.8, tilt:0.1,
+     dia:'≈ 1.3× Earth', period:'11.0 hours', day:'Tidally locked', moons:'None', temp:'≈ 540 °C dayside',
+     desc:'A rocky world likely stripped of any thick atmosphere, glowing hot on the side that forever faces its star.'},
+  ]
+},
+{
+  id:'ogle390', name:'OGLE-2005-BLG-390L', ly:21500, dir:[-0.3,0.22], habitable:'OGLE-2005-BLG-390Lb',
+  tagline:'Microlensed cold super-Earth · one of the farthest known',
+  desc:'A faint red dwarf 21,500 light-years away near the galactic bulge, discovered when its gravity bent the light of a background star. The microlensing event revealed a cold super-Earth — one of the most distant exoplanets ever found.',
+  stars:[
+    {name:'OGLE-2005-BLG-390L', type:'M4 V · red dwarf', color:'#ff7555', glow:'#e64522', size:20, dia:'≈ 350,000 km', temp:'≈ 3,200 °C', orbitR:0, psec:0, phase:0,
+     desc:'A dim red dwarf hiding deep in the Milky Way’s bulge, detectable only through the brief brightening it causes when it passes in front of a background star.'}
+  ],
+  planets:[
+    {name:'OGLE-2005-BLG-390Lb', type:'Cold super-Earth · microlensing discovery', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:300, r:8, au:2.6, yrs:8.9, spin:1.2, tilt:0.4,
+     dia:'≈ 2× Earth (est.)', period:'≈ 9 years (est.)', day:'Unknown', moons:'Unknown', temp:'≈ −220 °C',
+     desc:'A frozen super-Earth several times Earth’s mass, orbiting far from its dim star — at the time of its 2005 discovery, the smallest and coldest exoplanet yet found.'},
+  ]
+},
+{
+  id:'psr1620', name:'PSR B1620-26', ly:12400, dir:[0.42,-0.78], habitable:'Methuselah',
+  tagline:'Globular cluster M4 · oldest known planet',
+  desc:'A pulsar and white-dwarf binary deep inside the globular cluster M4, 12,400 light-years away. Circling both is Methuselah — a giant planet roughly 12.7 billion years old, the oldest known planet in the universe.',
+  stars:[
+    {name:'PSR B1620-26', type:'Millisecond pulsar · 90 spins/sec', color:'#cfe8ff', glow:'#8fc4ff', size:13, dia:'≈ 20 km', temp:'≈ 1 million °C', orbitR:0, psec:0, phase:0, pulsar:true,
+     desc:'A rapidly spinning neutron star, born in a stellar collision inside the crowded core of M4.'},
+    {name:'WD B1620-26', type:'White dwarf · binary companion', color:'#dfeaff', glow:'#aecbff', size:12, dia:'≈ 10,000 km', temp:'≈ 20,000 °C', orbitR:55, psec:260, phase:1.2,
+     desc:'The cooling ember of a Sun-like star, locked in orbit with the pulsar.'}
+  ],
+  planets:[
+    {name:'Methuselah', type:'Ancient gas giant · circumbinary', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:360, r:18, au:23, yrs:100, spin:2.0, tilt:0.2, bands:true, parent:-1,
+     dia:'≈ 2.5× Jupiter', period:'≈ 100 years', day:'Unknown', moons:'Possible', temp:'≈ −240 °C',
+     desc:'Also known as PSR B1620-26 b — a giant world orbiting a pulsar and a white dwarf inside a globular cluster, and at roughly 12.7 billion years, the oldest known planet.'},
   ]
 }
 

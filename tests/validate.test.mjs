@@ -48,8 +48,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 69, 'expected 69 star systems');
-  assert.equal(SITES.length, 28, 'expected 28 major galactic sites');
+  assert.equal(SYSTEMS.length, 79, 'expected 79 star systems');
+  assert.equal(SITES.length, 33, 'expected 33 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -62,13 +62,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    187,
-    'expected 187 worlds across star systems'
+    198,
+    'expected 198 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    81,
-    'expected 81 features across major sites'
+    96,
+    'expected 96 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -79,6 +79,13 @@ test('catalogue and ship data are internally consistent', () => {
   assert.ok(pulsarSystem && pulsarSystem.stars.some(s => s.pulsar),
     'PSR B1257+12 should host a pulsar star for lighthouse-beam rendering');
   assert.equal(pulsarSystem.planets.length, 3, 'pulsar system should have three planets');
+
+  // debris belts should generate drifting asteroid particles
+  const sol = SYSTEMS.find(s => s.id === 'sol');
+  assert.ok(sol.asteroids && sol.asteroids.length > 100, 'Sol should render an asteroid belt');
+  for (const id of ['eridani', 'vega', 'fomalhaut', 'betapic', '51eri']) {
+    assert.ok(SYSTEMS.find(s => s.id === id).asteroids.length > 50, `${id} should render a debris belt`);
+  }
 
   // new scenery generators must produce render data for the galaxy / planetary kinds
   for (const site of SITES) {
@@ -232,6 +239,9 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   assert.ok(save.meta.visited.includes('sol'));
   assert.ok(save.meta.visited.includes('alpha'));
 
+  // current destination is exported and restoreable
+  assert.equal(save.meta.current, 'sol');
+
   // malformed payloads are rejected cleanly
   for (const bad of [null, undefined, 'x', [], { discovered: 'nope' }, { discovered: [], ship: 5 }]) {
     assert.equal(validateSaveObject(bad), false);
@@ -268,6 +278,14 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   const clampedMeta = JSON.parse(ctx._store.get('sol3d-meta-v1'));
   assert.equal(clampedMeta.stats.jumps, 0);
   assert.equal(clampedMeta.stats.maxWarp, 1);
+  assert.equal(applySaveToLocalStorage({
+    discovered: ['sol:Earth', 'bogus:World', 7],
+    meta: { visited: ['sol', 'not-a-place'], current: 'not-a-place' },
+  }), true);
+  assert.deepEqual(JSON.parse(ctx._store.get('sol3d-progress-v2')), ['sol:Earth']);
+  assert.deepEqual(JSON.parse(ctx._store.get('sol3d-meta-v1')).visited, ['sol']);
+  assert.equal(JSON.parse(ctx._store.get('sol3d-meta-v1')).current, undefined);
+
   const safeShip = JSON.parse(ctx._store.get('sol3d-ship-v1'));
   assert.equal(safeShip.model, 'odyssey');
   assert.equal(safeShip.tint, null);
@@ -311,6 +329,13 @@ test('local loaders sanitise malformed saved values', () => {
   assert.equal(G.warpMax, 9.9);
   assert.equal(G.destNames, true);
   assert.equal(G.perfQuality, 'auto');
+});
+
+test('loadMeta restores the last visited destination', () => {
+  const ctx = loadContext();
+  ctx._store.set('sol3d-meta-v1', JSON.stringify({ visited: ['sol', 'vega'], current: 'vega' }));
+  ctx.loadMeta();
+  assert.equal(ctx.G.savedSystem, 'vega');
 });
 
 test('loadSystem falls back to a valid destination for unknown ids', () => {

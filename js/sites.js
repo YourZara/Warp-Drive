@@ -623,6 +623,113 @@ const SITES = [
   ]
 }
 
+,
+{
+  id:'cigar', name:'Cigar Galaxy', ly:12000000, dir:[-0.25,0.9], siteKind:'galaxy',
+  galAng:4.60, galFrac:1.05, habitable:'M82 Starburst Core',
+  tagline:'M82 · a starburst galaxy blazing with newborn stars',
+  desc:'A starburst galaxy 12 million light-years away, seen nearly edge-on and violently churning out stars after a close encounter with the nearby spiral M81. Its core blazes with infrared light and it streams a colossal bipolar superwind into space.',
+  stars:[
+    {name:'M82 Core', type:'Starburst galaxy core · extreme star formation', color:'#ffe3ae', glow:'#ffbe55', size:30, dia:'Galaxy ≈ 40,000 ly across', temp:'Intense starburst', orbitR:0, psec:0, phase:0,
+     desc:'The turbulent heart of the Cigar Galaxy, forming stars hundreds of times faster than the Milky Way.'}
+  ],
+  planets:[
+    {name:'M82 Starburst Core', type:'Violent starburst nucleus', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:240, r:15, au:2000, yrs:20, spin:0.4, tilt:0.3,
+     dia:'≈ 2,000 ly across', period:'—', day:'—', moons:'—', temp:'Hot gas & newborn stars',
+     desc:'A blazing region packed with young massive stars, supernova remnants and glowing dust lanes.'},
+    {name:'M82 Superwind', type:'Bipolar galactic superwind', color:'#ff8a8a', dark:'#7a2e2e', feature:'neptune', orbit:370, r:14, au:5000, yrs:60, spin:0.4, tilt:0.4,
+     dia:'≈ 10,000 ly plumes', period:'—', day:'—', moons:'—', temp:'Hot million-degree gas',
+     desc:'Enormous fountains of gas blasting out of the galaxy’s poles, powered by hundreds of supernovae — bright in X-rays and glowing red in visible light.'},
+    {name:'M81 Companion', type:'Grand-design spiral galaxy', color:'#bcd4ff', dark:'#546f94', feature:'ice', orbit:540, r:12, au:9000, yrs:150, spin:0.4, tilt:0.55,
+     dia:'≈ 90,000 ly across', period:'—', day:'—', moons:'—', temp:'Older star disk',
+     desc:'Bode’s Galaxy, a magnificent grand-design spiral whose gravitational tug likely triggered the Cigar Galaxy’s starburst.'},
+  ]
+},
+{
+  id:'antennae', name:'Antennae Galaxies', ly:45000000, dir:[0.06,-0.92], siteKind:'galaxy',
+  galAng:5.0, galFrac:1.1, habitable:'Antennae Cores',
+  tagline:'NGC 4038/4039 · two galaxies in a cosmic collision',
+  desc:'Two spiral galaxies 45 million light-years away caught in the middle of a violent merger. Their gravitational dance has flung out two long tails of stars and gas like insect antennae, while their tangled cores ignite a storm of new star formation.',
+  stars:[
+    {name:'NGC 4038/4039 Nucleus', type:'Interacting double galaxy nucleus', color:'#ffe3ae', glow:'#ffbe55', size:30, dia:'Merging galaxy pair', temp:'Starburst nuclei', orbitR:0, psec:0, phase:0,
+     desc:'The colliding hearts of two spirals, slowly coalescing into a single galaxy.'}
+  ],
+  planets:[
+    {name:'Antennae Cores', type:'Two colliding galactic nuclei', color:'#ffe0b0', dark:'#9a7a45', feature:'venus', orbit:240, r:15, au:5000, yrs:40, spin:0.4, tilt:0.35,
+     dia:'Millions of stars', period:'—', day:'—', moons:'—', temp:'Dense dusty starburst',
+     desc:'Two brilliant knots of stars, gas and dust swinging past each other as the galaxies merge.'},
+    {name:'Antennae Tidal Tails', type:'Gravitationally flung star streams', color:'#b8c8ff', dark:'#546a94', feature:'ice', orbit:390, r:15, au:20000, yrs:300, spin:0.4, tilt:0.5,
+     dia:'≈ 300,000 ly tails', period:'—', day:'—', moons:'—', temp:'Young tidal stars',
+     desc:'Vast arcs of stars and gas torn from the galaxies and flung into intergalactic space — the “antennae” that give the pair its name.'},
+    {name:'Antennae Starburst Knots', type:'Super star clusters', color:'#ff9ec4', dark:'#7a3e55', feature:'neptune', orbit:540, r:12, au:30000, yrs:600, spin:0.4, tilt:0.65,
+     dia:'Thousand-star clusters', period:'—', day:'—', moons:'—', temp:'Hot blue clusters',
+     desc:'Thousands of brilliant, compact star clusters bursting to life where shock fronts compress the colliding gas clouds.'},
+  ]
+},
+{
+  id:'butterfly', name:'Butterfly Nebula', ly:3800, dir:[0.68,0.55], siteKind:'planetary',
+  galAng:4.20, galFrac:0.44, habitable:'Butterfly Wings',
+  tagline:'NGC 6302 · a dying star’s fiery wings',
+  desc:'One of the most spectacular planetary nebulae known, 3,800 light-years away: a dying star with surface temperatures around 250,000 °C has thrown off immense bipolar wings of gas and dust, earning it the name Butterfly Nebula.',
+  stars:[
+    {name:'Butterfly central star', type:'White dwarf · ultra-hot remnant', color:'#e6f2ff', glow:'#9fd4ff', size:12, dia:'≈ 12,000 km', temp:'≈ 250,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A fierce white dwarf, one of the hottest stars known — its intense radiation lights up the butterfly-shaped gas around it.'}
+  ],
+  planets:[
+    {name:'Butterfly Wings', type:'Bipolar glowing gas lobes', color:'#ff9a8a', dark:'#8a3e3a', feature:'venus', orbit:225, r:15, au:0.1, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 2 ly wingspan', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'Two vast wings of gas stretching away from the central star, glowing red with ionised hydrogen and blue with oxygen.'},
+    {name:'Butterfly Dust Lane', type:'Dark equatorial waist', color:'#5a4a44', dark:'#2a201c', feature:'rocky', orbit:360, r:13, au:0.2, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 0.5 ly dust band', period:'—', day:'—', moons:'—', temp:'Cold dense dust',
+     desc:'A thick lane of cold dust pinching the nebula’s waist — hiding the central star and shaping the hourglass outflow.'},
+    {name:'Butterfly Outer Halo', type:'Faint extended envelope', color:'#b8a8ff', dark:'#5d4c8c', feature:'neptune', orbit:505, r:12, au:0.4, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'≈ 4 ly across', period:'—', day:'—', moons:'—', temp:'Cool faint gas',
+     desc:'A delicate outer halo of gas shed earlier in the star’s death throes, still expanding into the interstellar medium.'},
+  ]
+},
+{
+  id:'eskimo', name:'Eskimo Nebula', ly:2870, dir:[-0.55,0.72], siteKind:'planetary',
+  galAng:2.10, galFrac:0.70, habitable:'Eskimo Face',
+  tagline:'NGC 2392 · a cosmic face framed by a hood',
+  desc:'A planetary nebula 2,870 light-years away that looks like a face framed by a parka hood — the glowing remains of a Sun-like star, sculpted by fast winds and crowded with comet-like knots of gas.',
+  stars:[
+    {name:'Eskimo central star', type:'White dwarf · hot central star', color:'#e6f2ff', glow:'#9fd4ff', size:11, dia:'≈ 12,000 km', temp:'≈ 50,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'The hot white-dwarf core of the star that cast off the Eskimo Nebula, still flooding its surroundings with ultraviolet light.'}
+  ],
+  planets:[
+    {name:'Eskimo Face', type:'Inner bubble with cometary knots', color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:225, r:14, au:0.05, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 0.3 ly across', period:'—', day:'—', moons:'—', temp:'Hot ionised gas',
+     desc:'The bright inner disk of the nebula, speckled with dense knots of gas that point inward like comets toward the central star.'},
+    {name:'Eskimo Hood', type:'Outer filamentary ring', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:365, r:13, au:0.15, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'≈ 0.8 ly across', period:'—', day:'—', moons:'—', temp:'Cooler glowing gas',
+     desc:'A wide orange ring of filaments surrounding the inner face — the “parka hood” that gives the nebula its nickname.'},
+    {name:'Eskimo Outer Halo', type:'Faint extended shell', color:'#b8c4e0', dark:'#5d6a88', feature:'neptune', orbit:505, r:11, au:0.35, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'≈ 1.5 ly across', period:'—', day:'—', moons:'—', temp:'Very faint cool gas',
+     desc:'A tenuous outer shell of gas expelled in an earlier episode of mass loss, fading into the dark sky.'},
+  ]
+},
+{
+  id:'tycho', name:"Tycho's Supernova Remnant", ly:8000, dir:[0.95,0.22], siteKind:'nebula',
+  galAng:3.75, galFrac:0.58, habitable:'Tycho Shock Shell',
+  tagline:'SN 1572 · the supernova that changed astronomy',
+  desc:'The expanding wreckage of a Type Ia supernova observed by Tycho Brahe in 1572, when a brilliant new star suddenly blazed in Cassiopeia. Eight thousand light-years away, its shockwave still races outward, heating gas and dust to millions of degrees.',
+  stars:[
+    {name:'Tycho G', type:'G-type subgiant · possible companion', color:'#ffe0a0', glow:'#ffbe55', size:22, dia:'≈ 1.5 million km', temp:'≈ 5,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A Sun-like star racing through space beside the remnant — possibly the surviving companion of the white dwarf that exploded.'}
+  ],
+  planets:[
+    {name:'Tycho Shock Shell', type:'Expanding blast wave shell', color:'#ff9a6b', dark:'#7a3e18', feature:'mars', orbit:230, r:15, au:0.03, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 20 ly across', period:'Expanding at ~5,000 km/s', day:'—', moons:'—', temp:'Millions of °C shock gas',
+     desc:'A nearly spherical shell of shock-heated gas where the supernova blast wave slams into the surrounding interstellar medium.'},
+    {name:'Tycho Ejecta Knots', type:'Heavy-element-rich debris', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:365, r:12, au:0.06, yrs:0.9, spin:0.4, tilt:0.5,
+     dia:'Clumps of forged elements', period:'—', day:'—', moons:'—', temp:'Cooling ejecta',
+     desc:'Knots of iron, silicon and other elements forged in the thermonuclear explosion, flung outward at thousands of kilometres per second.'},
+    {name:'Tycho X-ray Arc', type:'Hard X-ray rim', color:'#a8c8ff', dark:'#4d6b8c', feature:'ice', orbit:505, r:11, au:0.1, yrs:1.6, spin:0.4, tilt:0.65,
+     dia:'Bright narrow rim', period:'—', day:'—', moons:'—', temp:'Extreme shock heating',
+     desc:'A thin, brilliant rim of X-ray emission around the remnant’s edge, marking where the shock front is accelerating particles to near light speed.'},
+  ]
+}
+
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -677,6 +784,9 @@ SITES.forEach(sys=>{
     if(sys.id==='horsehead') pal=['255,120,90','150,100,90','255,170,110','90,80,100','230,100,110'];
     if(sys.id==='catseye') pal=['90,230,200','120,200,255','255,140,130','170,240,230'];
     if(sys.id==='dumbbell') pal=['255,130,170','110,220,240','255,160,140','130,200,255'];
+    if(sys.id==='tycho') pal=['255,150,120','120,200,255','255,200,150','150,160,255'];
+    if(sys.id==='butterfly') pal=['255,130,170','110,220,240','255,160,120','130,200,255'];
+    if(sys.id==='eskimo') pal=['110,230,210','255,170,110','120,200,255','255,200,150'];
     sys.gasClouds=[];
     for(let i=0;i<30;i++){
       const th=R()*TAU, rad=70+Math.pow(R(),0.7)*(sys.siteKind==='pulsar'?380:500);
@@ -691,7 +801,9 @@ SITES.forEach(sys=>{
       ring:['120,210,255','90,170,255','255,120,110','170,230,255','130,120,255'],
       helix:['90,210,230','255,140,90','120,180,255','255,180,120','80,230,210'],
       catseye:['90,230,200','120,200,255','255,140,130','170,240,230','140,140,255'],
-      dumbbell:['255,130,170','110,220,240','255,160,140','130,200,255','230,120,150']
+      dumbbell:['255,130,170','110,220,240','255,160,140','130,200,255','230,120,150'],
+      butterfly:['255,130,170','110,220,240','255,160,120','130,200,255','240,110,140'],
+      eskimo:['110,230,210','255,170,110','120,200,255','255,200,150','90,220,200']
     };
     const pal=palettes[sys.id]||palettes.helix;
     sys.gasClouds=[];
