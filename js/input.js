@@ -11,8 +11,19 @@ let touchWarp=false;
 function warpIsHeld(){
   return !!(keys['ShiftLeft']||keys['ShiftRight']||touchWarp);
 }
+function isEditableTarget(t){
+  if(!t) return false;
+  const tag=t.tagName;
+  return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || !!t.isContentEditable;
+}
 
 addEventListener('keydown', e=>{
+  // While typing in a field, let the browser handle keys (spaces, letters, arrows)
+  // instead of flying the ship or firing shortcuts.
+  if(isEditableTarget(e.target)){
+    if(e.code==='Escape' && typeof e.target.blur==='function') e.target.blur();
+    return;
+  }
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   if(e.repeat){ keys[e.code]=true; return; }
   keys[e.code]=true;
@@ -21,10 +32,10 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyO') setFocusMode('overview');
   if(e.code==='KeyF') toggleAutopilot(G.selected && G.selected.kind==='planet'?G.selected:null);
   if(e.code==='KeyM') toggleGalaxy();
-  if(e.code==='KeyL' && !(e.target && e.target.tagName==='INPUT')) cycleShip();
+  if(e.code==='KeyL') cycleShip();
   if(e.code==='Escape'){
     if(G.mode==='travel'){ abortTravel(); }
-    else { autopilotOff(); document.getElementById('galaxyModal')?.classList.remove('open'); document.getElementById('shipModal')?.classList.remove('open'); document.getElementById('settingsModal')?.classList.remove('open'); }
+    else { autopilotOff(); document.getElementById('galaxyModal')?.classList.remove('open'); document.getElementById('shipModal')?.classList.remove('open'); document.getElementById('settingsModal')?.classList.remove('open'); document.getElementById('helpModal')?.classList.remove('open'); }
   }
   if(e.code==='KeyH') toggleHelp();
 });

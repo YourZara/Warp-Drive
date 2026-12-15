@@ -84,9 +84,6 @@ function spoolWarp(dt, held){
     const k=held?0.9:1.7;                    // exponential spool — reaches ~WF10000 in a few seconds
     ship.warp+=(target-ship.warp)*Math.min(1,dt*k);
     if(!held && ship.warp<1.01) ship.warp=1;
-  } else if(!held && ship.warp>20){
-    ship.warp+=(1-ship.warp)*Math.min(1,dt*1.7); // fast spool-down from beyond a lowered cap
-    if(ship.warp<1.05) ship.warp=Math.min(ship.warp,9.9);
   } else {
     const target=held?(G.warpMax||9.9):1;
     const rate=held?2.4:4.5;
@@ -165,7 +162,6 @@ function allDestinations(){
   const sites=(typeof SITES!=='undefined')?SITES:[];
   return SYSTEMS.concat(sites);
 }
-function bodyKey(b){ return b.systemId+':'+b.name; }
 function planetId(p){ return p.systemId+':'+p.name; }
 function isDiscovered(p){ return G.discovered.has(planetId(p)); }
 

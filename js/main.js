@@ -323,7 +323,7 @@ function initUI(){
   if(smodSet) smodSet.addEventListener('pointerdown',e=>{ if(e.target===smodSet) closeSettings(); });
   document.querySelectorAll('.warpPresets button').forEach(b=>b.onclick=()=>applyWarpMax(+b.dataset.max));
   const bwa=$('btnWarpMaxApply');
-  if(bwa) bwa.onclick=()=>{ const inp=$('warpMaxIn'); const v=inp?+inp.value:NaN; if(Number.isFinite(v)&&v>=2) applyWarpMax(v); else toast('♾ Enter a warp value between 2 and 100,000'); };
+  if(bwa) bwa.onclick=()=>{ const inp=$('warpMaxIn'); const v=inp?+inp.value:NaN; if(Number.isFinite(v)&&v>=2&&v<=100000) applyWarpMax(v); else toast('♾ Enter a warp value between 2 and 100,000'); };
   const bsn=$('setNames');
   if(bsn) bsn.onclick=()=>{ G.destNames=!G.destNames; saveSettings(); syncSettingsUI(); AudioEngine.pluck(G.destNames?880:440); };
   const bss=$('setSound');

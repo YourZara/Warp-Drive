@@ -1,6 +1,6 @@
 # ✦ Stellar Voyage 3D — Warp-Drive Universe Simulator
 
-A flyable **3D** universe: **18 star systems** (55 worlds) plus **7 major
+A flyable **3D** universe: **18 star systems** (52 worlds) plus **7 major
 galactic sites** — nebulae, star clusters, a pulsar remnant and **two black
 holes** (Sagittarius A\* and a rogue stellar-mass hole) — piloting the
 warp-drive starship **SSV Aurora**. Built as a proper multi-file project —
@@ -8,15 +8,16 @@ plain HTML/CSS/JS, no build step, no dependencies, works offline by just
 opening `index.html` (classic scripts + stylesheet, so `file://` works).
 
 ```
-solar-system-warp-explorer/
-├── index.html        ← page shell + panels + galaxy-map / help modals
+Warp-Drive/
+├── index.html        ← page shell + panels + galaxy-map / help / settings / hangar modals
 ├── css/
 │   └── style.css     ← all styling (HUD, galaxy views, travel bar…)
 └── js/
     ├── data.js       ← catalogue: 18 star systems, stars & planets (real data)
-    ├── sites.js      ← major sites: Sgr A*, Orion & Eagle Nebulae, Pleiades,
-    │                   Omega Centauri globular cluster, Crab pulsar remnant
     ├── state.js      ← game state, 3D maths, body positions, persistence
+    ├── sites.js      ← 7 major sites: Sgr A*, Rogue Black Hole, Orion & Eagle
+    │                   Nebulae, Pleiades, Omega Centauri, Crab pulsar remnant
+    ├── ships.js      ← 6 playable low-poly ship hulls (hangar / L to cycle)
     ├── audio.js      ← procedural warp hum + discovery chimes (optional)
     ├── render3d.js   ← perspective 3D engine: lit planets, rings, ship mesh,
     │                   accretion disk, nebula gas, cluster fields, pulsar beams
@@ -24,6 +25,11 @@ solar-system-warp-explorer/
     ├── ui.js         ← HUD, inspector, mission log, galaxy maps, minimap
     └── main.js       ← game loop, flight physics, autopilot, interstellar warp
 ```
+
+> Classic scripts share one global scope, so **load order matters** (it matches
+> the order above): `sites.js` uses `TAU` from `state.js` and the seeded helpers
+> `_hashSeed` / `_rand` / `DEG` from `data.js`. `ships.js` must load before
+> `render3d.js`, `ui.js`, and `main.js`.
 
 ## ▶ Open it
 
@@ -39,7 +45,7 @@ xdg-open index.html
 |---|---|---|
 | **Sol** (Solar System) | home | 8 planets, asteroid belt, Earth's Moon |
 | **Proxima Centauri** | 4.25 ly | Closest star; Proxima b in the habitable zone, Alpha suns far away |
-| **Alpha Centauri** | 4.37 ly | Binary suns A+B with Proxima as companion |
+| **Alpha Centauri** | 4.37 ly | Binary suns A+B with Proxima as distant companion; candidate temperate Ab |
 | **Barnard's Star** | 5.96 ly | One of the oldest stars; tiny rocky Barnard b |
 | **Wolf 359** | 7.9 ly | Faint red dwarf with candidate planets |
 | **Lalande 21185** | 8.3 ly | Two confirmed super-Earths |
@@ -86,7 +92,7 @@ destination's distance and your actual speed, the point swells into a
 corona-bright star as the gap closes, and you drop out of warp at arrival
 behind a flash. Marker **names are off by default** to keep the sky
 uncluttered — toggle them in ⚙ Settings (the
-destination you're warping toward is always labelled). 73 worlds/features
+destination you're warping toward is always labelled). 70 worlds/features
 in total to fly to, scan and discover — progress is saved in your browser
 automatically.
 
@@ -106,11 +112,12 @@ automatically.
 | **W / S** | Fly forward (where you look) / reverse |
 | **A / D** | Strafe left / right |
 | **E / Q** | Climb / dive out of the orbital plane |
-| **Hold SHIFT** | 🌀 Warp drive → Warp 9.9 (FOV stretches, stars streak, warp bubble) |
+| **Hold SHIFT** | 🌀 Warp drive → spools to your max warp (default 9.9; change in ⚙ Settings) (FOV stretches, stars streak, warp bubble) |
 | **SPACE** | Brake |
 | **F** | Autopilot to the selected planet (hold SHIFT to warp there) |
 | **C** / **V** / **O** | Camera: ship ↔ body · cycle views · system overview |
 | **M** | Galaxy map / interstellar warp |
+| **L** | Quick-cycle ship hulls (customise in the 🚀 Hangar) |
 | Click a star or planet | Inspect it — real data + live distance from your ship |
 
 Touch: drag to orbit the camera, use the on-screen **WARP** button, and the
@@ -158,3 +165,17 @@ panel buttons.
 *Sizes/distances inside each system are compressed so every destination is a
 playable stage; interstellar distances are true (log scale), directions
 schematic. Planet facts are real; candidates are labelled.*
+
+## ✅ Validation
+
+Run the zero-dependency checks locally:
+
+```bash
+for f in js/*.js; do node --check "$f"; done
+node --test
+```
+
+`tests/validate.test.mjs` checks catalogue integrity (destinations, unique
+world keys, habitable worlds, planet fields), ship mesh indices, HTML/JS ID
+consistency, and regression cases for paused binary stars and manual-warp
+cleanup.

@@ -5,6 +5,7 @@
    shares the system shape {stars, planets} so the engine can
    fly & scan them, plus extra render data (gas clouds,
    cluster stars, accretion disk particles).
+   Depends on data.js (_hashSeed, _rand, DEG) and state.js (TAU).
    ============================================================ */
 const SITES = [
 {

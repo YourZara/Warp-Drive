@@ -89,16 +89,6 @@ button.act:active{transform:scale(.97)}
   background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(129,140,248,.35));color:#fff;font-weight:800;
   font-size:13px;letter-spacing:.08em;cursor:pointer;touch-action:none}
 #btnWarpTouch:active,#btnWarpTouch.held{background:linear-gradient(90deg,#38bdf8,#818cf8)}
-#btnWarpLimit{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(251,191,36,.55);
-  background:rgba(251,191,36,.12);color:#fde68a;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
-#btnWarpLimit:hover{background:rgba(251,191,36,.25)}
-#btnWarpLimit.on{background:linear-gradient(90deg,#f59e0b,#f97316);color:#fff;border-color:transparent;
-  box-shadow:0 0 18px rgba(249,115,22,.45)}
-#btnDestNames{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(125,211,252,.45);
-  background:rgba(56,189,248,.10);color:#bae6fd;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
-#btnDestNames:hover{background:rgba(56,189,248,.22)}
-#btnDestNames.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent;
-  box-shadow:0 0 16px rgba(56,189,248,.45)}
 #btnShipModel{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(167,139,250,.5);
   background:rgba(139,92,246,.12);color:#ddd6fe;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
 #btnShipModel:hover{background:rgba(139,92,246,.26)}

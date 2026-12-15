@@ -44,9 +44,9 @@ const SYSTEMS = [
   belt:[535,655,340]
 },
 {
-  id:'alpha', name:'Alpha Centauri', ly:4.37, dir:[0.6,0.8], habitable:'Proxima b',
-  tagline:'Triple star · nearest neighbours · 4 worlds',
-  desc:'Our nearest stellar neighbours: two Sun-like stars (A & B) orbiting each other, plus little red Proxima far away — which has a real habitable-zone planet.',
+  id:'alpha', name:'Alpha Centauri', ly:4.37, dir:[0.6,0.8], habitable:'Alpha Centauri Ab',
+  tagline:'Triple star · nearest neighbours · 1 candidate world',
+  desc:'Our nearest stellar neighbours: two Sun-like stars (A & B) orbiting each other, plus little red Proxima far away. Proxima hosts its own planetary system, charted as a separate destination.',
   stars:[
     {name:'Alpha Centauri A', type:'G2 V · Sun-like', color:'#ffd27a', glow:'#ffbe55', size:42, dia:'1.22 million km', temp:'5,790 °C', orbitR:38, psec:75, phase:0.4,
      desc:'A near-twin of our Sun, slightly larger and brighter, in a centuries-long dance with its sister star.'},
@@ -56,15 +56,6 @@ const SYSTEMS = [
      desc:'The closest star to the Sun (4.25 ly) — a flare-star red dwarf with at least three planets, including one in the habitable zone.'}
   ],
   planets:[
-    {name:'Proxima d', type:'Rocky exoplanet · around Proxima', parent:2, color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:95, r:4, au:0.029, yrs:0.014, spin:1.6, tilt:0.3,
-     dia:'≈ 8,700 km (est.)', period:'5.1 days', day:'Unknown', moons:'Unknown', temp:'≈ −173 °C eq.',
-     desc:'One of the smallest exoplanets ever found — a pebble-world whipping around its red dwarf every five days.'},
-    {name:'Proxima b', type:'Rocky exoplanet · habitable zone', parent:2, color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:152, r:6, au:0.0485, yrs:0.0308, spin:1.4, tilt:0.35,
-     dia:'≥ 12,100 km (est.)', period:'11.2 days', day:'Unknown (maybe tidally locked)', moons:'Unknown', temp:'≈ −18 °C eq.',
-     desc:'⭐ A real potentially-habitable Earth-mass planet in the temperate zone of our closest stellar neighbour. Breakthrough Starshot aims probes here!'},
-    {name:'Proxima c', type:'Candidate exoplanet · around Proxima', parent:2, color:'#9db8d9', dark:'#4c6a8f', feature:'ice', orbit:235, r:6.5, au:1.48, yrs:5.5, spin:1.2, tilt:0.5,
-     dia:'≈ 2.5× Earth mass (min.)', period:'5.5 years', day:'Unknown', moons:'Unknown', temp:'≈ −234 °C eq.',
-     desc:'A candidate super-Earth reported in 2020 — still debated. A cold Neptune-like world on a wide orbit around the red dwarf.'},
     {name:'Alpha Centauri Ab', type:'Candidate exoplanet · around A', parent:-1, color:'#8fc7a8', dark:'#3f6b52', feature:'earthlike', orbit:315, r:5.5, au:1.1, yrs:1.15, spin:1.4, tilt:0.3,
      dia:'≈ Earth-size (candidate)', period:'≈ 1.1 years', day:'Unknown', moons:'Unknown', temp:'Temperate (est.)',
      desc:'A candidate Earth-sized planet reported in 2025 orbiting the Sun-like star A — if confirmed, a temperate world with two suns in its sky.'},
@@ -198,7 +189,7 @@ const SYSTEMS = [
 {
   id:'kepler452', name:'Kepler-452', ly:1790, dir:[0.75,0.65], habitable:'Kepler-452b',
   tagline:'Sun-like star · Earth’s older cousin',
-  desc:'A Sun-like star 1,400+ ly away with a rocky planet just 5% farther from its sun than Earth is from ours.',
+  desc:'A Sun-like star 1,790 ly away with a rocky planet just 5% farther from its sun than Earth is from ours.',
   stars:[
     {name:'Kepler-452', type:'G2 V · Sun-like', color:'#ffd27a', glow:'#ffbe55', size:44, dia:'≈ 1,540,000 km', temp:'5,757 °C', orbitR:0, psec:0, phase:0,
      desc:'An older, slightly larger twin of the Sun (6 billion years old) — our star’s future, seen in a mirror.'}
@@ -206,7 +197,7 @@ const SYSTEMS = [
   planets:[
     {name:'Kepler-452b', type:'Rocky exoplanet · “Earth’s cousin”', color:'#85b8a0', dark:'#426654', feature:'earthlike', orbit:360, r:9, au:1.046, yrs:1.05, spin:1.4, tilt:0.4,
      dia:'≈ 20,700 km (est., ~60% wider)', period:'385 days', day:'Unknown', moons:'Unknown', temp:'≈ −8 °C eq.',
-     desc:'⭐ Nicknamed Earth’s cousin: a rocky world in the temperate zone of a near-twin sun, where a year is 385 days. 1,400+ ly away — the longest warp jump on the chart!'},
+     desc:'⭐ Nicknamed Earth’s cousin: a rocky world in the temperate zone of a near-twin sun, where a year is 385 days. 1,790 ly away — the longest warp jump on the chart!'},
   ]
 },
 {

@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<canvas id="scene"></canvas>
+<canvas id="scene" aria-label="3D space view of the current star system"></canvas>
 
 <!-- ===== HUD (top-left) ===== -->
 <div id="hud" class="glass">
@@ -35,7 +35,7 @@
   <div class="subLab" id="planetListLab">◉ Worlds to discover here</div>
   <div id="planetList"></div>
   <div class="subLab">🌀 Interstellar warp destination</div>
-  <select id="sysSelect"></select>
+  <select id="sysSelect" aria-label="Interstellar warp destination"></select>
 </div>
 
 <!-- ===== Inspector (right) ===== -->
@@ -107,16 +107,16 @@
 </div>
 
 <!-- ===== Galaxy map modal ===== -->
-<div class="modal" id="galaxyModal">
+<div class="modal" id="galaxyModal" role="dialog" aria-modal="true" aria-labelledby="galaxyTitle">
   <div class="glass" id="galaxyCard">
     <div id="galLeft">
-      <h2>🌌 Stellar Neighbourhood &amp; Galaxy</h2>
+      <h2 id="galaxyTitle">🌌 Stellar Neighbourhood &amp; Galaxy</h2>
       <div class="galViewBtns">
         <button id="galViewLocal" class="on">⌖ Local systems</button>
         <button id="galViewGalaxy">🌀 Galaxy structure</button>
       </div>
       <div class="sub" id="galHint">Charted destinations</div>
-      <canvas id="galaxyCanvas" width="920" height="560"></canvas>
+      <canvas id="galaxyCanvas" width="920" height="560" aria-label="Galaxy map — select a destination"></canvas>
     </div>
     <div id="galRight">
       <div id="galKick" style="color:#7dd3fc">DESTINATION</div>
@@ -132,37 +132,38 @@
 </div>
 
 <!-- ===== Help modal ===== -->
-<div class="modal" id="helpModal">
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="glass" id="helpCard">
-    <h2>🚀 How to fly — Stellar Voyage 3D</h2>
-    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through 9 real star systems in true 3D.
-       Fly to each planet to scan and discover it, and warp between stars from the galaxy map.</p>
+    <h2 id="helpTitle">🚀 How to fly — Stellar Voyage 3D</h2>
+    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through 18 real star systems and 7 major galactic sites in true 3D.
+       Fly to each world to scan and discover it, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
     <table>
       <tr><td>Drag mouse</td><td>Orbit the 3D camera around your ship / target</td></tr>
       <tr><td>Mouse wheel</td><td>Zoom the camera in and out</td></tr>
       <tr><td><b class="key">W</b> / <b class="key">S</b></td><td>Fly forward (where you look) / reverse</td></tr>
       <tr><td><b class="key">A</b> <b class="key">D</b></td><td>Strafe left / right</td></tr>
       <tr><td><b class="key">E</b> / <b class="key">Q</b></td><td>Climb / dive (out of the orbital plane!)</td></tr>
-      <tr><td>Hold <b class="key">SHIFT</b></td><td>🌀 Warp drive — spools to Warp 9.9, stars streak past</td></tr>
+      <tr><td>Hold <b class="key">SHIFT</b></td><td>🌀 Warp drive — spools to your max warp (default 9.9; change in ⚙ Settings), stars streak past</td></tr>
       <tr><td><b class="key">SPACE</b></td><td>Brake</td></tr>
       <tr><td><b class="key">F</b></td><td>Autopilot to the selected planet (add SHIFT to warp there)</td></tr>
       <tr><td><b class="key">C</b> / <b class="key">V</b> / <b class="key">O</b></td><td>Camera: ship ↔ body · cycle · system overview</td></tr>
       <tr><td><b class="key">M</b></td><td>🌌 Galaxy map — pick a star system and warp there</td></tr>
-      <tr><td><b class="key">ESC</b></td><td>Cancel autopilot / abort interstellar warp</td></tr>
+      <tr><td><b class="key">L</b></td><td>🚀 Quick-cycle ship hulls (customise in the hangar)</td></tr>
+      <tr><td><b class="key">ESC</b></td><td>Cancel autopilot / abort interstellar warp / close menus</td></tr>
       <tr><td>Click a world</td><td>Inspect it (real data panel, top-right)</td></tr>
     </table>
     <button class="act on" id="btnHelpClose">▶ Back to flying</button>
   </div>
 </div>
 
-<div class="modal" id="settingsModal">
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="settingsPanel glass">
     <div class="shipHead">
       <div>
         <div class="kick">⚙ SETTINGS</div>
-        <h2>Preferences</h2>
+        <h2 id="settingsTitle">Preferences</h2>
       </div>
-      <button id="btnSettingsClose" class="xBtn">✕</button>
+      <button id="btnSettingsClose" class="xBtn" aria-label="Close settings">✕</button>
     </div>
 
     <div class="setSec">
@@ -175,7 +176,7 @@
         <button data-max="10000">WF 10,000</button>
       </div>
       <div class="warpCustom">
-        <input id="warpMaxIn" type="number" min="2" max="100000" step="1" placeholder="Custom max — e.g. 2500">
+        <input id="warpMaxIn" type="number" min="2" max="100000" step="1" placeholder="Custom max — e.g. 2500" aria-label="Custom maximum warp factor">
         <button id="btnWarpMaxApply">Apply custom</button>
       </div>
       <div class="setNow">Current maximum: <b id="warpMaxNow">WF 9.9</b> <span>(spool target while holding SHIFT)</span></div>
@@ -196,21 +197,21 @@
   </div>
 </div>
 
-<div class="modal" id="shipModal">
+<div class="modal" id="shipModal" role="dialog" aria-modal="true" aria-labelledby="shipPanelName">
   <div class="shipPanel glass">
     <div class="shipHead">
       <div>
         <div class="kick">🚀 HANGAR BAY</div>
         <h2 id="shipPanelName">Your Ship</h2>
       </div>
-      <button id="btnShipClose" class="xBtn">✕</button>
+      <button id="btnShipClose" class="xBtn" aria-label="Close hangar">✕</button>
     </div>
     <p class="shipHint">Pick a hull, repaint it, rename it — choices save automatically. Press <b>L</b> in flight to quick-cycle ships.</p>
     <div id="shipCards"></div>
     <div class="shipCustom">
       <div class="scRow"><span class="scLab">Hull tint</span><div id="tintRow" class="swRow"></div></div>
       <div class="scRow"><span class="scLab">Engine glow</span><div id="engRow" class="swRow"></div></div>
-      <div class="scRow"><span class="scLab">Ship name</span><input id="shipNameIn" maxlength="24" spellcheck="false" placeholder="Name your ship…"></div>
+      <div class="scRow"><span class="scLab">Ship name</span><input id="shipNameIn" maxlength="24" spellcheck="false" placeholder="Name your ship…" aria-label="Ship name"></div>
       <div class="scRow btnRow"><button id="tglLights"></button><button id="tglTrail"></button></div>
     </div>
   </div>
@@ -218,17 +219,17 @@
 
 <div id="warpFlash"></div>
 
-<div id="mobileWarn">
+<div id="mobileWarn" role="dialog" aria-modal="true" aria-labelledby="mobileWarnTitle">
   <div class="mwCard">
     <div class="mwIcon">💻</div>
-    <h2>Best experienced on a laptop</h2>
+    <h2 id="mobileWarnTitle">Best experienced on a laptop</h2>
     <p><b>Stellar Voyage</b> is built for a laptop/desktop with a keyboard &amp; mouse — drag to look around, fly the ship with <b>WASD</b>, hold <b>SHIFT</b> for warp.</p>
     <p>You're on a mobile device, so controls will be cramped. Please open this page on a laptop for the full warp-drive experience.</p>
     <button id="btnMobileOk">Continue anyway</button>
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Classic scripts (works from file:// — no server or build needed),
      loaded in dependency order. -->

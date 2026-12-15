@@ -591,7 +591,8 @@ function buildHangar(){
 /* ---------- settings menu (⚙): max warp, display, quality, data ---------- */
 function fmtWarpMax(v){ return v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(1); }
 function applyWarpMax(v,announce=true){
-  v=clamp(Math.round(+v)||9.9,2,100000);
+  const raw=Number(v);
+  v=Number.isFinite(raw)&&raw>0 ? clamp(Math.round(raw*10)/10,2,100000) : 9.9;
   G.warpMax=v;
   if(G.ship.warp>v) G.ship.warp=v; // clamp immediately if the new cap is lower
   saveSettings();
@@ -607,7 +608,7 @@ function closeSettings(){ const m=$('settingsModal'); if(m) m.classList.remove('
 function syncSettingsUI(){
   const now=$('warpMaxNow');
   if(now) now.textContent='WF '+fmtWarpMax(G.warpMax);
-  document.querySelectorAll('.warpPresets button').forEach(b=>b.classList.toggle('sel',+b.dataset.max===Math.round(G.warpMax)));
+  document.querySelectorAll('.warpPresets button').forEach(b=>b.classList.toggle('sel',Math.abs(+b.dataset.max-G.warpMax)<0.001));
   const sn=$('setNames');
   if(sn){ sn.textContent='🏷 Destination names: '+(G.destNames?'ON':'OFF'); sn.classList.toggle('on',!!G.destNames); }
   const ss=$('setSound');
