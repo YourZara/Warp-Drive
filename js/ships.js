@@ -128,7 +128,36 @@ const SHIP_MODELS = {
       [20,1,2,'#67e8f9']
     ],
     nose:0, tail:5, flame:6, engines:[13,19,16], canopy:20
+  },
+
+  /* Replicator warship (Stargate) — silvered Asgard hull, forked prow,
+     layered plating, dorsal spine fin */
+  replicator: {
+    name: 'Replicator Warship',
+    desc: 'Stargate Replicator warship — silvered hull, forked prow and layered armour',
+    verts: [
+      [26,0,-4],[26,0,4],[18,0,0],[20,2.6,0],[2,3,-9],[2,3,9],
+      [2,-2.6,-8],[2,-2.6,8],[-16,2,-7],[-16,2,7],[-16,-3,-6],[-16,-3,6],
+      [-10,6,0],[-20,3.4,0],[-6,1,-14],[-14,1,-12],[-6,1,14],[-14,1,12],
+      [-22,1.4,-4],[-22,1.4,4],[-8,-4.6,0]
+    ],
+    faces: [
+      [3,0,2,'#d7deeb'],[3,2,1,'#d7deeb'],
+      [3,4,0,'#c3ccdf'],[3,1,5,'#c3ccdf'],
+      [0,6,2,'#9aa7c2'],[1,2,7,'#9aa7c2'],
+      [3,4,5,'#d7deeb'],
+      [4,12,8,'#c3ccdf'],[5,9,12,'#c3ccdf'],
+      [4,8,6,'#aeb8cc'],[5,7,9,'#aeb8cc'],
+      [6,10,8,'#8b96b0'],[7,9,11,'#8b96b0'],
+      [6,20,7,'#7c89a6'],[6,10,20,'#7c89a6'],[7,20,11,'#7c89a6'],
+      [8,12,13,'#c3ccdf'],[9,13,12,'#c3ccdf'],
+      [8,18,13,'#9aa7c2'],[9,13,19,'#9aa7c2'],
+      [10,18,13,'#8b96b0'],[11,19,13,'#8b96b0'],
+      [4,14,15,'#b9c3d8'],[14,15,6,'#6d7a99'],
+      [5,16,17,'#b9c3d8'],[16,17,7,'#6d7a99']
+    ],
+    nose:2, tail:13, flame:13, engines:[18,19], canopy:3
   }
 };
 /* cycle order for the 🚀 Ship button */
-const SHIP_ORDER = ['odyssey','explorer','hatak','federation','orville'];
+const SHIP_ORDER = ['odyssey','explorer','hatak','federation','orville','replicator'];

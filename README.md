@@ -119,9 +119,9 @@ panel buttons.
 - Perspective-projected 3D world: planets orbit in inclined orbital planes,
   binary stars genuinely orbit their barycentre, Saturn's/Uranus's rings are
   true 3D circle bands with front/back occlusion, and your ship is a low-poly
-  3D mesh lit by its nearest star — pick from a **fleet of 5 hulls** with the
+  3D mesh lit by its nearest star — pick from a **fleet of 6 hulls** with the
   🚀 button (BC-304 Odyssey, SSV Pathfinder, a Gou'ld Ha'tak, a Federation
-  cruiser, an Orville-type crescent ship).
+  cruiser, an Orville-type crescent ship, and the silver Replicator warship).
 - Planets are shaded spheres lit from their own star, with rotating surface
   features (Earth continents/clouds, Jupiter's bands & Great Red Spot,
   cratered Mercury/Mars, Venusian swirls, Neptune's dark spot…).

@@ -342,7 +342,7 @@ function initUI(){
     AudioEngine.pluck(G.destNames?880:440);
   };
 
-  // ship model selector — cycles the fleet (Odyssey, Pathfinder, Ha'tak, Federation, Orville)
+  // ship model selector — cycles the fleet (Odyssey, Pathfinder, Ha'tak, Federation, Orville, Replicator)
   const bship=$('btnShipModel');
   const syncShipBtn=()=>{
     if(!bship) return;
