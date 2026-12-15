@@ -97,6 +97,15 @@ function blackHoleOf(sys){
   return s.stars.find(x=>x.blackHole) || null;
 }
 /* direction (in local world axes) from the current system toward another destination */
+/* remaining light-years for a manual-warp trip at fractional progress pct (0..1) */
+function manualWarpRemainingLy(ly, pct){
+  return Math.max(0, ly||0) * Math.pow(Math.max(0, 1 - clamp(pct||0,0,1)), 1/0.6);
+}
+/* human-readable ly string shared by travel bar and sky markers */
+function fmtLy(ly){
+  ly=Math.max(0, ly||0);
+  return ly>=1000 ? (ly/1000).toFixed(ly>=10000?0:1)+'k ly' : Math.round(ly)+' ly';
+}
 function destDirection(dest){
   const cur=G.system;
   if(!dest || !cur) return null;

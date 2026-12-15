@@ -25,3 +25,8 @@ every 20 minutes.
 - 2026-12-15T15:48Z — Branch `Features` created from `main` @ `04625cf`.
   Repository analysis completed. Baseline: 4 passing tests; 18 systems
   (52 worlds), 7 sites (18 features), 6 ship models. Starting phased work.
+- 2026-12-15T15:52Z — Fixed manual-warp regression: releasing SHIFT now
+  pauses progress instead of decaying it; progress only bleeds when actively
+  flying away from the target. Added paused/off-course state text in travel
+  bar, shared `manualWarpRemainingLy`/`fmtLy` helpers in state.js, and
+  deduplicated remaining-distance formatting between ui.js and render3d.js.

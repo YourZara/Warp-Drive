@@ -518,9 +518,8 @@ function drawDestMarkers(now){
     if(G.destNames || targeted){
       const nm=dest.name.split('—')[0].trim();
       ctx.font='700 11.5px system-ui, sans-serif';
-      const lyTxt=dest.ly===0?'home':(dest.ly>=1000?(dest.ly/1000).toFixed(dest.ly>=10000?0:1)+'k ly':dest.ly+' ly');
-      const remLy=dest.ly*Math.pow(Math.max(0,1-prog),1/0.6);
-      const remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+      const lyTxt=dest.ly===0?'home':fmtLy(dest.ly);
+      const remTxt=fmtLy(manualWarpRemainingLy(dest.ly, prog));
       const lyOff=Math.max(16,rr2+12);
       ctx.fillStyle='rgba(0,0,0,.6)';
       ctx.fillText(nm, mx+1, my-lyOff+1);

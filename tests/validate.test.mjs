@@ -18,7 +18,8 @@ function loadContext() {
   );
   vm.runInContext(
     read('js/state.js') +
-      '\nthis.G=G; this.updatePositions=updatePositions; this.loadSystem=loadSystem; this.TAU=TAU;',
+      '\nthis.G=G; this.updatePositions=updatePositions; this.loadSystem=loadSystem; this.TAU=TAU;' +
+      ' this.manualWarpRemainingLy=manualWarpRemainingLy; this.fmtLy=fmtLy;',
     ctx
   );
   vm.runInContext(read('js/sites.js') + '\nthis.SITES=SITES;', ctx);
@@ -142,6 +143,22 @@ test('orbiting stars keep their positions while simulation time is paused', () =
 
   ctx.updatePositions(2, 2);
   for (const s of orbiting) assert.notEqual(s.angle, before[orbiting.indexOf(s)].angle);
+});
+
+test('manual-warp remaining distance shrinks with progress and never grows while held', () => {
+  const ctx = loadContext();
+  const { manualWarpRemainingLy, fmtLy } = ctx;
+  const start = manualWarpRemainingLy(1344, 0);
+  const half = manualWarpRemainingLy(1344, 0.5);
+  const almost = manualWarpRemainingLy(1344, 0.99);
+  assert.ok(start > half && half > almost, 'remaining distance should decrease as pct rises');
+  assert.ok(Math.abs(half - manualWarpRemainingLy(1344, 0.5)) < 1e-9,
+    'same pct must yield same remaining distance (paused progress does not regress)');
+  assert.equal(manualWarpRemainingLy(1344, 1.5), 0);
+  assert.equal(manualWarpRemainingLy(1344, -0.5), 1344);
+  assert.equal(fmtLy(444), '444 ly');
+  assert.equal(fmtLy(1344), '1.3k ly');
+  assert.equal(fmtLy(26000), '26k ly');
 });
 
 test('loadSystem clears stale manual warp state', () => {

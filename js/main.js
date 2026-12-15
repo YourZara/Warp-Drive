@@ -82,17 +82,32 @@ function updateManualWarp(dt){
   if(best){
     const alignF=clamp((bestAlign-0.88)/0.12,0.2,1.15);
     if(!G.manualWarp || G.manualWarp.id!==best.id){
-      G.manualWarp={id:best.id, name:best.name, ly:best.ly, pct:G.manualWarp?G.manualWarp.pct*0.3:0, t0:performance.now(), maxWarp:ship.warp};
+      G.manualWarp={id:best.id, name:best.name, ly:best.ly, pct:G.manualWarp?G.manualWarp.pct*0.3:0, t0:performance.now(), maxWarp:ship.warp, state:'advancing'};
     }
     G.manualWarp.maxWarp=Math.max(G.manualWarp.maxWarp,ship.warp);
     // virtual interstellar distance (ly^0.6 compression keeps galactic trips flyable);
     // progress rate = real speed, so spooling to WF10000 genuinely shrinks the journey
     const effDist=5000*Math.pow(Math.max(best.ly,0.5),0.6);
     G.manualWarp.pct+=dt*(spd*alignF)/effDist;
+    G.manualWarp.state='advancing';
     if(G.manualWarp.pct>=1){ manualWarpArrive(best); }
   } else if(G.manualWarp){
-    G.manualWarp.pct-=dt*0.03;   // drift slowly off-course when heading is lost
-    if(G.manualWarp.pct<=0.01) G.manualWarp=null;
+    // Releasing SHIFT pauses manual-warp progress instead of losing it.
+    // Progress only bleeds if you actively fly away from your chosen target.
+    const target=allDestinations().find(d=>d.id===G.manualWarp.id);
+    const dir=target?destDirection(target):null;
+    let away=false;
+    if(dir && spd>60){
+      const vdir=V3.scale(ship.vel,1/spd);
+      away=V3.dot(vdir,dir)<0.2;
+    }
+    if(away){
+      G.manualWarp.pct-=dt*0.02;
+      G.manualWarp.state='offcourse';
+      if(G.manualWarp.pct<=0.01) G.manualWarp=null;
+    } else {
+      G.manualWarp.state='paused';
+    }
   }
   updateTravelBar();
 }

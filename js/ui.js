@@ -639,10 +639,10 @@ function updateTravelBar(){
     const dest=getSystem(G.manualWarp.id);
     const mw=G.manualWarp;
     const pct=clamp(mw.pct*100,0,100);
-    const remLy=(dest?dest.ly:0)*Math.pow(Math.max(0,1-mw.pct),1/0.6);
-    const remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+    const remTxt=fmtLy(manualWarpRemainingLy(dest?dest.ly:0, mw.pct));
+    const stateTxt=mw.state==='paused'?' · ⏸ progress held':(mw.state==='offcourse'?' · ⚠ off-course':' — keep heading at the star');
     $('travelFill').style.width=pct+'%';
-    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)} — keep heading at the star`;
+    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}${stateTxt}`;
   } else {
     wrap.classList.remove('show');
   }
