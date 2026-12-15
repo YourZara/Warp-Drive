@@ -179,8 +179,8 @@ function updatePositions(dtSim, dtReal){
   // stars (binary companions orbit the barycentre)
   for(const s of sys.stars){
     s.px=s.x; s.py=s.y; s.pz=s.z;
-    if(s.orbitR>0 && dtSim>0){
-      s.angle=(s.angle + dtSim*TAU/s.psec)%TAU;
+    if(s.orbitR>0){
+      if(dtSim>0) s.angle=(s.angle + dtSim*TAU/s.psec)%TAU;
       s.x=Math.cos(s.angle)*s.orbitR;
       s.z=Math.sin(s.angle)*s.orbitR;
       s.y=Math.sin(s.angle*0.7)*s.orbitR*0.06;
@@ -292,6 +292,7 @@ function loadSystem(id, opts){
   G.system=getSystem(id);
   G.autopilot=null;
   G.travel=null;
+  G.manualWarp=null;
   G.mode='system';
   updatePositions(0,0);
   // reset camera to a nice chase view

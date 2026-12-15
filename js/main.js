@@ -24,6 +24,7 @@ function startInterstellarWarp(id){
   G.mode='travel';
   G.travel={toId:id, toName:to.name, ly:to.ly, t:0, dur};
   G.autopilot=null;
+  G.manualWarp=null;
   if(typeof syncCourseBtn==='function') syncCourseBtn();
   toggleGalaxy(false);
   updateWarpTouchLabel();
@@ -32,7 +33,7 @@ function startInterstellarWarp(id){
 }
 function abortTravel(){
   if(G.mode!=='travel') return;
-  G.mode='system'; G.travel=null; G.ship.warp=1;
+  G.mode='system'; G.travel=null; G.manualWarp=null; G.ship.warp=1;
   updateWarpTouchLabel(); updateTravelBar();
   toast('✖ Warp aborted — holding position in this system');
 }
@@ -333,9 +334,21 @@ function initUI(){
   if(bsr) bsr.onclick=()=>{
     if(bsr.dataset.arm==='1'){
       try{ localStorage.removeItem(G.storageKey); localStorage.removeItem('sol3d-ship-v1'); localStorage.removeItem('sol3d-settings-v1'); }catch(e){}
+      // reset in-memory progress, ship customisation and settings to defaults
       G.discovered.clear();
+      G.warpMax=9.9; G.destNames=false; G.perfQuality='auto';
+      G.perf.fps=60; G.perf.stride=1;
+      if(G.ship.warp>G.warpMax) G.ship.warp=G.warpMax;
+      G.shipModel='odyssey'; G.shipTint=null; G.engineColor='#7dd3fc';
+      G.shipName='SSV Aurora'; G.shipLights=true; G.shipTrail=true;
+      if(AudioEngine.on) AudioEngine.toggle();
       bsr.dataset.arm=''; bsr.textContent='Reset saved data';
       closeSettings();
+      refreshMission();
+      syncSettingsUI();
+      syncShipBtn();
+      updateHUD();
+      updateWarpGauge();
       toast('🧹 Saved progress & settings cleared — a fresh universe, Captain');
       AudioEngine.pluck(330);
     } else {

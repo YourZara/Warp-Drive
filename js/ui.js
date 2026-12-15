@@ -3,6 +3,9 @@
    selector, galaxy map, minimap, toasts, travel overlay.
    ============================================================ */
 const $ = id => document.getElementById(id);
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 let toastTimer=null;
 function toast(msg, ms){
   const el=$('toast'); if(!el) return;
@@ -62,7 +65,7 @@ function setFocusMode(m, silent){
   G.cam.focus=m;
   document.querySelectorAll('[data-focus]').forEach(b=>b.classList.toggle('on', b.dataset.focus===m));
   if(!silent){
-    const names={ship:'📷 Camera following SSV Aurora', overview:'📷 System overview — the whole stage', body:`📷 Following ${G.selected?G.selected.name:''}`};
+    const names={ship:`📷 Camera following ${G.shipName||'SSV Aurora'}`, overview:'📷 System overview — the whole stage', body:`📷 Following ${G.selected?G.selected.name:''}`};
     toast(names[m]||'');
   }
 }
@@ -137,11 +140,12 @@ function updateHUD(){
   const b=G.selected;
   if(b){
     const d=V3.len(V3.sub(bodyPos(b), ship.pos));
+    const shipLabel=escHtml(G.shipName||'SSV Aurora');
     if(b.kind==='star'){
-      $('distShip').innerHTML=`🚀 From ${G.shipName||'SSV Aurora'}: <b>${fmtDist(d,b)}</b><br><span style="color:var(--muted)">★ ${b.type||''}</span>`;
+      $('distShip').innerHTML=`🚀 From ${shipLabel}: <b>${fmtDist(d,b)}</b><br><span style="color:var(--muted)">★ ${b.type||''}</span>`;
     } else {
       const disc=isDiscovered(b);
-      $('distShip').innerHTML=`🚀 From ${G.shipName||'SSV Aurora'}: <b>${fmtDist(d,b)}</b><br><span style="color:${disc?'#6ee7b7':'#fcd34d'}">${disc?'✓ Discovered & scanned':'○ Not yet discovered — fly close to scan'}</span>${G.autopilot===b?'<br><span style="color:#7dd3fc">🎯 Autopilot engaged — sit back, Captain</span>':''}`;
+      $('distShip').innerHTML=`🚀 From ${shipLabel}: <b>${fmtDist(d,b)}</b><br><span style="color:${disc?'#6ee7b7':'#fcd34d'}">${disc?'✓ Discovered & scanned':'○ Not yet discovered — fly close to scan'}</span>${G.autopilot===b?'<br><span style="color:#7dd3fc">🎯 Autopilot engaged — sit back, Captain</span>':''}`;
     }
   }
 }
@@ -500,7 +504,13 @@ function syncShipBtn(){
   const b=$('btnShipModel');
   if(b) b.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
   const hud=$('shipNameHud');
-  if(hud) hud.innerHTML='Ship: <b>'+(G.shipName||'SSV Aurora')+'</b> · '+(M?M.name:'explorer');
+  if(hud){
+    hud.textContent='Ship: ';
+    const nameEl=document.createElement('b');
+    nameEl.textContent=G.shipName||'SSV Aurora';
+    hud.appendChild(nameEl);
+    hud.appendChild(document.createTextNode(' · '+(M?M.name:'explorer')));
+  }
 }
 function selectShip(id){
   if(!SHIP_MODELS[id]) return;

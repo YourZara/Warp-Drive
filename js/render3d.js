@@ -1002,11 +1002,12 @@ function render(now){
     }
   }
   if(shipCentre){
+    const shipLabel=G.shipName||'SSV Aurora';
     ctx.font='800 11px system-ui, sans-serif';
     ctx.fillStyle='rgba(0,0,0,.55)';
-    ctx.fillText('SSV Aurora', shipCentre.x+1, shipCentre.y-22);
+    ctx.fillText(shipLabel, shipCentre.x+1, shipCentre.y-22);
     ctx.fillStyle= ship.warp>1.5?'#7dd3fc':'#fde68a';
-    ctx.fillText('SSV Aurora', shipCentre.x, shipCentre.y-23);
+    ctx.fillText(shipLabel, shipCentre.x, shipCentre.y-23);
   }
 
   /* coloured markers for every other destination in the sky */
