@@ -119,9 +119,14 @@ panel buttons.
 - Perspective-projected 3D world: planets orbit in inclined orbital planes,
   binary stars genuinely orbit their barycentre, Saturn's/Uranus's rings are
   true 3D circle bands with front/back occlusion, and your ship is a low-poly
-  3D mesh lit by its nearest star — pick from a **fleet of 6 hulls** with the
-  🚀 button (BC-304 Odyssey, SSV Pathfinder, a Gou'ld Ha'tak, a Federation
-  cruiser, an Orville-type crescent ship, and the silver Replicator warship).
+  3D mesh lit by its nearest star — pick from a **fleet of 6 detailed hulls**
+  in the 🚀 **Hangar** (BC-304 Odyssey, SSV Pathfinder, a Gou'ld Ha'tak, a
+  Federation cruiser, an Orville-type crescent ship, and the silver
+  Replicator warship) — each with glowing strips, lit windows, blinking nav
+  lights and RCS thruster puffs when you manoeuvre. In the hangar you can
+  also repaint the hull, change the engine-glow colour, rename your ship
+  (it shows in the inspector), and toggle lights/trail — all persisted.
+  Press **L** in flight to quick-cycle hulls.
 - Planets are shaded spheres lit from their own star, with rotating surface
   features (Earth continents/clouds, Jupiter's bands & Great Red Spot,
   cratered Mercury/Mars, Venusian swirls, Neptune's dark spot…).

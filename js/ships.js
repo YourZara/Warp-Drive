@@ -25,9 +25,13 @@ const SHIP_MODELS = {
       [7,9,3,'#8fa1c4'],[8,4,10,'#8fa1c4'],
       [7,10,9,'#6d7fb2'],
       [3,11,9,'#7d8fc0'],[4,10,12,'#7d8fc0'],
-      [14,9,5,'#8fa1c4'],[15,6,10,'#8fa1c4']
+      [14,9,5,'#8fa1c4'],[15,6,10,'#8fa1c4'],
+      [1,13,2,'!#7dd3fc']
     ],
-    nose:0, tail:5, flame:6, engines:[14,15], canopy:13
+    nose:0, tail:5, flame:6, engines:[14,15], canopy:13,
+    len:'211 m', crew:'218', spec:'Asgard beaming arrays',
+    win:[1,2,3,4], rcs:[7,8],
+    lights:[{v:11,col:'#f87171',ph:-1},{v:12,col:'#4ade80',ph:-1},{v:13,col:'#ffffff',ph:0.4}]
   },
 
   /* SSV Pathfinder — the original survey ship (twin nacelles) */
@@ -49,9 +53,13 @@ const SHIP_MODELS = {
       [5,7,9,'#57679a'],[6,10,8,'#57679a'],
       [11,12,18,'#aebadd'],[11,18,17,'#aebadd'],[11,17,9,'#8fa1c4'],
       [13,19,14,'#aebadd'],[13,14,20,'#aebadd'],[13,10,19,'#8fa1c4'],
-      [21,9,10,'#67e8f9']
+      [21,9,10,'#67e8f9'],
+      [11,17,18,'!#38bdf8'],[13,20,19,'!#38bdf8']
     ],
-    nose:0, tail:3, flame:4, engines:[12,14], canopy:21
+    nose:0, tail:3, flame:4, engines:[12,14], canopy:21,
+    len:'64 m', crew:'12', spec:'Twin warp nacelles',
+    win:[5,6,9,10], rcs:[5,6],
+    lights:[{v:7,col:'#f87171',ph:-1},{v:8,col:'#4ade80',ph:-1},{v:12,col:'#ffffff',ph:0},{v:14,col:'#ffffff',ph:0.8}]
   },
 
   /* Ha'tak mothership (Gou'ld) — golden pyramid with triple prongs */
@@ -61,7 +69,8 @@ const SHIP_MODELS = {
     verts: [
       [16,9,0],[2,3.5,-9],[2,3.5,9],[-14,0,-13],[-14,0,13],
       [-14,-6,-13],[-14,-6,13],[-6,-4,-10],[-6,-4,10],
-      [-22,0,-16],[-22,0,16],[-22,-8,0],[2,-1,0],[-14,-8,0]
+      [-22,0,-16],[-22,0,16],[-22,-8,0],[2,-1,0],[-14,-8,0],
+      [9,6,-4.5],[9,6,4.5]
     ],
     faces: [
       [0,1,2,'#e8b93b'],
@@ -73,9 +82,13 @@ const SHIP_MODELS = {
       [5,13,7,'#7a5c0d'],[6,13,8,'#7a5c0d'],
       [5,6,13,'#6e520b'],
       [3,9,5,'#d4a017'],[4,6,10,'#d4a017'],
-      [5,11,13,'#b8860b'],[6,13,11,'#b8860b']
+      [5,11,13,'#b8860b'],[6,13,11,'#b8860b'],
+      [0,14,15,'!#f59e0b']
     ],
-    nose:0, tail:11, flame:13, engines:[9,10,11], canopy:null
+    nose:0, tail:11, flame:13, engines:[9,10,11], canopy:null,
+    len:'~700 m', crew:'Thousands of Jaffa', spec:'Pyramid assault carrier',
+    win:[1,2,7,8], rcs:[7,8],
+    lights:[{v:9,col:'#fbbf24',ph:0},{v:10,col:'#fbbf24',ph:0.53},{v:11,col:'#fde68a',ph:1.06}]
   },
 
   /* Federation cruiser (Star Trek style) — saucer, neck hull, twin nacelles */
@@ -87,7 +100,8 @@ const SHIP_MODELS = {
       [-2,1.6,7.8],[-2,1.6,-7.8],[-4,1.6,0],[10,0.4,0],
       [-6,-1.2,0],[-16,-2.2,0],[-8,-4.4,0],[-4,0.2,-3],[-4,0.2,3],
       [-10,0.8,-11],[-24,0.8,-11],[-10,0.8,11],[-24,0.8,11],[-16,-1.4,-11],[-16,-1.4,11],
-      [12,3.6,0]
+      [12,3.6,0],
+      [-12,1.7,-11],[-26,1.7,-11],[-12,1.7,11],[-26,1.7,11],[17.5,0.9,0]
     ],
     faces: [
       [0,1,2,'#e8ecf4'],[0,2,4,'#e8ecf4'],[0,4,6,'#e8ecf4'],[0,6,8,'#e8ecf4'],
@@ -99,9 +113,13 @@ const SHIP_MODELS = {
       [9,10,12,'#8fa1c4'],[10,12,11,'#aebadd'],
       [13,15,10,'#c8d2e4'],[14,10,17,'#c8d2e4'],
       [15,16,19,'#d7e1f3'],[15,19,13,'#9fb0d4'],
-      [17,18,20,'#d7e1f3'],[17,20,14,'#9fb0d4']
+      [17,18,20,'#d7e1f3'],[17,20,14,'#9fb0d4'],
+      [15,22,23,'!#60a5fa'],[15,23,16,'!#60a5fa'],[17,24,25,'!#60a5fa'],[17,25,18,'!#60a5fa']
     ],
-    nose:1, tail:11, flame:11, engines:[16,18], canopy:21
+    nose:1, tail:11, flame:11, engines:[16,18], canopy:21,
+    len:'289 m', crew:'~430', spec:'Photon torpedoes · deflector',
+    win:[1,2,3,4,5,6,7,8], rcs:[4,5],
+    lights:[{v:16,col:'#f87171',ph:-1},{v:18,col:'#4ade80',ph:-1},{v:26,col:'#67e8f9',ph:-1,size:2.4},{v:8,col:'#ffffff',ph:0.3}]
   },
 
   /* Orville-type ship — crescent loop wings, triple rear drives */
@@ -112,7 +130,8 @@ const SHIP_MODELS = {
       [18,0.6,0],[8,2.2,-3],[8,2.2,3],[-6,1.8,-4],[-6,1.8,4],
       [-14,0.8,-3],[-14,0.8,3],[6,-1.6,-5],[6,-1.6,5],[-10,-2.2,-4],[-10,-2.2,4],
       [-4,1.2,-10],[-16,1.8,-17],[-24,1.2,-19],[-4,1.2,10],[-16,1.8,17],[-24,1.2,19],
-      [-20,0.2,-9],[-20,0.2,9],[-16,2.6,0],[4,3.2,0]
+      [-20,0.2,-9],[-20,0.2,9],[-16,2.6,0],[4,3.2,0],
+      [-10,0.5,-13.5],[-20,0.5,-18],[-10,0.5,13.5],[-20,0.5,18]
     ],
     faces: [
       [0,1,2,'#eef4f2'],
@@ -125,9 +144,13 @@ const SHIP_MODELS = {
       [11,17,12,'#3f8f86'],[12,17,13,'#357a72'],
       [4,14,15,'#a8e6da'],[14,16,15,'#8fd8ca'],
       [14,18,15,'#3f8f86'],[15,18,16,'#357a72'],
-      [20,1,2,'#67e8f9']
+      [20,1,2,'#67e8f9'],
+      [11,21,22,'!#2dd4bf'],[11,22,12,'!#2dd4bf'],[14,23,24,'!#2dd4bf'],[14,24,15,'!#2dd4bf']
     ],
-    nose:0, tail:5, flame:6, engines:[13,19,16], canopy:20
+    nose:0, tail:5, flame:6, engines:[13,19,16], canopy:20,
+    len:'107 m', crew:'220+', spec:'Quantum drive arcs',
+    win:[1,2,3,4], rcs:[11,14],
+    lights:[{v:13,col:'#f87171',ph:-1},{v:16,col:'#4ade80',ph:-1},{v:19,col:'#ffffff',ph:0.2}]
   },
 
   /* Replicator warship (Stargate) — silvered Asgard hull, forked prow,
@@ -154,9 +177,13 @@ const SHIP_MODELS = {
       [8,18,13,'#9aa7c2'],[9,13,19,'#9aa7c2'],
       [10,18,13,'#8b96b0'],[11,19,13,'#8b96b0'],
       [4,14,15,'#b9c3d8'],[14,15,6,'#6d7a99'],
-      [5,16,17,'#b9c3d8'],[16,17,7,'#6d7a99']
+      [5,16,17,'#b9c3d8'],[16,17,7,'#6d7a99'],
+      [0,2,1,'!#67e8f9']
     ],
-    nose:2, tail:13, flame:13, engines:[18,19], canopy:3
+    nose:2, tail:13, flame:13, engines:[18,19], canopy:3,
+    len:'~1,400 m', crew:'Replicator swarm', spec:'Adaptive grey armour',
+    win:[3,4,5], rcs:[4,5],
+    lights:[{v:0,col:'#67e8f9',ph:0},{v:1,col:'#67e8f9',ph:0.8},{v:12,col:'#ffffff',ph:0.4}]
   }
 };
 /* cycle order for the 🚀 Ship button */

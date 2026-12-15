@@ -122,6 +122,35 @@ button.act:active{transform:scale(.97)}
   background:rgba(56,189,248,.16);color:#bae6fd;font-weight:800;font-size:14px;cursor:pointer}
 #btnMobileOk:active{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff}
 
+/* ---------- hangar / ship customisation ---------- */
+.shipPanel{width:min(920px,94vw);max-height:92vh;overflow:auto;padding:22px 24px}
+.shipHead{display:flex;justify-content:space-between;align-items:flex-start}
+.shipPanel .kick{font-size:10px;letter-spacing:.22em;color:#a78bfa;font-weight:800}
+.shipHead h2{margin:4px 0 0;font-size:22px;color:#f1f5ff}
+.xBtn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;border-radius:10px;width:34px;height:34px;font-size:15px;cursor:pointer}
+.shipHint{margin:10px 0 14px;color:#9fb0d8;font-size:13px}
+#shipCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shipCard{border:1px solid rgba(148,163,255,.22);background:rgba(15,23,52,.55);border-radius:14px;padding:12px 13px;cursor:pointer;transition:all .15s}
+.shipCard:hover{border-color:rgba(167,139,250,.65);transform:translateY(-1px)}
+.shipCard.sel{border-color:#a78bfa;background:linear-gradient(160deg,rgba(76,29,149,.35),rgba(15,23,52,.6));box-shadow:0 0 18px rgba(139,92,246,.25)}
+.scName{font-weight:800;color:#f1f5ff;font-size:15px}
+.scSpec{color:#7dd3fc;font-size:11px;margin:3px 0}
+.scDesc{color:#a8badd;font-size:12px;line-height:1.45;min-height:34px}
+.scFoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#4ade80;font-weight:700}
+.scFly{background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.5);color:#bae6fd;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.shipCard.sel .scFly{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff}
+.shipCustom{margin-top:16px;border-top:1px solid rgba(148,163,255,.18);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.scRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.scLab{width:110px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#c7d2fe;text-transform:uppercase}
+.swRow{display:flex;gap:8px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+.sw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(125,211,252,.7),0 0 12px rgba(125,211,252,.5)}
+#shipNameIn{flex:1;min-width:180px;background:rgba(8,12,28,.7);border:1px solid rgba(148,163,255,.35);color:#f1f5ff;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;outline:none}
+#shipNameIn:focus{border-color:#7dd3fc}
+.scRow.btnRow button{flex:1;padding:9px;border-radius:11px;border:1px solid rgba(148,163,255,.35);background:rgba(128,140,248,.1);color:#c7d2fe;font-weight:800;font-size:13px;cursor:pointer}
+.scRow.btnRow button.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
+@media (max-width:760px){#shipCards{grid-template-columns:1fr}}
+
 /* ---------- minimap box (bottom right) ---------- */
 #mapBox{position:fixed;right:16px;bottom:16px;z-index:30;padding:11px 12px;width:216px}
 #mapBox h3{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}

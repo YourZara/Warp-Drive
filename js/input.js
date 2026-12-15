@@ -21,9 +21,10 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyO') setFocusMode('overview');
   if(e.code==='KeyF') toggleAutopilot(G.selected && G.selected.kind==='planet'?G.selected:null);
   if(e.code==='KeyM') toggleGalaxy();
+  if(e.code==='KeyL' && !(e.target && e.target.tagName==='INPUT')) cycleShip();
   if(e.code==='Escape'){
     if(G.mode==='travel'){ abortTravel(); }
-    else { autopilotOff(); document.getElementById('galaxyModal')?.classList.remove('open'); }
+    else { autopilotOff(); document.getElementById('galaxyModal')?.classList.remove('open'); document.getElementById('shipModal')?.classList.remove('open'); }
   }
   if(e.code==='KeyH') toggleHelp();
 });

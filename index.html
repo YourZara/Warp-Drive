@@ -156,6 +156,26 @@
   </div>
 </div>
 
+<div class="modal" id="shipModal">
+  <div class="shipPanel glass">
+    <div class="shipHead">
+      <div>
+        <div class="kick">🚀 HANGAR BAY</div>
+        <h2 id="shipPanelName">Your Ship</h2>
+      </div>
+      <button id="btnShipClose" class="xBtn">✕</button>
+    </div>
+    <p class="shipHint">Pick a hull, repaint it, rename it — choices save automatically. Press <b>L</b> in flight to quick-cycle ships.</p>
+    <div id="shipCards"></div>
+    <div class="shipCustom">
+      <div class="scRow"><span class="scLab">Hull tint</span><div id="tintRow" class="swRow"></div></div>
+      <div class="scRow"><span class="scLab">Engine glow</span><div id="engRow" class="swRow"></div></div>
+      <div class="scRow"><span class="scLab">Ship name</span><input id="shipNameIn" maxlength="24" spellcheck="false" placeholder="Name your ship…"></div>
+      <div class="scRow btnRow"><button id="tglLights"></button><button id="tglTrail"></button></div>
+    </div>
+  </div>
+</div>
+
 <div id="warpFlash"></div>
 
 <div id="mobileWarn">

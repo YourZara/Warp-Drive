@@ -54,6 +54,11 @@ const G = {
   destNames:false,              // show names on destination sky markers (off = uncluttered sky)
   shipModel:'odyssey',          // active ship model (see ships.js SHIP_MODELS)
   perf:{ fps:60, stride:1 },    // adaptive quality governor: scenery draw stride 1..3
+  shipName:'SSV Aurora',        // your ship's name (editable in the hangar)
+  shipTint:null,                // hull tint multipliers [r,g,b] or null = stock
+  engineColor:'#7dd3fc',        // engine glow colour
+  shipLights:true,              // nav lights + lit windows layer
+  shipTrail:true,               // warp trail ribbon
 };
 
 /* ---------- warp helpers (limited WF<=9.9, or unlimited WF<=10000) ---------- */
@@ -112,6 +117,25 @@ function loadProgress(){
   }catch(e){}
 }
 loadProgress();
+
+/* ---------- ship customisation persistence (hangar choices) ---------- */
+function saveShipCfg(){
+  try{ localStorage.setItem('sol3d-ship-v1', JSON.stringify({
+    model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
+    name:G.shipName, lights:G.shipLights, trail:G.shipTrail })); }catch(e){}
+}
+function loadShipCfg(){
+  try{
+    const d=JSON.parse(localStorage.getItem('sol3d-ship-v1')||'null');
+    if(!d) return;
+    if(typeof SHIP_MODELS!=='undefined' && SHIP_MODELS[d.model]) G.shipModel=d.model;
+    if(Array.isArray(d.tint)) G.shipTint=d.tint;
+    if(d.engine) G.engineColor=d.engine;
+    if(d.name) G.shipName=d.name;
+    if(d.lights!=null) G.shipLights=!!d.lights;
+    if(d.trail!=null) G.shipTrail=!!d.trail;
+  }catch(e){}
+}
 
 function getSystem(id){
   return SYSTEMS.find(s=>s.id===id)

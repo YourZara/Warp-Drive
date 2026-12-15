@@ -138,10 +138,10 @@ function updateHUD(){
   if(b){
     const d=V3.len(V3.sub(bodyPos(b), ship.pos));
     if(b.kind==='star'){
-      $('distShip').innerHTML=`🚀 From SSV Aurora: <b>${fmtDist(d,b)}</b><br><span style="color:var(--muted)">★ ${b.type||''}</span>`;
+      $('distShip').innerHTML=`🚀 From ${G.shipName||'SSV Aurora'}: <b>${fmtDist(d,b)}</b><br><span style="color:var(--muted)">★ ${b.type||''}</span>`;
     } else {
       const disc=isDiscovered(b);
-      $('distShip').innerHTML=`🚀 From SSV Aurora: <b>${fmtDist(d,b)}</b><br><span style="color:${disc?'#6ee7b7':'#fcd34d'}">${disc?'✓ Discovered & scanned':'○ Not yet discovered — fly close to scan'}</span>${G.autopilot===b?'<br><span style="color:#7dd3fc">🎯 Autopilot engaged — sit back, Captain</span>':''}`;
+      $('distShip').innerHTML=`🚀 From ${G.shipName||'SSV Aurora'}: <b>${fmtDist(d,b)}</b><br><span style="color:${disc?'#6ee7b7':'#fcd34d'}">${disc?'✓ Discovered & scanned':'○ Not yet discovered — fly close to scan'}</span>${G.autopilot===b?'<br><span style="color:#7dd3fc">🎯 Autopilot engaged — sit back, Captain</span>':''}`;
     }
   }
 }
@@ -477,6 +477,100 @@ function toggleHelp(force){
   const m=$('helpModal'); if(!m) return;
   const open=force!==undefined?force:!m.classList.contains('open');
   m.classList.toggle('open', open);
+}
+
+/* ---------- ship hangar: fleet selection + customisation ---------- */
+const SHIP_TINTS=[
+  ['Stock hull',null,'#c7d2e8'],
+  ['Solar gold',[1.3,1.05,0.55],'#e8c268'],
+  ['Crimson',[1.35,0.55,0.5],'#e06060'],
+  ['Nebula teal',[0.55,1.2,1.15],'#3fd8c8'],
+  ['Void dark',[0.42,0.48,0.68],'#46506e'],
+  ['Rose quartz',[1.25,0.72,0.98],'#f0a6d8']
+];
+const ENGINE_COLORS=[
+  ['Ion blue','#7dd3fc'],['Amber drive','#fbbf24'],['Plasma green','#4ade80'],
+  ['Violet impulse','#a78bfa'],['Crimson burn','#f87171']
+];
+function syncShipBtn(){
+  const b=$('btnShipModel'); if(!b) return;
+  const M=SHIP_MODELS[G.shipModel];
+  b.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
+}
+function selectShip(id){
+  if(!SHIP_MODELS[id]) return;
+  G.shipModel=id;
+  G.ship._swapT=performance.now();
+  saveShipCfg(); syncShipBtn();
+  const sm=$('shipModal');
+  if(sm && sm.classList.contains('open')) buildHangar();
+  AudioEngine.pluck(500+SHIP_ORDER.indexOf(id)*70);
+}
+function cycleShip(){
+  const i=SHIP_ORDER.indexOf(G.shipModel);
+  selectShip(SHIP_ORDER[(i+1)%SHIP_ORDER.length]);
+  toast(`🚀 ${SHIP_MODELS[G.shipModel].name} — ${SHIP_MODELS[G.shipModel].desc}`);
+}
+function openHangar(){
+  buildHangar();
+  $('shipModal').classList.add('open');
+}
+function closeHangar(){ const sm=$('shipModal'); if(sm) sm.classList.remove('open'); }
+function buildHangar(){
+  const M=SHIP_MODELS[G.shipModel];
+  const pn=$('shipPanelName');
+  if(pn) pn.textContent=(G.shipName||'SSV Aurora')+' · '+M.name;
+  const cards=$('shipCards');
+  if(cards){
+    cards.innerHTML=SHIP_ORDER.map(id=>{
+      const m=SHIP_MODELS[id], sel=id===G.shipModel;
+      return `<div class="shipCard${sel?' sel':''}" data-ship="${id}">
+        <div class="scName">${m.name}</div>
+        <div class="scSpec">${m.len||''} · Crew ${m.crew||'?'} · ${m.spec||''}</div>
+        <div class="scDesc">${m.desc}</div>
+        <div class="scFoot"><span>${sel?'✓ CURRENT SHIP':''}</span><button class="scFly">${sel?'Flying':'Fly this ship'}</button></div>
+      </div>`;
+    }).join('');
+    cards.querySelectorAll('.shipCard').forEach(c=>c.onclick=()=>selectShip(c.dataset.ship));
+  }
+  const tr=$('tintRow');
+  if(tr){
+    tr.innerHTML=SHIP_TINTS.map((t,i)=>`<button class="sw${JSON.stringify(G.shipTint)===JSON.stringify(t[1])?' sel':''}" data-tint="${i}" title="${t[0]}" style="background:${t[2]}"></button>`).join('');
+    tr.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
+      G.shipTint=SHIP_TINTS[+b.dataset.tint][1];
+      saveShipCfg(); buildHangar(); AudioEngine.pluck(740);
+    });
+  }
+  const er=$('engRow');
+  if(er){
+    er.innerHTML=ENGINE_COLORS.map((c,i)=>`<button class="sw${G.engineColor===c[1]?' sel':''}" data-eng="${i}" title="${c[0]}" style="background:${c[1]}"></button>`).join('');
+    er.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
+      G.engineColor=ENGINE_COLORS[+b.dataset.eng][1];
+      saveShipCfg(); buildHangar(); AudioEngine.pluck(820);
+    });
+  }
+  const ni=$('shipNameIn');
+  if(ni){
+    ni.value=G.shipName||'SSV Aurora';
+    ni.oninput=()=>{
+      G.shipName=ni.value.trim()||'SSV Aurora';
+      const p2=$('shipPanelName');
+      if(p2) p2.textContent=G.shipName+' · '+SHIP_MODELS[G.shipModel].name;
+      saveShipCfg();
+    };
+  }
+  const tl=$('tglLights');
+  if(tl){
+    tl.textContent='💡 Nav lights & windows: '+(G.shipLights?'ON':'OFF');
+    tl.classList.toggle('on',!!G.shipLights);
+    tl.onclick=()=>{ G.shipLights=!G.shipLights; saveShipCfg(); buildHangar(); AudioEngine.pluck(660); };
+  }
+  const tt=$('tglTrail');
+  if(tt){
+    tt.textContent='🌠 Warp trail: '+(G.shipTrail?'ON':'OFF');
+    tt.classList.toggle('on',!!G.shipTrail);
+    tt.onclick=()=>{ G.shipTrail=!G.shipTrail; saveShipCfg(); buildHangar(); AudioEngine.pluck(660); };
+  }
 }
 
 /* ---------- travel overlay ---------- */

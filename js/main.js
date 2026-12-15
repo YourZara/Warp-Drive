@@ -342,22 +342,14 @@ function initUI(){
     AudioEngine.pluck(G.destNames?880:440);
   };
 
-  // ship model selector — cycles the fleet (Odyssey, Pathfinder, Ha'tak, Federation, Orville, Replicator)
+  // ship hangar button — opens the fleet panel (ui.js); L key quick-cycles hulls
   const bship=$('btnShipModel');
-  const syncShipBtn=()=>{
-    if(!bship) return;
-    const M=SHIP_MODELS[G.shipModel];
-    bship.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
-  };
   syncShipBtn();
-  if(bship) bship.onclick=()=>{
-    const i=SHIP_ORDER.indexOf(G.shipModel);
-    G.shipModel=SHIP_ORDER[(i+1)%SHIP_ORDER.length];
-    syncShipBtn();
-    const M=SHIP_MODELS[G.shipModel];
-    toast(`🚀 Now flying the ${M.name} — ${M.desc}`);
-    AudioEngine.pluck(660);
-  };
+  if(bship) bship.onclick=()=>{ openHangar(); AudioEngine.pluck(587); };
+  const bxShip=$('btnShipClose');
+  if(bxShip) bxShip.onclick=()=>closeHangar();
+  const smodal=$('shipModal');
+  if(smodal) smodal.addEventListener('pointerdown',e=>{ if(e.target===smodal) closeHangar(); });
 
   $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,42,6500); };
   $('btnZoomOut').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*1.28,42,6500); };
@@ -460,6 +452,7 @@ function loop(now){
 }
 
 /* ---------- boot ---------- */
+loadShipCfg();
 initUI();
 loadSystem('sol');
 setFocusMode('ship', true);

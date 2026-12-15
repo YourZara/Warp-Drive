@@ -566,7 +566,7 @@ function drawShip(now){
   const warp01=warpNorm(ship.warp);
 
   // warp trail: long glowing ribbon (sampled by distance in main.js)
-  if(ship.trail.length>1){
+  if(G.shipTrail!==false && ship.trail.length>1){
     ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
     const pts=ship.trail.map(tp=>project(tp));
     const hot=ship.warp>1.5;
@@ -611,15 +611,17 @@ function drawShip(now){
     ctx.restore();
   }
 
-  // engine glow at nacelle tails
+  // engine glow at the model's drive points (customisable colour, flickers with power)
   if(ship.warp>1.2){
+    const ec=_hexRgb(G.engineColor||'#7dd3fc');
     for(const idx of M.engines){
       const s=projs[idx]; if(!s) continue;
-      const gr=6+warp01*14;
+      const flick=0.88+0.12*Math.sin(now*0.045+idx*1.7)+Math.random()*0.05;
+      const gr=(6+warp01*15)*flick;
       const gg=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,gr*2.2);
-      gg.addColorStop(0,'rgba(200,240,255,.95)');
-      gg.addColorStop(0.4,'rgba(110,200,255,.55)');
-      gg.addColorStop(1,'rgba(110,200,255,0)');
+      gg.addColorStop(0,'rgba(255,255,255,.95)');
+      gg.addColorStop(0.35,`rgba(${ec[0]},${ec[1]},${ec[2]},.6)`);
+      gg.addColorStop(1,`rgba(${ec[0]},${ec[1]},${ec[2]},0)`);
       ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(s.x,s.y,gr*2.2,0,TAU); ctx.fill();
     }
   }
@@ -641,6 +643,13 @@ function drawShip(now){
 
   // faces, painter-sorted far -> near, lit by nearest star
   const lightPos=nearestStarPos();
+  const tint=G.shipTint;
+  const tintHex=hex=>{
+    if(!tint) return hex;
+    const c=_hexRgb(hex);
+    const m=v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0');
+    return '#'+m(c[0]*tint[0])+m(c[1]*tint[1])+m(c[2]*tint[2]);
+  };
   const faces=[];
   for(const f of M.faces){
     const a=projs[f[0]], b=projs[f[1]], c=projs[f[2]];
@@ -650,8 +659,9 @@ function drawShip(now){
     const centroid={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3,z:(A.z+B.z+C.z)/3};
     const ld=V3.norm(V3.sub(lightPos,centroid));
     const diff=Math.abs(V3.dot(n,ld));
+    const emis=f[3][0]==='!'; // '!' prefix = emissive glow strip (unshaded, ignores tint)
     faces.push({pts:[a,b,c], depth:(a.depth+b.depth+c.depth)/3,
-      col:shadeColor(f[3], -0.55+diff*0.62)});
+      col:shadeColor(emis?f[3].slice(1):tintHex(f[3]), emis?0.18:-0.55+diff*0.62)});
   }
   faces.sort((p,q)=>q.depth-p.depth);
   for(const fc of faces){
@@ -684,6 +694,65 @@ function drawShip(now){
     ctx.strokeRect(-rr/1.4,-rr/1.4,rr*1.43,rr*1.43);
     ctx.restore();
   }
+  // lit windows + blinking nav lights (detail layer — only when the hull reads on screen)
+  if(G.shipLights!==false && shipLen>24){
+    if(M.win) for(const idx of M.win){
+      const s=projs[idx]; if(!s) continue;
+      ctx.fillStyle='rgba(255,214,140,.9)';
+      ctx.beginPath(); ctx.arc(s.x,s.y,clamp(s.s*0.55,0.8,2.3),0,TAU); ctx.fill();
+    }
+    if(M.lights) for(const L of M.lights){
+      const s=projs[L.v]; if(!s) continue;
+      const steady=L.ph<0;
+      const on=steady || (((now*0.001+L.ph)%1.6)<0.85);
+      if(!on) continue;
+      const lr=clamp(s.s*(L.size||1.1),1.1,4.2);
+      ctx.save();
+      ctx.fillStyle=L.col; ctx.shadowColor=L.col; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(s.x,s.y,lr,0,TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // RCS puffs while manoeuvring — little gas bursts at the hull thruster points
+  const puffs=ship.puffs||(ship.puffs=[]);
+  ship._puffT=ship._puffT||0;
+  if(ship.thrusting && ship.warp<2 && now-ship._puffT>120 && M.rcs){
+    ship._puffT=now;
+    for(const idx of M.rcs){
+      if(puffs.length>=70) break;
+      const wp=verts[idx]; if(!wp) continue;
+      puffs.push({p:{x:wp.x,y:wp.y,z:wp.z},
+        v:{x:-basis.F.x*16+(Math.random()-0.5)*10, y:-basis.F.y*16+(Math.random()-0.5)*10, z:-basis.F.z*16+(Math.random()-0.5)*10},
+        born:now});
+    }
+  }
+  if(puffs.length){
+    const dtS=clamp((now-(ship._puffLast||now))/1000,0.001,0.05); ship._puffLast=now;
+    for(let i=puffs.length-1;i>=0;i--){
+      const pf=puffs[i], age=(now-pf.born)/650;
+      if(age>=1){ puffs.splice(i,1); continue; }
+      pf.p.x+=pf.v.x*dtS; pf.p.y+=pf.v.y*dtS; pf.p.z+=pf.v.z*dtS;
+      const pr=project(pf.p); if(!pr) continue;
+      ctx.fillStyle=`rgba(205,230,255,${(0.34*(1-age)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,clamp((2.5+age*10)*pr.s*0.35,0.8,7),0,TAU); ctx.fill();
+    }
+  }
+
+  // model-swap flash ring when the hull changes in the hangar / with L
+  if(ship._swapT && now-ship._swapT<400){
+    const t=(now-ship._swapT)/400;
+    const sc=project(ship.pos);
+    if(sc){
+      ctx.save();
+      ctx.globalAlpha=1-t;
+      ctx.strokeStyle='#bfe9ff'; ctx.lineWidth=2.5;
+      ctx.shadowColor='#7dd3fc'; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(sc.x,sc.y,8+t*54,0,TAU); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   // nav blink at ship centre
   const centre=project(ship.pos);
   if(centre && Math.sin(now*0.009)>0.55){
