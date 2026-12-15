@@ -14,8 +14,9 @@
 <div id="hud" class="glass">
   <div class="kicker">✦ STELLAR VOYAGE · 3D</div>
   <h1 id="sysName">Sol — Solar System</h1>
-  <div class="ship">Ship: <b>SSV Aurora</b> · warp-class explorer</div>
+  <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b> · warp-class explorer</div>
   <button id="btnGalaxyTop">🌌 Galaxy Map — warp to another star system (M)</button>
+  <button id="btnSettings">⚙ Settings</button>
   <div class="stats">
     <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
     <div class="stat"><div class="lab">Warp Factor</div><div class="val" id="warpStat">1.0</div></div>
@@ -60,8 +61,6 @@
   <div id="warpTrack"><div id="warpFill"></div></div>
   <div id="warpHint">Drag to orbit camera · <b>W</b> fly where you look · <b>A/D</b> strafe · <b>E/Q</b> up/down · hold <b>SHIFT</b> warp · <b>SPACE</b> brake · <b>F</b> autopilot · <b>M</b> galaxy map · aim your warp at a coloured star to fly there manually</div>
   <button id="btnWarpTouch">🌀 HOLD TO ENGAGE WARP</button>
-  <button id="btnWarpLimit">♾ Remove warp limit (max WF 9.9)</button>
-  <button id="btnDestNames">🏷 System names: OFF</button>
   <button id="btnShipModel">🚀 Ship: BC-304 Odyssey</button>
 </div>
 
@@ -153,6 +152,47 @@
       <tr><td>Click a world</td><td>Inspect it (real data panel, top-right)</td></tr>
     </table>
     <button class="act on" id="btnHelpClose">▶ Back to flying</button>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="settingsPanel glass">
+    <div class="shipHead">
+      <div>
+        <div class="kick">⚙ SETTINGS</div>
+        <h2>Preferences</h2>
+      </div>
+      <button id="btnSettingsClose" class="xBtn">✕</button>
+    </div>
+
+    <div class="setSec">
+      <div class="setTitle">♾ Maximum warp factor</div>
+      <p class="setHint">How far the drive spools while you hold SHIFT. Higher warp = faster travel everywhere, including manual-warp trips to other systems.</p>
+      <div class="warpPresets">
+        <button data-max="10">WF 10</button>
+        <button data-max="100">WF 100</button>
+        <button data-max="1000">WF 1,000</button>
+        <button data-max="10000">WF 10,000</button>
+      </div>
+      <div class="warpCustom">
+        <input id="warpMaxIn" type="number" min="2" max="100000" step="1" placeholder="Custom max — e.g. 2500">
+        <button id="btnWarpMaxApply">Apply custom</button>
+      </div>
+      <div class="setNow">Current maximum: <b id="warpMaxNow">WF 9.9</b> <span>(spool target while holding SHIFT)</span></div>
+    </div>
+
+    <div class="setSec">
+      <div class="setTitle">🎨 Display &amp; performance</div>
+      <div class="scRow btnRow"><button id="setNames"></button><button id="setSound"></button></div>
+      <div class="scRow"><span class="scLab">Quality</span><div id="qualityRow" class="qRow"></div></div>
+      <p class="setHint">Auto adapts scenery density to your frame rate; High/Balanced/Lite lock it. Destination names label every coloured point in the sky (off = clean sky).</p>
+    </div>
+
+    <div class="setSec">
+      <div class="setTitle">❓ Help &amp; data</div>
+      <div class="scRow btnRow"><button id="btnSetHelp">How to play</button><button id="btnSetReset">Reset saved data</button></div>
+      <p class="setHint">Reset clears discovered worlds, ship customisation and these settings.</p>
+    </div>
   </div>
 </div>
 

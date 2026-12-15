@@ -313,34 +313,38 @@ function initUI(){
     if(best && bd<46){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); }
   });
 
-  // remove-warp-limit toggle (off: max WF 9.9 · on: spool to WF 10000)
-  const blim=$('btnWarpLimit');
-  if(blim) blim.onclick=()=>{
-    G.warpUnlimited=!G.warpUnlimited;
-    blim.classList.toggle('on',G.warpUnlimited);
-    blim.textContent=G.warpUnlimited?'♾ Warp limit OFF · max WF 10000':'♾ Remove warp limit (max WF 9.9)';
-    toast(G.warpUnlimited
-      ?'♾ Warp limit removed — hold SHIFT and spool all the way to Warp 10000!'
-      :'Warp limit restored (max 9.9) — the drive spools back down');
-    AudioEngine.pluck(G.warpUnlimited?987:330);
+  // ⚙ Settings menu: custom max warp, destination names, sound, quality, help, data reset
+  const bset=$('btnSettings');
+  if(bset) bset.onclick=()=>{ openSettings(); AudioEngine.pluck(587); };
+  const bxSet=$('btnSettingsClose');
+  if(bxSet) bxSet.onclick=()=>closeSettings();
+  const smodSet=$('settingsModal');
+  if(smodSet) smodSet.addEventListener('pointerdown',e=>{ if(e.target===smodSet) closeSettings(); });
+  document.querySelectorAll('.warpPresets button').forEach(b=>b.onclick=()=>applyWarpMax(+b.dataset.max));
+  const bwa=$('btnWarpMaxApply');
+  if(bwa) bwa.onclick=()=>{ const inp=$('warpMaxIn'); const v=inp?+inp.value:NaN; if(Number.isFinite(v)&&v>=2) applyWarpMax(v); else toast('♾ Enter a warp value between 2 and 100,000'); };
+  const bsn=$('setNames');
+  if(bsn) bsn.onclick=()=>{ G.destNames=!G.destNames; saveSettings(); syncSettingsUI(); AudioEngine.pluck(G.destNames?880:440); };
+  const bss=$('setSound');
+  if(bss) bss.onclick=()=>{ AudioEngine.toggle(); syncSettingsUI(); };
+  const bsh=$('btnSetHelp');
+  if(bsh) bsh.onclick=()=>{ closeSettings(); toggleHelp(); };
+  const bsr=$('btnSetReset');
+  if(bsr) bsr.onclick=()=>{
+    if(bsr.dataset.arm==='1'){
+      try{ localStorage.removeItem(G.storageKey); localStorage.removeItem('sol3d-ship-v1'); localStorage.removeItem('sol3d-settings-v1'); }catch(e){}
+      G.discovered.clear();
+      bsr.dataset.arm=''; bsr.textContent='Reset saved data';
+      closeSettings();
+      toast('🧹 Saved progress & settings cleared — a fresh universe, Captain');
+      AudioEngine.pluck(330);
+    } else {
+      bsr.dataset.arm='1'; bsr.textContent='⚠️ Click again to confirm reset';
+      setTimeout(()=>{ if(bsr.dataset.arm==='1'){ bsr.dataset.arm=''; bsr.textContent='Reset saved data'; } },3500);
+    }
   };
 
-  // destination sky-marker names toggle (off by default — keeps the sky uncluttered)
-  const bnames=$('btnDestNames');
-  const syncDestNamesBtn=()=>{
-    if(!bnames) return;
-    bnames.classList.toggle('on',!!G.destNames);
-    bnames.textContent=G.destNames?'🏷 System names: ON':'🏷 System names: OFF';
-  };
-  syncDestNamesBtn();
-  if(bnames) bnames.onclick=()=>{
-    G.destNames=!G.destNames;
-    syncDestNamesBtn();
-    toast(G.destNames
-      ?`🏷 System names shown — ${allDestinations().length-1} other destinations labelled in the sky`
-      :'🏷 System names hidden — only the coloured markers show (aim warp at one to fly there)');
-    AudioEngine.pluck(G.destNames?880:440);
-  };
+  // (destination-names toggle lives in ⚙ Settings — keeps the warp box uncluttered)
 
   // ship hangar button — opens the fleet panel (ui.js); L key quick-cycles hulls
   const bship=$('btnShipModel');
@@ -393,12 +397,17 @@ function loop(now){
   // adaptive quality governor: if frame rate sags, scenery draws at stride 2-3
   // (fewer starfield/disk/cluster particles, no costly glows) — and recovers
   // automatically when the device can handle full density again
-  if(dtRaw>0 && dtRaw<0.5) G.perf.fps=G.perf.fps*0.95+(1/dtRaw)*0.05;
-  perfTimer+=dtRaw;
-  if(perfTimer>1.2){
-    perfTimer=0;
-    if(G.perf.fps<42 && G.perf.stride<3) G.perf.stride++;
-    else if(G.perf.fps>57 && G.perf.stride>1) G.perf.stride--;
+  if(G.perfQuality==='auto'){
+    if(dtRaw>0 && dtRaw<0.5) G.perf.fps=G.perf.fps*0.95+(1/dtRaw)*0.05;
+    perfTimer+=dtRaw;
+    if(perfTimer>1.2){
+      perfTimer=0;
+      if(G.perf.fps<42 && G.perf.stride<3) G.perf.stride++;
+      else if(G.perf.fps>57 && G.perf.stride>1) G.perf.stride--;
+    }
+  } else {
+    const want={high:1,med:2,lite:3}[G.perfQuality]||1; // locked quality from ⚙ Settings
+    if(G.perf.stride!==want) G.perf.stride=want;
   }
   let dt=clamp(dtRaw,0,0.05);
   G.clock+=dt;
@@ -453,6 +462,7 @@ function loop(now){
 
 /* ---------- boot ---------- */
 loadShipCfg();
+loadSettings();
 initUI();
 loadSystem('sol');
 setFocusMode('ship', true);

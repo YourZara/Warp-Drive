@@ -148,12 +148,15 @@ function updateHUD(){
 function updateWarpGauge(){
   const w=G.ship.warp;
   const wfTxt=w>=100?String(Math.round(w)):w.toFixed(1);
-  // limited mode: linear 1→9.9 scale · unlimited: log scale up to 10000
-  $('warpFill').style.width=(G.warpUnlimited
-    ? clamp(Math.log10(Math.max(w,1))/4*100,0,100)
+  const maxW=G.warpMax||9.9;
+  // linear gauge up to 9.9; log scale (sized to the user's max) above that
+  const logScale=maxW>9.9;
+  $('warpFill').style.width=(logScale
+    ? clamp(Math.log10(Math.max(w,1))/Math.log10(maxW)*100,0,100)
     : clamp((w-1)/8.9*100,0,100))+'%';
+  const maxTxt=maxW>=100?String(Math.round(maxW)):maxW.toFixed(1);
   const txt = G.mode==='travel' ? `INTERSTELLAR · WF ${wfTxt}`
-    : (G.warpUnlimited ? `WF ${wfTxt}` : `WF ${wfTxt} / 9.9`);
+    : (logScale ? `WF ${wfTxt}` : `WF ${wfTxt} / ${maxTxt}`);
   if($('warpVal').dataset.t!==txt){ $('warpVal').textContent=txt; $('warpVal').dataset.t=txt; }
   $('warpBox').classList.toggle('hot', w>7.5);
 }
@@ -493,9 +496,11 @@ const ENGINE_COLORS=[
   ['Violet impulse','#a78bfa'],['Crimson burn','#f87171']
 ];
 function syncShipBtn(){
-  const b=$('btnShipModel'); if(!b) return;
   const M=SHIP_MODELS[G.shipModel];
-  b.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
+  const b=$('btnShipModel');
+  if(b) b.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
+  const hud=$('shipNameHud');
+  if(hud) hud.innerHTML='Ship: <b>'+(G.shipName||'SSV Aurora')+'</b> · '+(M?M.name:'explorer');
 }
 function selectShip(id){
   if(!SHIP_MODELS[id]) return;
@@ -556,7 +561,7 @@ function buildHangar(){
       G.shipName=ni.value.trim()||'SSV Aurora';
       const p2=$('shipPanelName');
       if(p2) p2.textContent=G.shipName+' · '+SHIP_MODELS[G.shipModel].name;
-      saveShipCfg();
+      saveShipCfg(); syncShipBtn();
     };
   }
   const tl=$('tglLights');
@@ -570,6 +575,43 @@ function buildHangar(){
     tt.textContent='🌠 Warp trail: '+(G.shipTrail?'ON':'OFF');
     tt.classList.toggle('on',!!G.shipTrail);
     tt.onclick=()=>{ G.shipTrail=!G.shipTrail; saveShipCfg(); buildHangar(); AudioEngine.pluck(660); };
+  }
+}
+
+/* ---------- settings menu (⚙): max warp, display, quality, data ---------- */
+function fmtWarpMax(v){ return v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(1); }
+function applyWarpMax(v,announce=true){
+  v=clamp(Math.round(+v)||9.9,2,100000);
+  G.warpMax=v;
+  if(G.ship.warp>v) G.ship.warp=v; // clamp immediately if the new cap is lower
+  saveSettings();
+  if(announce) toast(`♾ Max warp set to WF ${fmtWarpMax(v)} — hold SHIFT to spool up to it`);
+  syncSettingsUI();
+  AudioEngine.pluck(740);
+}
+function openSettings(){
+  syncSettingsUI();
+  $('settingsModal').classList.add('open');
+}
+function closeSettings(){ const m=$('settingsModal'); if(m) m.classList.remove('open'); }
+function syncSettingsUI(){
+  const now=$('warpMaxNow');
+  if(now) now.textContent='WF '+fmtWarpMax(G.warpMax);
+  document.querySelectorAll('.warpPresets button').forEach(b=>b.classList.toggle('sel',+b.dataset.max===Math.round(G.warpMax)));
+  const sn=$('setNames');
+  if(sn){ sn.textContent='🏷 Destination names: '+(G.destNames?'ON':'OFF'); sn.classList.toggle('on',!!G.destNames); }
+  const ss=$('setSound');
+  const syncSound=()=>{
+    if(ss){ ss.textContent=AudioEngine.on?'🔊 Sound: ON':'🔇 Sound: OFF'; ss.classList.toggle('on',!!AudioEngine.on); }
+    const bs=$('btnSound');
+    if(bs){ bs.textContent=AudioEngine.on?'🔊 Sound on':'🔇 Sound off'; bs.classList.toggle('on',!!AudioEngine.on); }
+  };
+  syncSound();
+  const qr=$('qualityRow');
+  if(qr){
+    const modes=[['auto','Auto'],['high','High'],['med','Balanced'],['lite','Lite']];
+    qr.innerHTML=modes.map(m=>`<button class="qBtn${G.perfQuality===m[0]?' sel':''}" data-q="${m[0]}">${m[1]}</button>`).join('');
+    qr.querySelectorAll('.qBtn').forEach(b=>b.onclick=()=>{ G.perfQuality=b.dataset.q; saveSettings(); syncSettingsUI(); AudioEngine.pluck(700); });
   }
 }
 

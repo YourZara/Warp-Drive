@@ -48,12 +48,13 @@ const G = {
   hover:null,
   shake:0,
   warpHeld:false,
-  warpUnlimited:false,          // "Remove limit" — warp factor can spool to 1000
+  warpMax:9.9,                  // user-chosen max warp (⚙ Settings: presets 10…10000, or custom)
   manualWarp:null,              // {id, pct} — manual warp flight toward another system
   timeDilation:1,               // gravitational time dilation near a black hole (<=1)
   destNames:false,              // show names on destination sky markers (off = uncluttered sky)
   shipModel:'odyssey',          // active ship model (see ships.js SHIP_MODELS)
   perf:{ fps:60, stride:1 },    // adaptive quality governor: scenery draw stride 1..3
+  perfQuality:'auto',           // 'auto' governor | 'high' | 'med' | 'lite' locked stride (⚙ Settings)
   shipName:'SSV Aurora',        // your ship's name (editable in the hangar)
   shipTint:null,                // hull tint multipliers [r,g,b] or null = stock
   engineColor:'#7dd3fc',        // engine glow colour
@@ -61,7 +62,7 @@ const G = {
   shipTrail:true,               // warp trail ribbon
 };
 
-/* ---------- warp helpers (limited WF<=9.9, or unlimited WF<=10000) ---------- */
+/* ---------- warp helpers (spool targets the user-set G.warpMax) ---------- */
 function warpNorm(w){ // 0..1 visual intensity scale
   if(w<=1) return 0;
   return clamp(Math.log(w)/Math.log(9.9), 0, 1);
@@ -78,13 +79,16 @@ function warpAccel(w){
 }
 function spoolWarp(dt, held){
   const ship=G.ship;
-  if(G.warpUnlimited){
-    const target=held?10000:1;
+  if(G.warpMax>9.9){
+    const target=held?(G.warpMax||9.9):1;
     const k=held?0.9:1.7;                    // exponential spool — reaches ~WF10000 in a few seconds
     ship.warp+=(target-ship.warp)*Math.min(1,dt*k);
     if(!held && ship.warp<1.01) ship.warp=1;
+  } else if(!held && ship.warp>20){
+    ship.warp+=(1-ship.warp)*Math.min(1,dt*1.7); // fast spool-down from beyond a lowered cap
+    if(ship.warp<1.05) ship.warp=Math.min(ship.warp,9.9);
   } else {
-    const target=held?9.9:1;
+    const target=held?(G.warpMax||9.9):1;
     const rate=held?2.4:4.5;
     ship.warp+=clamp(target-ship.warp,-rate*dt,rate*dt);
     if(!held && ship.warp<1.001) ship.warp=1;
@@ -134,6 +138,21 @@ function loadShipCfg(){
     if(d.name) G.shipName=d.name;
     if(d.lights!=null) G.shipLights=!!d.lights;
     if(d.trail!=null) G.shipTrail=!!d.trail;
+  }catch(e){}
+}
+
+/* ---------- settings persistence (⚙ menu: warp max, names, quality) ---------- */
+function saveSettings(){
+  try{ localStorage.setItem('sol3d-settings-v1', JSON.stringify({
+    warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality })); }catch(e){}
+}
+function loadSettings(){
+  try{
+    const d=JSON.parse(localStorage.getItem('sol3d-settings-v1')||'null');
+    if(!d) return;
+    if(d.warpMax) G.warpMax=clamp(+d.warpMax,2,100000);
+    if(d.destNames!=null) G.destNames=!!d.destNames;
+    if(d.quality) G.perfQuality=d.quality;
   }catch(e){}
 }
 

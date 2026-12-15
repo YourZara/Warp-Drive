@@ -85,15 +85,17 @@ point, hold **SHIFT**, and keep heading at it: travel time is set by the
 destination's distance and your actual speed, the point swells into a
 corona-bright star as the gap closes, and you drop out of warp at arrival
 behind a flash. Marker **names are off by default** to keep the sky
-uncluttered — toggle them with the 🏷 button under the warp gauge (the
+uncluttered — toggle them in ⚙ Settings (the
 destination you're warping toward is always labelled). 73 worlds/features
 in total to fly to, scan and discover — progress is saved in your browser
 automatically.
 
-> ♾ **Remove warp limit** (button under the warp gauge): the drive spools
-> past 9.9 all the way to **Warp 10000** — speed, acceleration, FOV stretch
-> and star-streaks all scale with it (the gauge switches to a log scale),
-> and distant manual-warp journeys genuinely take less time at higher warp.
+> ♾ **Max warp is yours to set** — in ⚙ **Settings** (top-left HUD) pick
+> **WF 10 / 100 / 1,000 / 10,000** or type any custom maximum up to 100,000.
+> The drive spools to exactly that cap (linear up to 9.9, exponential above,
+> with a log-scale gauge); speed, acceleration, FOV stretch and star-streaks
+> all scale with it, and distant manual-warp journeys genuinely take less
+> time at higher warp. Default remains the classic 9.9.
 
 ## 🚀 Flying in 3D
 
@@ -149,6 +151,9 @@ panel buttons.
   device struggles, recovering full quality when it can; audio pauses when
   the tab is hidden. On phones/tablets you'll get a friendly "best on a
   laptop" warning first — the game is built for keyboard & mouse.
+- **Uncluttered by design**: the HUD shows only essentials. Everything else —
+  max warp, destination labels, sound, quality mode, data reset — lives in
+  the ⚙ **Settings** menu. Details are one click away, never in your face.
 
 *Sizes/distances inside each system are compressed so every destination is a
 playable stage; interstellar distances are true (log scale), directions
