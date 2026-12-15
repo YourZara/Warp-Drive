@@ -179,9 +179,17 @@ function applySaveToLocalStorage(d){
   if(!validateSaveObject(d)) return false;
   try{
     localStorage.setItem(G.storageKey, JSON.stringify(d.discovered.filter(x=>typeof x==='string')));
-    if(d.ship) localStorage.setItem('sol3d-ship-v1', JSON.stringify({
-      model:d.ship.model, tint:d.ship.tint, engine:d.ship.engine,
-      name:d.ship.name, lights:d.ship.lights, trail:d.ship.trail }));
+    if(d.ship){
+      const s=d.ship;
+      const validModel=(typeof SHIP_MODELS!=='undefined' && SHIP_MODELS[s.model]) ? s.model : 'odyssey';
+      const validTint=Array.isArray(s.tint)&&s.tint.length===3&&s.tint.every(v=>Number.isFinite(+v))
+        ? s.tint.map(v=>clamp(+v,0,3)) : null;
+      const validEngine=(typeof s.engine==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(s.engine)) ? s.engine : '#7dd3fc';
+      const validName=(typeof s.name==='string'&&s.name.trim()) ? s.name.trim().slice(0,32) : 'SSV Aurora';
+      localStorage.setItem('sol3d-ship-v1', JSON.stringify({
+        model:validModel, tint:validTint, engine:validEngine,
+        name:validName, lights:s.lights==null?true:!!s.lights, trail:s.trail==null?true:!!s.trail }));
+    }
     if(d.settings) localStorage.setItem('sol3d-settings-v1', JSON.stringify({
       warpMax:clamp(+d.settings.warpMax||9.9,2,100000),
       destNames:!!d.settings.destNames,

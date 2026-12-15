@@ -342,17 +342,47 @@ function initUI(){
   $('galViewGalaxy').onclick=()=>setGalView('galaxy');
 
   const gc=$('galaxyCanvas');
-  gc.addEventListener('click', e=>{
+  const galaxyPoint=(e)=>{
     const rect=gc.getBoundingClientRect();
-    const x=(e.clientX-rect.left)*(gc.width/rect.width);
-    const y=(e.clientY-rect.top)*(gc.height/rect.height);
+    return {
+      x:(e.clientX-rect.left)*(gc.width/rect.width),
+      y:(e.clientY-rect.top)*(gc.height/rect.height)
+    };
+  };
+  const galaxyNearest=(x,y)=>{
     let best=null,bd=1e9;
     for(const sys of allDestinations()){
       const p=galaxyDestPos(sys,gc.width,gc.height);
       const d=Math.hypot(p.x-x,p.y-y);
       if(d<bd){ bd=d; best=sys; }
     }
-    if(best && bd<46){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); }
+    return {best,bd};
+  };
+  gc.addEventListener('mousemove', e=>{
+    const {x,y}=galaxyPoint(e);
+    const {best,bd}=galaxyNearest(x,y);
+    const hit=(best && bd<22)?best.id:null;
+    if(hit!==galHoverId){
+      galHoverId=hit;
+      gc.style.cursor=hit?'pointer':'crosshair';
+      drawGalaxy(performance.now());
+    }
+  });
+  gc.addEventListener('mouseleave', ()=>{
+    if(galHoverId){ galHoverId=null; gc.style.cursor='crosshair'; drawGalaxy(performance.now()); }
+  });
+  gc.addEventListener('click', e=>{
+    const {x,y}=galaxyPoint(e);
+    let {best,bd}=galaxyNearest(x,y);
+    // prefer the hovered marker when several are packed closely together
+    if(galHoverId){
+      const hp=allDestinations().find(s=>s.id===galHoverId);
+      if(hp){
+        const p=galaxyDestPos(hp,gc.width,gc.height);
+        if(Math.hypot(p.x-x,p.y-y)<26){ best=hp; bd=0; }
+      }
+    }
+    if(best && bd<30){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); drawGalaxy(performance.now()); }
   });
 
   // ⚙ Settings menu: custom max warp, destination names, sound, quality, help, data reset
@@ -428,6 +458,7 @@ function initUI(){
     bim.onclick=()=>bif.click();
     bif.onchange=()=>{
       const f=bif.files && bif.files[0]; if(!f) return;
+      if(f.size>2*1024*1024){ toast('⚠ Save file is too large — nothing imported'); bif.value=''; return; }
       const rd=new FileReader();
       rd.onload=()=>{
         try{

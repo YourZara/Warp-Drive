@@ -47,8 +47,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 48, 'expected 48 star systems');
-  assert.equal(SITES.length, 19, 'expected 19 major galactic sites');
+  assert.equal(SYSTEMS.length, 56, 'expected 56 star systems');
+  assert.equal(SITES.length, 23, 'expected 23 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -61,13 +61,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    143,
-    'expected 143 worlds across star systems'
+    159,
+    'expected 159 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    54,
-    'expected 54 features across major sites'
+    66,
+    'expected 66 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -210,7 +210,7 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   G.achievements.add('first_scan');
   G.stats = { jumps: 3, manualTrips: 1, maxWarp: 420 };
   G.visited.add('alpha');
-  G.shipModel = 'voyager';
+  G.shipModel = 'explorer';
   G.shipName = 'Test Ship';
   G.warpMax = 1000;
   G.destNames = true;
@@ -238,7 +238,7 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   assert.equal(Array.isArray(saved), true);
   assert.deepEqual(saved, ['sol:Earth']);
   const ship = JSON.parse(ctx._store.get('sol3d-ship-v1'));
-  assert.equal(ship.model, 'voyager');
+  assert.equal(ship.model, 'explorer');
   assert.equal(ship.name, 'Test Ship');
   const settings = JSON.parse(ctx._store.get('sol3d-settings-v1'));
   assert.equal(settings.warpMax, 1000);
@@ -249,9 +249,10 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   assert.ok(meta.visited.includes('alpha'));
   assert.ok(meta.achievements.includes('first_scan'));
 
-  // out-of-range imported values are clamped to safe defaults
+  // out-of-range imported values are clamped/sanitised to safe defaults
   assert.equal(applySaveToLocalStorage({
     discovered: [],
+    ship: { model: 'not-a-ship', tint: ['bad', 1, 'x'], engine: 'not-a-colour', name: '   ', lights: 0 },
     settings: { warpMax: -5, quality: 'ultra' },
     meta: { stats: { jumps: -2, maxWarp: -8 } },
   }), true);
@@ -261,6 +262,13 @@ test('save export/import validates and round-trips progress, meta, ship and sett
   const clampedMeta = JSON.parse(ctx._store.get('sol3d-meta-v1'));
   assert.equal(clampedMeta.stats.jumps, 0);
   assert.equal(clampedMeta.stats.maxWarp, 1);
+  const safeShip = JSON.parse(ctx._store.get('sol3d-ship-v1'));
+  assert.equal(safeShip.model, 'odyssey');
+  assert.equal(safeShip.tint, null);
+  assert.equal(safeShip.engine, '#7dd3fc');
+  assert.equal(safeShip.name, 'SSV Aurora');
+  assert.equal(safeShip.lights, false);
+  assert.equal(safeShip.trail, true);
 });
 
 test('loadSystem records visited destinations', () => {

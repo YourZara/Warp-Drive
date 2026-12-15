@@ -80,3 +80,21 @@ every 20 minutes.
     export/import, manual-warp hold behaviour, new scenery, validation
     list); help modal count updated; tests updated to 197 unique worlds
     (8 passing).
+- 2026-12-15T16:27Z — Map UX polish + catalogue wave 3:
+  - Galaxy maps now have **hover highlighting + tooltip** (name, distance,
+    tagline), smart **collision-managed labels** (selected/current/hovered
+    always labelled; sites and local worlds placed cooperatively), pointer
+    cursor, tighter hit-testing that prefers the hovered marker in crowded
+    clusters. Panels are mutually exclusive (logbook closes map/settings/help
+    and vice versa).
+  - Hardened save import: 2 MB file cap, ship model whitelist, tint numeric
+    validation/clamping, engine hex validation, name trim/length cap,
+    boolean defaults; test covers hostile/malformed ship fields.
+  - Added 8 more real systems → **56 systems / 159 worlds**: Kepler-10,
+    Kepler-36, Kepler-37, Kepler-138, CoRoT-7, 51 Eridani, GJ 1132,
+    HD 80606.
+  - Added 4 more sites → **23 sites / 66 features**: Horsehead Nebula
+    (IC 434 + Flame Nebula), Rosette Nebula (NGC 2244 + dust pillars),
+    Cassiopeia A (pulsar remnant), Sombrero Galaxy (M104; 2-arm spiral).
+  - **Grand total: 225 unique worlds/features**; README, help modal and
+    tests (8 passing) updated.

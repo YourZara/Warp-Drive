@@ -185,6 +185,10 @@ function checkAchievements(silent){
 /* ---------- discovery logbook (galactic codex) ---------- */
 let logFilter='all', logQuery='';
 function openLogbook(){
+  // keep only one full-screen panel in front at a time
+  ['galaxyModal','settingsModal','helpModal'].forEach(id=>{
+    const el=$(id); if(el) el.classList.remove('open');
+  });
   renderLogbook();
   const m=$('logbookModal'); if(m) m.classList.add('open');
   const si=$('logSearch'); if(si) setTimeout(()=>si.focus(), 40);
@@ -411,6 +415,35 @@ function _sextent(){
 
 /* ---------- galaxy map ---------- */
 let galSelectedId='sol';
+let galHoverId=null;
+function galLabelFits(g, boxes, x, y, text, force){
+  const w=g.measureText(text).width+8, h=14;
+  const box={x:x-w/2, y:y-h+3, w, h};
+  if(!force){
+    for(const b of boxes){
+      if(box.x < b.x+b.w && box.x+box.w > b.x && box.y < b.y+b.h && box.y+box.h > b.y) return false;
+    }
+  }
+  boxes.push(box);
+  return true;
+}
+function galShortName(sys){ return sys.name.split('—')[0].trim(); }
+function drawGalHoverTip(g, sys, w, h){
+  if(!sys) return;
+  const nm=galShortName(sys);
+  const sub=(sys.ly===0?'Home system':fmtLy(sys.ly)+' away')+' · '+(sys.tagline||'');
+  const subTxt=sub.length>52?sub.slice(0,50)+'…':sub;
+  g.font='700 12px system-ui';
+  const tw=Math.max(g.measureText(nm).width, (()=>{ g.font='500 10.5px system-ui'; return g.measureText(subTxt).width; })());
+  const bw=Math.min(w-16, tw+22), bh=42;
+  const bx=14, by=h-bh-14;
+  g.fillStyle='rgba(6,10,24,.92)'; g.strokeStyle='rgba(125,211,252,.45)'; g.lineWidth=1;
+  g.beginPath(); g.roundRect ? g.roundRect(bx,by,bw,bh,9) : g.rect(bx,by,bw,bh); g.fill(); g.stroke();
+  g.textAlign='left'; g.fillStyle='#f1f5ff'; g.font='700 12px system-ui';
+  g.fillText(nm,bx+11,by+17);
+  g.fillStyle='rgba(190,205,240,.85)'; g.font='500 10.5px system-ui';
+  g.fillText(subTxt,bx+11,by+32);
+}
 const galBgStars=[];
 (function(){
   const h={s:12345};
@@ -555,17 +588,34 @@ function drawGalaxyStructure(g, w, h, now){
   g.beginPath(); g.arc(sun.x,sun.y,94,0,TAU); g.stroke(); g.setLineDash([]);
   g.fillStyle='rgba(125,211,252,.75)'; g.font='700 10px system-ui'; g.textAlign='center';
   g.fillText('LOCAL SYSTEMS · magnified', sun.x, sun.y+108);
-  // destinations
-  for(const sys of allDestinations()){
+  // destinations (markers first, then collision-managed labels)
+  const dests=allDestinations(), labelBoxes=[], labelQueue=[];
+  for(const sys of dests){
     const p=galaxyDestPos(sys,w,h);
-    const isCur=sys.id===G.systemId, isSel=sys.id===galSelectedId;
-    const showLabel = !!sys.siteKind || isCur || isSel || sys.id==='sol';
-    drawGalMarker(g, sys, p, isCur, isSel, now, showLabel);
+    const isCur=sys.id===G.systemId, isSel=sys.id===galSelectedId, isHov=sys.id===galHoverId;
+    drawGalMarker(g, sys, p, isCur, isSel, now, false);
+    if(isHov && !isSel){
+      g.strokeStyle='rgba(125,211,252,.8)'; g.lineWidth=1.4;
+      g.beginPath(); g.arc(p.x,p.y,12,0,TAU); g.stroke();
+    }
     if(isCur){
       g.fillStyle='#7dd3fc'; g.font='700 10px system-ui'; g.textAlign='center';
       g.fillText('YOU ARE HERE', p.x, p.y+26);
     }
+    labelQueue.push({sys,p,pri:(isSel||isHov||isCur)?2:(sys.siteKind?1:0),force:isSel||isHov||isCur});
   }
+  labelQueue.sort((a,b)=>b.pri-a.pri);
+  for(const {sys,p,force} of labelQueue){
+    if(!force && !sys.siteKind && sys.id!=='sol') continue;
+    const nm=galShortName(sys);
+    g.font=(sys.id===galSelectedId?'800':'600')+' 11px system-ui';
+    if(!galLabelFits(g,labelBoxes,p.x,p.y-12,nm,force)) continue;
+    g.textAlign='center';
+    g.fillStyle='rgba(0,0,0,.65)'; g.fillText(nm,p.x+1,p.y-8);
+    g.fillStyle=(sys.id===galSelectedId||sys.id===galHoverId)?'#ffffff':'rgba(220,228,255,.9)';
+    g.fillText(nm,p.x,p.y-9);
+  }
+  drawGalHoverTip(g, galHoverId ? getSystem(galHoverId) : null, w, h);
   // galactic centre caption
   g.fillStyle='rgba(255,214,150,.8)'; g.font='700 10px system-ui'; g.textAlign='center';
   g.fillText('GALACTIC CENTRE', c.x, c.y-R*0.30);
@@ -607,10 +657,11 @@ function drawGalaxy(now){
     g.strokeStyle='rgba(125,211,252,.13)';
     g.beginPath(); g.moveTo(cp.x,cp.y); g.lineTo(p.x,p.y); g.stroke();
   }
-  // systems & major sites
-  for(const sys of allDestinations()){
+  // systems & major sites (markers first, then cooperative labels)
+  const dests=allDestinations(), labels=[], labelBoxes=[];
+  for(const sys of dests){
     const p=galaxyMapPos(sys,w,h);
-    const isCur=sys.id===G.systemId, isSel=sys.id===galSelectedId;
+    const isCur=sys.id===G.systemId, isSel=sys.id===galSelectedId, isHov=sys.id===galHoverId;
     const col=sys.stars[0].color;
     const rad=isCur?10:7;
     const grd=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*3.4);
@@ -633,6 +684,10 @@ function drawGalaxy(now){
       g.fillStyle='#7dd3fc'; g.font='700 11px system-ui'; g.textAlign='center';
       g.fillText('YOU ARE HERE', p.x, p.y+rr+16);
     }
+    if(isHov && !isSel){
+      g.strokeStyle='rgba(125,211,252,.8)'; g.lineWidth=1.4;
+      g.beginPath(); g.arc(p.x,p.y,rad+4,0,TAU); g.stroke();
+    }
     if(isSel&&!isCur){
       g.strokeStyle='#fff'; g.lineWidth=1.6;
       g.beginPath(); g.arc(p.x,p.y,rad+6,0,TAU); g.stroke();
@@ -641,12 +696,19 @@ function drawGalaxy(now){
       g.strokeStyle='rgba(110,255,190,.9)'; g.lineWidth=1.6;
       g.beginPath(); g.arc(p.x,p.y,rad+10,0,TAU); g.stroke();
     }
-    // label
-    g.font=(isSel?'800':'600')+' 12px system-ui'; g.textAlign='center';
-    g.fillStyle='rgba(0,0,0,.6)'; g.fillText(sys.name.split('—')[0].trim(), p.x+1, p.y-rad-9);
-    g.fillStyle=isSel?'#ffffff':'rgba(220,228,255,.85)';
-    g.fillText(sys.name.split('—')[0].trim(), p.x, p.y-rad-10);
+    labels.push({sys,p,rad,pri:(isSel||isHov||isCur)?3:(sys.siteKind?2:(sys.ly<=50?1:0)),force:isSel||isHov||isCur});
   }
+  labels.sort((a,b)=>b.pri-a.pri);
+  for(const {sys,p,rad,force} of labels){
+    const nm=galShortName(sys);
+    g.font=(sys.id===galSelectedId?'800':'600')+' 12px system-ui';
+    if(!galLabelFits(g,labelBoxes,p.x,p.y-rad-3,nm,force)) continue;
+    g.textAlign='center';
+    g.fillStyle='rgba(0,0,0,.6)'; g.fillText(nm,p.x+1,p.y-rad-8);
+    g.fillStyle=(sys.id===galSelectedId||sys.id===galHoverId)?'#ffffff':'rgba(220,228,255,.85)';
+    g.fillText(nm,p.x,p.y-rad-9);
+  }
+  drawGalHoverTip(g, galHoverId ? getSystem(galHoverId) : null, w, h);
   const t=$('galHint');
   if(t) t.textContent=`${allDestinations().length} destinations (★ = major sites) · green ring = fully charted · distances true, directions schematic · click a marker to choose where to warp`;
 }
@@ -673,6 +735,10 @@ function selectGalaxySystem(id){
 function toggleGalaxy(force){
   const m=$('galaxyModal');
   const open = force!==undefined?force:!m.classList.contains('open');
+  if(open){
+    closeLogbook(); closeSettings(); toggleHelp(false);
+    galHoverId=null;
+  }
   m.classList.toggle('open', open);
   if(open){ galSelectedId=G.systemId; selectGalaxySystem(galSelectedId); drawGalaxy(performance.now()); }
 }

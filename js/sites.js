@@ -428,6 +428,93 @@ const SITES = [
      dia:'≈ 40 ly across', period:'—', day:'—', moons:'—', temp:'Warm ionised gas',
      desc:'A neighbouring star-forming cloud separated from the North America Nebula by a dark lane of dust.'},
   ]
+},
+{
+  id:'horsehead', name:'Horsehead Nebula', ly:1375, dir:[-0.15,-0.95], siteKind:'nebula',
+  galAng:-0.72, galFrac:0.42, habitable:'Horsehead dark cloud',
+  tagline:'Barnard 33 · the most famous dark nebula in the sky',
+  desc:'A cold, dark cloud of dust and gas 1,375 light-years away in Orion’s Belt, silhouetted like a horse’s head against a glowing red backdrop of ionised hydrogen.',
+  stars:[
+    {name:'Sigma Orionis', type:'O-type / B-type multiple system', color:'#e6efff', glow:'#9fc4ff', size:26, dia:'≈ 8× Sun', temp:'≈ 33,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A brilliant multiple star system whose ultraviolet light ionises the glowing backdrop behind the Horsehead.'}
+  ],
+  planets:[
+    {name:'Horsehead dark cloud', type:'Dense dark nebula · silhouette', color:'#5a4a44', dark:'#2a201c', feature:'rocky', orbit:235, r:14, au:0.1, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:'≈ 3.5 ly long', period:'—', day:'—', moons:'—', temp:'≈ −260 °C dust',
+     desc:'A towering pillar of cold molecular dust shaped by stellar winds — opaque enough to block the light of everything behind it.'},
+    {name:'IC 434 emission ridge', type:'Glowing hydrogen backdrop', color:'#ff7a6b', dark:'#7a2e2e', feature:'venus', orbit:360, r:13, au:0.2, yrs:1, spin:0.5, tilt:0.5,
+     dia:'≈ 25 ly ridge', period:'—', day:'—', moons:'—', temp:'Warm ionised gas',
+     desc:'A bright wall of glowing hydrogen behind the Horsehead that outlines its dark silhouette.'},
+    {name:'Flame Nebula', type:'Emission nebula · NGC 2024', color:'#ffb36b', dark:'#8a5a2e', feature:'mars', orbit:500, r:12, au:0.35, yrs:1.8, spin:0.4, tilt:0.55,
+     dia:'≈ 30 ly across', period:'—', day:'—', moons:'—', temp:'Hot gas & dust',
+     desc:'A fiery-looking star-forming region near the Horsehead, bright in infrared but partly hidden behind a dark dust lane.'},
+  ]
+},
+{
+  id:'rosette', name:'Rosette Nebula', ly:5000, dir:[0.7,-0.35], siteKind:'nebula',
+  galAng:0.32, galFrac:0.72, habitable:'Rosette Nebula gas',
+  tagline:'NGC 2237 · a cosmic rose in Monoceros',
+  desc:'A circular flower-shaped emission nebula 5,000 light-years away, ringed with glowing gas and dust and hollowed out by the young star cluster NGC 2244 at its centre.',
+  stars:[
+    {name:'NGC 2244 cluster', type:'Young open star cluster · O & B stars', color:'#dfeaff', glow:'#9fc4ff', size:28, dia:'≈ 30 ly cluster', temp:'20,000–35,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A clutch of hot luminous stars born together from the nebula — their winds and radiation have blown a bubble at its heart.'},
+    {name:'HD 46150', type:'O-type massive star · cluster member', color:'#e6efff', glow:'#aecbff', size:23, dia:'≈ 20× Sun', temp:'≈ 40,000 °C', orbitR:48, psec:150, phase:2.2,
+     desc:'One of the most massive stars in NGC 2244, helping to carve the nebula’s central cavity.'}
+  ],
+  planets:[
+    {name:'Rosette Nebula gas', type:'Ring-shaped emission nebula', color:'#ff8a9a', dark:'#7a2e3a', feature:'venus', orbit:235, r:15, au:0.5, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 130 ly across', period:'—', day:'—', moons:'—', temp:'~10,000 K gas',
+     desc:'A vast wreath of glowing hydrogen and oxygen shaped like a rose, with darker dust filaments threading through it.'},
+    {name:'Rosette central cavity', type:'Blown-out hot bubble', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:365, r:12, au:0.8, yrs:0.9, spin:0.4, tilt:0.45,
+     dia:'≈ 30 ly cavity', period:'—', day:'—', moons:'—', temp:'Hot low-density gas',
+     desc:'A hollowed-out region carved by the winds of the central NGC 2244 cluster.'},
+    {name:'Rosette dust pillars', type:'Elephant-trunk globules', color:'#c98a5a', dark:'#7a4c2c', feature:'mars', orbit:505, r:11, au:1.1, yrs:1.6, spin:0.4, tilt:0.55,
+     dia:'Tiny dense pillars', period:'—', day:'—', moons:'—', temp:'Cold dense dust',
+     desc:'Small dark globules sculpted by radiation, some likely to collapse into new stars.'},
+  ]
+},
+{
+  id:'sombra', name:'Sombrero Galaxy', ly:29300000, dir:[-0.42,-0.9], siteKind:'galaxy',
+  galAng:2.45, galFrac:1.17, habitable:'Sombrero Spiral Bulge',
+  tagline:'M104 · the galaxy with a glowing hat brim',
+  desc:'A stunning edge-on spiral galaxy 29 million light-years away, famous for its brilliant bulge and the dark dust ring across its middle that gives it the look of a wide-brimmed hat.',
+  stars:[
+    {name:'Sombrero Core (M104)', type:'Supermassive black hole · ~1B M☉', color:'#ffe0a0', glow:'#ffbe55', size:32,
+     dia:'Galaxy ≈ 50,000 ly across', temp:'Accretion disk: hot', orbitR:0, psec:0, phase:0,
+     desc:'One of the most massive nearby black holes, lurking in the bright heart of the Sombrero.'}
+  ],
+  planets:[
+    {name:'Sombrero Spiral Bulge', type:'Huge glowing galactic bulge', color:'#ffe3ae', dark:'#a07d45', feature:'venus', orbit:280, r:17, au:20000, yrs:220, spin:0.4, tilt:0.45,
+     dia:'≈ 40,000 ly bulge', period:'—', day:'—', moons:'—', temp:'Ancient stars',
+     desc:'An unusually large, luminous bulge of ancient stars that dominates the galaxy’s light.'},
+    {name:'Sombrero Dust Ring', type:'Edge-on dust lane · silhouette', color:'#5a4a44', dark:'#2a201c', feature:'rocky', orbit:420, r:13, au:35000, yrs:500, spin:0.4, tilt:0.15,
+     dia:'≈ 50,000 ly ring', period:'—', day:'—', moons:'—', temp:'Cold dust',
+     desc:'A crisp dark ring of dust and gas seen nearly edge-on, crossed by cold molecular clouds and star-forming rings.'},
+    {name:'Sombrero Globular Halo', type:'Globular cluster halo · ~2,000 clusters', color:'#d8c8a8', dark:'#80705a', feature:'ice', orbit:590, r:11, au:70000, yrs:1200, spin:0.4, tilt:0.55,
+     dia:'≈ 200,000 ly halo', period:'—', day:'—', moons:'—', temp:'Ancient stars',
+     desc:'An enormous halo containing thousands of globular clusters — far more than our Milky Way hosts.'},
+  ]
+},
+{
+  id:'casa', name:'Cassiopeia A', ly:11000, dir:[-0.25,0.42], siteKind:'pulsar',
+  galAng:5.1, galFrac:0.66, habitable:'Cassiopeia A shell',
+  tagline:'Supernova remnant · youngest known in the Milky Way',
+  desc:'The glowing wreckage of a star that exploded about 340 years ago (as seen from Earth) — the youngest known supernova remnant in our galaxy, 11,000 light-years away, with a neutron star at its heart.',
+  stars:[
+    {name:'Cassiopeia A central compact object', type:'Neutron star · young & hot', color:'#cfe8ff', glow:'#8fc4ff', size:13, dia:'≈ 20 km', temp:'≈ 1 million °C', orbitR:0, psec:0, phase:0, pulsar:true,
+     desc:'The city-sized collapsed core left behind by the supernova — a young neutron star still cooling from the blast.'}
+  ],
+  planets:[
+    {name:'Cassiopeia A shell', type:'Supernova remnant · expanding shell', color:'#ff9a6b', dark:'#7a3e18', feature:'mars', orbit:220, r:15, au:0.02, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 10 ly across', period:'Expanding at ~5,000 km/s', day:'—', moons:'—', temp:'Millions of °C shock gas',
+     desc:'A turbulent shell of shock-heated stellar debris glowing in X-rays, optical light and radio waves.'},
+    {name:'Cassiopeia A jets', type:'Ejecta jets · asymmetric explosion', color:'#a8c8ff', dark:'#4d6b8c', feature:'ice', orbit:365, r:12, au:0.05, yrs:1, spin:0.4, tilt:0.7,
+     dia:'≈ 4 ly jets', period:'—', day:'—', moons:'—', temp:'Relativistic ejecta',
+     desc:'Opposing jets of stellar debris blasting out from the explosion site — evidence that the blast was lopsided.'},
+    {name:'Cassiopeia A ejecta knots', type:'Heavy-element-rich debris knots', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:500, r:11, au:0.08, yrs:1.6, spin:0.4, tilt:0.5,
+     dia:'Fragments of shattered star', period:'—', day:'—', moons:'—', temp:'Cooling ejecta',
+     desc:'Fingerprint-like knots of silicon, oxygen, iron and other elements forged inside the star and flung into space.'},
+  ]
 }
 ];
 
@@ -507,7 +594,7 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='galaxy'){
     // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
     // pink star-forming knots — a whole galaxy in miniature
-    const arms = ['andromeda','whirlpool','triangulum'].includes(sys.id) ? 2 : 1;
+    const arms = ['andromeda','whirlpool','triangulum','sombra'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
     for(let i=0;i<1500;i++){

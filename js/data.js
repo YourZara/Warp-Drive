@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 48 star systems, their stars
+   data.js — Stellar catalogue: 56 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -952,6 +952,142 @@ const SYSTEMS = [
     {name:'L 98-59 e', type:'Candidate super-Earth', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:410, r:6, au:0.17, yrs:0.13, spin:1.2, tilt:0.4,
      dia:'Candidate signal', period:'≈ 44 days (candidate)', day:'Unknown', moons:'Unknown', temp:'Cool (est.)',
      desc:'A possible fourth planet near the habitable zone, still waiting for confirmation.'},
+  ]
+},
+{
+  id:'kepler138', name:'Kepler-138', ly:218, dir:[-0.7,-0.15], habitable:'Kepler-138 d',
+  tagline:'Red dwarf · water-world pair',
+  desc:'A low-mass red dwarf 218 light-years away whose three small planets include two “water worlds” — worlds with thick, steamy envelopes and surprisingly low densities.',
+  stars:[
+    {name:'Kepler-138', type:'M1 V · red dwarf', color:'#ff7a52', glow:'#e64f26', size:22, dia:'≈ 460,000 km', temp:'3,700 °C', orbitR:0, psec:0, phase:0,
+     desc:'A small cool star in Lyra with a compact trio of planets, two of which appear shrouded in water-rich atmospheres.'}
+  ],
+  planets:[
+    {name:'Kepler-138 b', type:'Rocky exoplanet · Mars-size', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:175, r:4.5, au:0.047, yrs:0.013, spin:1.6, tilt:0.2,
+     dia:'≈ 0.5× Earth', period:'10.3 days', day:'Tidally locked', moons:'Unknown', temp:'Hot',
+     desc:'A Mars-sized rocky world — one of the smallest exoplanets ever measured.'},
+    {name:'Kepler-138 c', type:'Water-world candidate', color:'#5f9fd9', dark:'#2c5282', feature:'neptune', orbit:260, r:6.5, au:0.091, yrs:0.037, spin:1.4, tilt:0.25,
+     dia:'≈ 1.5× Earth', period:'13.8 days', day:'Unknown', moons:'Unknown', temp:'Warm (steamy)',
+     desc:'A dense-ish world whose mass and radius suggest a deep global ocean or a thick steam atmosphere.'},
+    {name:'Kepler-138 d', type:'Water-world candidate', color:'#8fb8c9', dark:'#476b7a', feature:'neptune', orbit:400, r:6.5, au:0.128, yrs:0.06, spin:1.3, tilt:0.3,
+     dia:'≈ 1.5× Earth', period:'23.1 days', day:'Unknown', moons:'Unknown', temp:'Cool (steamy)',
+     desc:'A near-twin of its sibling c — both appear far less dense than rock, hinting at thick volatile-rich envelopes.'},
+  ]
+},
+{
+  id:'kepler36', name:'Kepler-36', ly:1530, dir:[0.82,0.15], habitable:'Kepler-36 b',
+  tagline:'Odd couple · rocky super-Earth beside a puffy Neptune',
+  desc:'A Sun-like star 1,530 light-years away with the most dramatic planetary odd couple known: a rocky super-Earth and a puffy Neptune-like world orbiting closer together than Mercury and Venus, yet differing wildly in density.',
+  stars:[
+    {name:'Kepler-36', type:'G1 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:40, dia:'≈ 1.1 million km', temp:'5,600 °C', orbitR:0, psec:0, phase:0,
+     desc:'An older cousin of the Sun, slightly hotter and more metal-rich than average.'}
+  ],
+  planets:[
+    {name:'Kepler-36 b', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:190, r:5.5, au:0.115, yrs:0.04, spin:1.6, tilt:0.15,
+     dia:'≈ 1.5× Earth', period:'13.9 days', day:'Tidally locked?', moons:'Unknown', temp:'Hot',
+     desc:'A dense rocky super-Earth — possibly stripped of its outer layers, leaving a bare iron-rich core.'},
+    {name:'Kepler-36 c', type:'Puffy mini-Neptune', color:'#8fa8c9', dark:'#4d6484', feature:'neptune', orbit:280, r:7.5, au:0.128, yrs:0.045, spin:1.4, tilt:0.2,
+     dia:'≈ 3.7× Earth', period:'16.2 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'A low-density gaseous world skimming just outside its rocky neighbour — their orbits bring them within 1.9 million km of each other.'},
+  ]
+},
+{
+  id:'kepler10', name:'Kepler-10', ly:560, dir:[-0.5,0.85], habitable:'Kepler-10 c',
+  tagline:'Ancient star · first confirmed rocky exoplanet',
+  desc:'One of the oldest known Sun-like stars, 560 light-years away — home to Kepler-10b, the first rocky planet confirmed by Kepler, and a larger outer super-Earth c.',
+  stars:[
+    {name:'Kepler-10', type:'G1 V · ancient Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:40, dia:'≈ 1.1 million km', temp:'5,600 °C', orbitR:0, psec:0, phase:0,
+     desc:'Roughly 10–12 billion years old — a elderly solar twin that has seen most of the galaxy’s history.'}
+  ],
+  planets:[
+    {name:'Kepler-10 b', type:'Rocky lava world · first Kepler rocky planet', color:'#d95f43', dark:'#6b2414', feature:'lava', orbit:170, r:5.5, au:0.016, yrs:0.004, spin:1.8, tilt:0.12,
+     dia:'≈ 1.47× Earth', period:'0.84 days', day:'Tidally locked', moons:'None', temp:'≈ 1,300 °C',
+     desc:'The first rocky planet discovered by Kepler — a scorched lava world racing around its star in under a day.'},
+    {name:'Kepler-10 c', type:'Super-Earth · mega-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:300, r:7, au:0.24, yrs:0.125, spin:1.4, tilt:0.25,
+     dia:'≈ 2.35× Earth', period:'45.3 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'A heavyweight rocky super-Earth, once called a “mega-Earth” because it packs many Earth masses into a solid world.'},
+  ]
+},
+{
+  id:'corot7', name:'CoRoT-7', ly:489, dir:[0.1,-0.72], habitable:'CoRoT-7 b',
+  tagline:'Active orange dwarf · first rocky exoplanet (CoRoT)',
+  desc:'An active star 489 light-years away hosting CoRoT-7b — the first rocky planet found by the CoRoT space telescope, a lava world so close it may rain molten rock.',
+  stars:[
+    {name:'CoRoT-7', type:'K0 V · active orange dwarf', color:'#ffc080', glow:'#ff9e4d', size:37, dia:'≈ 1.0 million km', temp:'5,200 °C', orbitR:0, psec:0, phase:0,
+     desc:'A magnetically active orange dwarf whose starspots make measuring its planet’s mass especially challenging.'}
+  ],
+  planets:[
+    {name:'CoRoT-7 b', type:'Rocky lava world', color:'#d95f43', dark:'#6b2414', feature:'lava', orbit:165, r:5.5, au:0.017, yrs:0.0042, spin:1.8, tilt:0.1,
+     dia:'≈ 1.6× Earth', period:'0.85 days', day:'Tidally locked', moons:'None expected', temp:'≈ 2,000 °C dayside',
+     desc:'A molten rocky world with a permanent dayside ocean of lava — possible rocky rain on the nightside.'},
+    {name:'CoRoT-7 c', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:265, r:6, au:0.046, yrs:0.024, spin:1.5, tilt:0.2,
+     dia:'≈ 1.5× Earth', period:'3.7 days', day:'Tidally locked?', moons:'Unknown', temp:'Very hot',
+     desc:'A second hot rocky world in the system, discovered later through follow-up observations.'},
+  ]
+},
+{
+  id:'51eri', name:'51 Eridani', ly:96, dir:[0.62,0.5], habitable:'51 Eridani debris disk',
+  tagline:'Young Sun-like star · directly imaged cool giant',
+  desc:'A young Sun-like star 96 light-years away — only about 20 million years old — with a directly imaged giant planet 51 Eri b and a warm debris disk, a glimpse of what our Solar System looked like in its infancy.',
+  stars:[
+    {name:'51 Eridani', type:'F8 V · young Sun-like star', color:'#fff0c0', glow:'#ffd27a', size:42, dia:'≈ 1.4 million km', temp:'6,200 °C', orbitR:0, psec:0, phase:0,
+     desc:'A bright, youthful star in Eridanus still surrounded by leftover planet-building material.'}
+  ],
+  planets:[
+    {name:'51 Eridani b', type:'Gas giant · directly imaged', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:310, r:21, au:13, yrs:40, spin:2.4, tilt:0.12, bands:true,
+     dia:'≈ 2× Jupiter', period:'≈ 40 years', day:'Unknown', moons:'Possible', temp:'≈ 400–700 °C (young)',
+     desc:'A young giant planet discovered in 2014 with the Gemini Planet Imager — its atmosphere is still warm and contains methane and water vapour.'},
+    {name:'51 Eridani debris disk', type:'Debris disk · young planetary system', color:'#b8c8e0', dark:'#5d7088', feature:'ice', orbit:430, r:14, au:60, yrs:300, spin:0.5, tilt:0.25, rings:true,
+     dia:'Disk to ~100 AU', period:'—', day:'—', moons:'—', temp:'Cool dust',
+     desc:'A dusty belt of leftover planetesimals around the young star, shaped by unseen planets.'},
+  ]
+},
+{
+  id:'gj1132', name:'GJ 1132', ly:41, dir:[-0.75,0.62], habitable:'GJ 1132 b',
+  tagline:'Tiny red dwarf · Earth-size Venus-like world',
+  desc:'A very small red dwarf 41 light-years away with a rocky, Earth-sized planet GJ 1132 b — likely a scorching Venus-like world, but one of the best nearby Earth-size planets for atmospheric study.',
+  stars:[
+    {name:'GJ 1132', type:'M3.5 V · tiny red dwarf', color:'#ff7555', glow:'#e64522', size:18, dia:'≈ 210,000 km', temp:'3,100 °C', orbitR:0, psec:0, phase:0,
+     desc:'Barely bigger than Jupiter and very faint — a cool ember with a close-in rocky planet.'}
+  ],
+  planets:[
+    {name:'GJ 1132 b', type:'Rocky planet · Earth-size', color:'#d9a08a', dark:'#8a5f4a', feature:'venus', orbit:230, r:6, au:0.016, yrs:0.0046, spin:1.6, tilt:0.2,
+     dia:'≈ 1.2× Earth', period:'1.6 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 230 °C',
+     desc:'An Earth-size rocky world scorched by its star, with hints of a hazy atmosphere or thin cloud layer.'},
+  ]
+},
+{
+  id:'kepler37', name:'Kepler-37', ly:210, dir:[0.35,0.92], habitable:'Kepler-37 c',
+  tagline:'Sun-like star · smallest known exoplanet (Moon-sized)',
+  desc:'A Sun-like star 210 light-years away whose innermost planet, Kepler-37b, is smaller than Mercury and roughly the size of our Moon — the smallest exoplanet known when it was found in 2013.',
+  stars:[
+    {name:'Kepler-37', type:'G8 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:39, dia:'≈ 1.0 million km', temp:'5,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A quiet solar-type star in Lyra, slightly smaller and cooler than the Sun.'}
+  ],
+  planets:[
+    {name:'Kepler-37 b', type:'Rocky planet · Moon-sized', color:'#b8a89a', dark:'#6e6259', feature:'mercury', orbit:160, r:4, au:0.01, yrs:0.005, spin:1.7, tilt:0.15,
+     dia:'≈ 0.39× Earth', period:'13.4 days', day:'Tidally locked', moons:'None', temp:'≈ 430 °C',
+     desc:'Smaller than Mercury and about as wide as the Moon — a tiny roasted rock orbiting just 13 days from its star.'},
+    {name:'Kepler-37 c', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:235, r:5.5, au:0.037, yrs:0.018, spin:1.6, tilt:0.2,
+     dia:'≈ 0.74× Earth', period:'21.3 days', day:'Tidally locked', moons:'Unknown', temp:'Hot',
+     desc:'A Venus-sized rocky world — larger than its tiny sibling b but still baked by the star.'},
+    {name:'Kepler-37 d', type:'Rocky super-Earth', color:'#9db8d9', dark:'#4c6a8f', feature:'ice', orbit:330, r:6, au:0.207, yrs:0.11, spin:1.4, tilt:0.3,
+     dia:'≈ 2× Earth', period:'39.8 days', day:'Unknown', moons:'Unknown', temp:'Warm/cool (est.)',
+     desc:'The outermost known planet in the system — a larger super-Earth in a cooler orbit.'},
+  ]
+},
+{
+  id:'hd80606', name:'HD 80606', ly:190, dir:[0.9,0.45], habitable:'HD 80606 b',
+  tagline:'Eccentric giant · wildest weather in the galaxy',
+  desc:'A Sun-like star 190 light-years away whose giant planet HD 80606 b follows one of the most eccentric orbits known — plunging from a temperate distance to a scorching stellar skim every 111 days, whipping up supersonic storms.',
+  stars:[
+    {name:'HD 80606', type:'G5 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:40, dia:'≈ 1.1 million km', temp:'5,600 °C', orbitR:0, psec:0, phase:0,
+     desc:'Part of a wide binary pair in Ursa Major, this Sun-like star is orbited by a giant planet on a wildly stretched path.'}
+  ],
+  planets:[
+    {name:'HD 80606 b', type:'Gas giant · eccentric hot Jupiter', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:320, r:21, au:0.45, yrs:0.30, spin:2.6, tilt:0.1, bands:true,
+     dia:'≈ 1.1× Jupiter', period:'111 days', day:'Tidally varying', moons:'Unknown', temp:'−100 °C to 1,400 °C',
+     desc:'A giant planet whose temperature swings by over 1,000 °C in hours as it whips past its star — triggering violent shockwaves and storms.'},
   ]
 }
 ];
