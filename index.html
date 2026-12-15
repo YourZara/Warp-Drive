@@ -62,6 +62,7 @@
   <button id="btnWarpTouch">🌀 HOLD TO ENGAGE WARP</button>
   <button id="btnWarpLimit">♾ Remove warp limit (max WF 9.9)</button>
   <button id="btnDestNames">🏷 System names: OFF</button>
+  <button id="btnShipModel">🚀 Ship: BC-304 Odyssey</button>
 </div>
 
 <!-- ===== Minimap (bottom right) ===== -->
@@ -155,6 +156,18 @@
   </div>
 </div>
 
+<div id="warpFlash"></div>
+
+<div id="mobileWarn">
+  <div class="mwCard">
+    <div class="mwIcon">💻</div>
+    <h2>Best experienced on a laptop</h2>
+    <p><b>Stellar Voyage</b> is built for a laptop/desktop with a keyboard &amp; mouse — drag to look around, fly the ship with <b>WASD</b>, hold <b>SHIFT</b> for warp.</p>
+    <p>You're on a mobile device, so controls will be cramped. Please open this page on a laptop for the full warp-drive experience.</p>
+    <button id="btnMobileOk">Continue anyway</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <!-- Classic scripts (works from file:// — no server or build needed),
@@ -162,6 +175,7 @@
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
 <script src="js/sites.js"></script>
+<script src="js/ships.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/render3d.js"></script>
 <script src="js/input.js"></script>

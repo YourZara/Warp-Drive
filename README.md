@@ -78,18 +78,22 @@ xdg-open index.html
   of the local systems around the Sun.
 
 Pick any marker and **warp there** through the interstellar tunnel — or fly
-there yourself: every other destination glows in its own colour in your sky
-(with an edge arrow when it's behind you). Marker **names are off by
-default** to keep the sky uncluttered — toggle them with the 🏷 button
-under the warp gauge. Line up your warp drive with a
-coloured star, hold **SHIFT**, and keep heading at it: the marker's ring
-fills as you close the interstellar distance, and you drop out of warp in
-that system. 73 worlds/features in total to fly to, scan and discover —
-progress is saved in your browser automatically.
+there yourself, for real: every other destination is a tiny point of light
+in its main star's colour in your sky (with a small edge tick when it's
+behind you). **No teleporting** — line up your warp drive with a coloured
+point, hold **SHIFT**, and keep heading at it: travel time is set by the
+destination's distance and your actual speed, the point swells into a
+corona-bright star as the gap closes, and you drop out of warp at arrival
+behind a flash. Marker **names are off by default** to keep the sky
+uncluttered — toggle them with the 🏷 button under the warp gauge (the
+destination you're warping toward is always labelled). 73 worlds/features
+in total to fly to, scan and discover — progress is saved in your browser
+automatically.
 
 > ♾ **Remove warp limit** (button under the warp gauge): the drive spools
-> past 9.9 all the way to **Warp 1000** — speed, acceleration, FOV stretch
-> and star-streaks all scale with it (the gauge switches to a log scale).
+> past 9.9 all the way to **Warp 10000** — speed, acceleration, FOV stretch
+> and star-streaks all scale with it (the gauge switches to a log scale),
+> and distant manual-warp journeys genuinely take less time at higher warp.
 
 ## 🚀 Flying in 3D
 
@@ -114,8 +118,10 @@ panel buttons.
 
 - Perspective-projected 3D world: planets orbit in inclined orbital planes,
   binary stars genuinely orbit their barycentre, Saturn's/Uranus's rings are
-  true 3D circle bands with front/back occlusion, and the **SSV Aurora** is a
-  low-poly 3D mesh lit by its nearest star.
+  true 3D circle bands with front/back occlusion, and your ship is a low-poly
+  3D mesh lit by its nearest star — pick from a **fleet of 5 hulls** with the
+  🚀 button (BC-304 Odyssey, SSV Pathfinder, a Gou'ld Ha'tak, a Federation
+  cruiser, an Orville-type crescent ship).
 - Planets are shaded spheres lit from their own star, with rotating surface
   features (Earth continents/clouds, Jupiter's bands & Great Red Spot,
   cratered Mercury/Mars, Venusian swirls, Neptune's dark spot…).
@@ -133,6 +139,11 @@ panel buttons.
   and a star-tunnel sequence for interstellar jumps.
 - Orbital time controls (pause / 1× / 6× / 20×), live minimap, optional
   procedural engine audio, and PNG screenshots.
+- **Resource-friendly by design**: an adaptive quality governor watches your
+  frame rate and thins scenery particles/glows (and caps pixel ratio) when a
+  device struggles, recovering full quality when it can; audio pauses when
+  the tab is hidden. On phones/tablets you'll get a friendly "best on a
+  laptop" warning first — the game is built for keyboard & mouse.
 
 *Sizes/distances inside each system are compressed so every destination is a
 playable stage; interstellar distances are true (log scale), directions

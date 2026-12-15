@@ -148,9 +148,9 @@ function updateHUD(){
 function updateWarpGauge(){
   const w=G.ship.warp;
   const wfTxt=w>=100?String(Math.round(w)):w.toFixed(1);
-  // limited mode: linear 1→9.9 scale · unlimited: log scale up to 1000
+  // limited mode: linear 1→9.9 scale · unlimited: log scale up to 10000
   $('warpFill').style.width=(G.warpUnlimited
-    ? clamp(Math.log10(Math.max(w,1))/3*100,0,100)
+    ? clamp(Math.log10(Math.max(w,1))/4*100,0,100)
     : clamp((w-1)/8.9*100,0,100))+'%';
   const txt = G.mode==='travel' ? `INTERSTELLAR · WF ${wfTxt}`
     : (G.warpUnlimited ? `WF ${wfTxt}` : `WF ${wfTxt} / 9.9`);
@@ -490,9 +490,12 @@ function updateTravelBar(){
   } else if(G.manualWarp){
     wrap.classList.add('show');
     const dest=getSystem(G.manualWarp.id);
-    const pct=clamp(G.manualWarp.pct*100,0,100);
+    const mw=G.manualWarp;
+    const pct=clamp(mw.pct*100,0,100);
+    const remLy=(dest?dest.ly:0)*Math.pow(Math.max(0,1-mw.pct),1/0.6);
+    const remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
     $('travelFill').style.width=pct+'%';
-    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:G.manualWarp.id} · ${Math.round(pct)}% — keep heading at the coloured star`;
+    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)} — keep heading at the star`;
   } else {
     wrap.classList.remove('show');
   }

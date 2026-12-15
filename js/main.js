@@ -4,7 +4,7 @@
    ============================================================ */
 const canvas=document.getElementById('scene');
 const ctx=canvas.getContext('2d');
-const DPR=Math.min(window.devicePixelRatio||1,2);
+const DPR=Math.min(window.devicePixelRatio||1,1.75); // capped pixel ratio — keeps GPU load sane on hi-DPI screens
 
 function resizeCanvas(){
   canvas.width=window.innerWidth*DPR;
@@ -59,7 +59,11 @@ function headingTowards(dir, dt, rate){
   const t=clamp(dt*(rate||7),0,1);
   G.ship.heading=V3.norm(V3.lerp(G.ship.heading, d, t));
 }
-/* ---------- manual warp: fly toward a coloured destination star ---------- */
+/* ---------- manual warp: fly toward a coloured destination star.
+   Travel is physical — progress integrates your ACTUAL ship speed against
+   a distance derived from the destination's light-years, so higher warp
+   really means a faster trip, and the destination star visibly swells as
+   the gap closes. Arrival drops you out of warp behind a flash (no pop). ---------- */
 function updateManualWarp(dt){
   const ship=G.ship;
   const spd=V3.len(ship.vel);
@@ -75,32 +79,44 @@ function updateManualWarp(dt){
     }
   }
   if(best){
-    const dur=clamp(2.2+Math.log10(1+best.ly)*1.7, 2.8, 8.5);
-    const alignF=clamp((bestAlign-0.88)/0.12, 0.25, 1.3);
-    const spdF=clamp(spd/1400, 0.5, 1.8);
+    const alignF=clamp((bestAlign-0.88)/0.12,0.2,1.15);
     if(!G.manualWarp || G.manualWarp.id!==best.id){
-      G.manualWarp={id:best.id, pct:G.manualWarp?G.manualWarp.pct*0.3:0};
+      G.manualWarp={id:best.id, name:best.name, ly:best.ly, pct:G.manualWarp?G.manualWarp.pct*0.3:0, t0:performance.now(), maxWarp:ship.warp};
     }
-    G.manualWarp.pct+=dt/dur*alignF*spdF;
-    if(G.manualWarp.pct>=1){
-      const id=best.id, name=best.name, ly=best.ly;
-      G.manualWarp=null;
-      loadSystem(id);
-      toast(`🌟 Manual warp complete — arrived at ${name} (${ly} ly) by hand-flown warp!`,4500);
-      AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
-    }
+    G.manualWarp.maxWarp=Math.max(G.manualWarp.maxWarp,ship.warp);
+    // virtual interstellar distance (ly^0.6 compression keeps galactic trips flyable);
+    // progress rate = real speed, so spooling to WF10000 genuinely shrinks the journey
+    const effDist=5000*Math.pow(Math.max(best.ly,0.5),0.6);
+    G.manualWarp.pct+=dt*(spd*alignF)/effDist;
+    if(G.manualWarp.pct>=1){ manualWarpArrive(best); }
   } else if(G.manualWarp){
-    G.manualWarp.pct-=dt*0.08;
+    G.manualWarp.pct-=dt*0.03;   // drift slowly off-course when heading is lost
     if(G.manualWarp.pct<=0.01) G.manualWarp=null;
   }
   updateTravelBar();
+}
+function manualWarpArrive(dest){
+  const mw=G.manualWarp;
+  const elapsed=((performance.now()-mw.t0)/1000).toFixed(1);
+  const peak=mw.maxWarp;
+  const peakTxt=peak>=100?String(Math.round(peak)):peak.toFixed(1);
+  G.manualWarp=null;
+  const fl=$('warpFlash');
+  if(fl){ fl.style.transition='opacity .22s ease-in'; fl.style.opacity=1; }
+  setTimeout(()=>{
+    loadSystem(dest.id);
+    G.ship.vel=V3.scale(V3.norm(G.ship.heading),140); // carry momentum into the new system
+    if(fl){ fl.style.transition='opacity .6s ease-out'; fl.style.opacity=0; }
+    toast(`🌟 Arrived at ${dest.name} — ${dest.ly} ly covered by manual warp in ${elapsed}s (peak WF ${peakTxt})`,5200);
+    AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
+  },240);
 }
 function updateFlight(dt){
   const ship=G.ship;
   const held=warpIsHeld();
   G.warpHeld=held;
 
-  // warp spool (WF<=9.9 normally; up to WF1000 with the limit removed)
+  // warp spool (WF<=9.9 normally; up to WF10000 with the limit removed)
   spoolWarp(dt, held);
   const warping=ship.warp>1.05;
   const speedCap=warping?warpSpeedCap(ship.warp):165;
@@ -297,14 +313,14 @@ function initUI(){
     if(best && bd<46){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); }
   });
 
-  // remove-warp-limit toggle (off: max WF 9.9 · on: spool to WF 1000)
+  // remove-warp-limit toggle (off: max WF 9.9 · on: spool to WF 10000)
   const blim=$('btnWarpLimit');
   if(blim) blim.onclick=()=>{
     G.warpUnlimited=!G.warpUnlimited;
     blim.classList.toggle('on',G.warpUnlimited);
-    blim.textContent=G.warpUnlimited?'♾ Warp limit OFF · max WF 1000':'♾ Remove warp limit (max WF 9.9)';
+    blim.textContent=G.warpUnlimited?'♾ Warp limit OFF · max WF 10000':'♾ Remove warp limit (max WF 9.9)';
     toast(G.warpUnlimited
-      ?'♾ Warp limit removed — hold SHIFT and spool all the way to Warp 1000!'
+      ?'♾ Warp limit removed — hold SHIFT and spool all the way to Warp 10000!'
       :'Warp limit restored (max 9.9) — the drive spools back down');
     AudioEngine.pluck(G.warpUnlimited?987:330);
   };
@@ -324,6 +340,23 @@ function initUI(){
       ?`🏷 System names shown — ${allDestinations().length-1} other destinations labelled in the sky`
       :'🏷 System names hidden — only the coloured markers show (aim warp at one to fly there)');
     AudioEngine.pluck(G.destNames?880:440);
+  };
+
+  // ship model selector — cycles the fleet (Odyssey, Pathfinder, Ha'tak, Federation, Orville)
+  const bship=$('btnShipModel');
+  const syncShipBtn=()=>{
+    if(!bship) return;
+    const M=SHIP_MODELS[G.shipModel];
+    bship.textContent='🚀 Ship: '+(M?M.name:G.shipModel);
+  };
+  syncShipBtn();
+  if(bship) bship.onclick=()=>{
+    const i=SHIP_ORDER.indexOf(G.shipModel);
+    G.shipModel=SHIP_ORDER[(i+1)%SHIP_ORDER.length];
+    syncShipBtn();
+    const M=SHIP_MODELS[G.shipModel];
+    toast(`🚀 Now flying the ${M.name} — ${M.desc}`);
+    AudioEngine.pluck(660);
   };
 
   $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,42,6500); };
@@ -361,11 +394,21 @@ function initUI(){
 }
 
 /* ---------- main loop ---------- */
-let lastT=performance.now(), hudTimer=0, mapTimer=0, galTimer=0;
+let lastT=performance.now(), hudTimer=0, mapTimer=0, galTimer=0, perfTimer=0;
 function loop(now){
   requestAnimationFrame(loop);
-  let dt=(now-lastT)/1000; lastT=now;
-  dt=clamp(dt,0,0.05);
+  let dtRaw=(now-lastT)/1000; lastT=now;
+  // adaptive quality governor: if frame rate sags, scenery draws at stride 2-3
+  // (fewer starfield/disk/cluster particles, no costly glows) — and recovers
+  // automatically when the device can handle full density again
+  if(dtRaw>0 && dtRaw<0.5) G.perf.fps=G.perf.fps*0.95+(1/dtRaw)*0.05;
+  perfTimer+=dtRaw;
+  if(perfTimer>1.2){
+    perfTimer=0;
+    if(G.perf.fps<42 && G.perf.stride<3) G.perf.stride++;
+    else if(G.perf.fps>57 && G.perf.stride>1) G.perf.stride--;
+  }
+  let dt=clamp(dtRaw,0,0.05);
   G.clock+=dt;
 
   if(G.mode==='travel'){
@@ -424,4 +467,25 @@ updateWarpTouchLabel();
 updateTravelBar();
 updateHUD();
 setTimeout(()=>toast('👋 Welcome to the 3D stellar neighbourhood, Captain. Drag to orbit the camera — hold SHIFT to warp. Press M for the galaxy map!',4800),700);
+
+// pause audio when the tab is hidden (saves CPU/battery; rAF stalls on its own)
+document.addEventListener('visibilitychange',()=>{
+  if(!AudioEngine.ctx) return;
+  if(document.hidden) AudioEngine.ctx.suspend();
+  else if(AudioEngine.on) AudioEngine.ctx.resume();
+});
+
+// mobile/tablet warning — the game is designed for a laptop with keyboard & mouse
+(function(){
+  const coarse=!!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const small=Math.min(window.screen.width||9999, window.screen.height||9999)<900;
+  const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+  if((coarse&&small)||ua){
+    const w=$('mobileWarn');
+    if(w) w.classList.add('show');
+  }
+  const ok=$('btnMobileOk');
+  if(ok) ok.onclick=()=>{ const w=$('mobileWarn'); if(w) w.classList.remove('show'); };
+})();
+
 requestAnimationFrame(loop);

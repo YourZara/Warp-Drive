@@ -266,7 +266,7 @@ function drawSiteExtras(now){
   if(sys.gasClouds){
     ctx.save();
     ctx.globalCompositeOperation='lighter';
-    for(const c of sys.gasClouds){
+    for(let gi=0;gi<sys.gasClouds.length;gi+=G.perf.stride){ const c=sys.gasClouds[gi];
       const pr=project({x:c.x,y:c.y,z:c.z});
       if(!pr || pr.x<-360 || pr.x>VW+360 || pr.y<-360 || pr.y>VH+360) continue;
       const rr=clamp(c.r*pr.s, 10, 340);
@@ -280,7 +280,7 @@ function drawSiteExtras(now){
   }
 
   if(sys.clusterStars){
-    for(const cs of sys.clusterStars){
+    for(let ci=0;ci<sys.clusterStars.length;ci+=G.perf.stride){ const cs=sys.clusterStars[ci];
       const pr=project({x:cs.x,y:cs.y,z:cs.z});
       if(!pr || pr.x<-10 || pr.x>VW+10 || pr.y<-10 || pr.y>VH+10) continue;
       cs.tw+=0.015;
@@ -310,7 +310,7 @@ function drawSiteExtras(now){
     ctx.save();
     ctx.globalCompositeOperation='lighter';
     ctx.lineCap='round';
-    for(const dp of sys.diskParticles){
+    for(let di=0;di<sys.diskParticles.length;di+=G.perf.stride){ const dp=sys.diskParticles[di];
       const ang=dp.ang + now*0.00042*(170/dp.r);
       const wp=posOf(dp,ang);
       const pr=project(wp);
@@ -425,6 +425,12 @@ function drawSiteExtras(now){
    in its own colour in the direction it lies. Fly/warp toward a
    marker and it grows — hold warp aligned with it to travel there
    manually (main.js handles the progress & arrival). ---------- */
+function _hexRgb(h){
+  if(!h || h[0]!=='#') return [255,255,255];
+  if(h.length===4) h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];
+  const n=parseInt(h.slice(1),16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
 function drawDestMarkers(now){
   if(G.mode!=='system' || !G.system) return;
   const ship=G.ship;
@@ -436,9 +442,12 @@ function drawDestMarkers(now){
     if(!dir) continue;
     const far={x:ship.pos.x+dir.x*5200, y:ship.pos.y+dir.y*5200, z:ship.pos.z+dir.z*5200};
     const pr=project(far);
-    const prog=(G.manualWarp && G.manualWarp.id===dest.id)?G.manualWarp.pct:0;
-    const aligned=prog>0.01;
-    const col=dest.stars[0].glow||dest.stars[0].color||'#ffffff';
+    const isTarget=!!(G.manualWarp && G.manualWarp.id===dest.id);
+    const prog=isTarget?G.manualWarp.pct:0;
+    const targeted=prog>0.01;
+    // colour of the destination's main star core
+    const core=dest.stars[0].color||dest.stars[0].glow||'#ffffff';
+    const rgb=_hexRgb(core);
     let mx,my,edge=false;
     if(pr && pr.x>-60 && pr.x<VW+60 && pr.y>-40 && pr.y<VH+40){
       mx=pr.x; my=pr.y;
@@ -453,92 +462,79 @@ function drawDestMarkers(now){
       my=VH/2 + by/bl*rr;
       edge=true;
     }
-    const pulse=Math.sin(now*0.004+dest.gx*0.37)*1.6;
-    const rr2=Math.max(dest.siteKind?10:8, 9+prog*30+pulse);
+    // Distant systems render as a tiny point in their main star's colour.
+    // As manual warp closes in, the target swells and clarifies into a real star.
+    const baseR=dest.siteKind?3.4:2.7;
+    const grow=1+prog*prog*16;
+    const rr2=baseR*grow;
     ctx.save();
-    ctx.globalAlpha=edge?0.62:0.95;
-    // glow core
-    ctx.fillStyle=col;
-    ctx.shadowColor=col; ctx.shadowBlur=aligned?26:16;
+    ctx.globalAlpha=edge?0.6:0.92;
+    if(isTarget && prog>0.02){
+      // corona of the approaching destination — swells as the gap closes
+      const corR=rr2*(4+prog*9);
+      const cgrad=ctx.createRadialGradient(mx,my,0,mx,my,corR);
+      cgrad.addColorStop(0,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.30+prog*0.45})`);
+      cgrad.addColorStop(0.45,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.10+prog*0.18})`);
+      cgrad.addColorStop(1,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+      ctx.fillStyle=cgrad;
+      ctx.beginPath(); ctx.arc(mx,my,corR,0,TAU); ctx.fill();
+    }
+    // core point (tiny diamond for major sites, round point for systems)
+    ctx.fillStyle=core;
+    ctx.shadowColor=core; ctx.shadowBlur=isTarget?16:7;
     if(dest.siteKind){
       ctx.translate(mx,my); ctx.rotate(Math.PI/4);
-      const s2=rr2*0.72;
+      const s2=rr2*0.95;
       ctx.fillRect(-s2,-s2,s2*2,s2*2);
       ctx.translate(-mx,-my); ctx.rotate(-Math.PI/4);
     } else {
-      ctx.beginPath(); ctx.arc(mx,my,rr2*0.62,0,TAU); ctx.fill();
-      // sparkle cross
-      ctx.strokeStyle=col; ctx.lineWidth=1.2;
-      ctx.beginPath();
-      ctx.moveTo(mx-rr2*1.7,my); ctx.lineTo(mx-rr2*0.8,my);
-      ctx.moveTo(mx+rr2*0.8,my); ctx.lineTo(mx+rr2*1.7,my);
-      ctx.moveTo(mx,my-rr2*1.7); ctx.lineTo(mx,my-rr2*0.8);
-      ctx.moveTo(mx,my+rr2*0.8); ctx.lineTo(mx,my+rr2*1.7);
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx,my,rr2,0,TAU); ctx.fill();
     }
     ctx.shadowBlur=0;
-    // manual-warp progress ring
-    if(aligned){
+    // manual-warp progress ring around the targeted point
+    if(targeted){
+      const ringR=rr2+9;
       ctx.strokeStyle='rgba(255,255,255,.9)';
       ctx.lineWidth=3;
       ctx.beginPath();
-      ctx.arc(mx,my,rr2+10,-Math.PI/2,-Math.PI/2+prog*TAU);
+      ctx.arc(mx,my,ringR,-Math.PI/2,-Math.PI/2+clamp(prog,0,1)*TAU);
       ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.25)';
       ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.arc(mx,my,rr2+10,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx,my,ringR,0,TAU); ctx.stroke();
     }
-    // edge direction arrow
+    // small edge bearing tick
     if(edge){
       const ang=Math.atan2(my-VH/2, mx-VW/2);
       ctx.save();
       ctx.translate(mx,my); ctx.rotate(ang);
-      ctx.fillStyle=col;
+      ctx.fillStyle=core;
       ctx.beginPath();
-      ctx.moveTo(rr2+13,0); ctx.lineTo(rr2+2,-6); ctx.lineTo(rr2+2,6); ctx.closePath(); ctx.fill();
+      ctx.moveTo(rr2+8,0); ctx.lineTo(rr2+1,-4.5); ctx.lineTo(rr2+1,4.5); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
     ctx.restore();
-    // labels (toggleable via 🏷 button — off by default to avoid sky clutter)
-    if(G.destNames){
+    // labels: only when toggled on — except the destination being warped toward, always labelled
+    if(G.destNames || targeted){
       const nm=dest.name.split('—')[0].trim();
       ctx.font='700 11.5px system-ui, sans-serif';
       const lyTxt=dest.ly===0?'home':(dest.ly>=1000?(dest.ly/1000).toFixed(dest.ly>=10000?0:1)+'k ly':dest.ly+' ly');
+      const remLy=dest.ly*Math.pow(Math.max(0,1-prog),1/0.6);
+      const remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+      const lyOff=Math.max(16,rr2+12);
       ctx.fillStyle='rgba(0,0,0,.6)';
-      ctx.fillText(nm, mx+1, my-rr2-14);
-      ctx.fillStyle=aligned?'#ffffff':col;
-      ctx.fillText(nm, mx, my-rr2-15);
+      ctx.fillText(nm, mx+1, my-lyOff+1);
+      ctx.fillStyle=targeted?'#ffffff':core;
+      ctx.fillText(nm, mx, my-lyOff);
       ctx.font='600 10px system-ui, sans-serif';
       ctx.fillStyle='rgba(200,212,245,.85)';
-      ctx.fillText(aligned?`warp ${Math.round(prog*100)}% · keep heading`:(edge?'off-axis · turn to face it':lyTxt), mx, my+rr2+16);
+      ctx.fillText(targeted?`warp ${Math.round(prog*100)}% · ≈${remTxt} to go`:(edge?'off-axis · turn to face it':lyTxt), mx, my+Math.max(14,rr2+13));
     }
   }
   ctx.restore();
 }
 
-/* ---------- 3D ship mesh ---------- */
-const SHIP_VERTS=[
-  [21,0,0],[2,4.5,0],[2,-4.5,0],[-17,3,0],[-17,-3,0],
-  [-3,0,-8],[-3,0,8],[-19,0,-27],[-19,0,27],[-7,1,-14],[-7,1,14],
-  [-2,3.6,-16],[-22,3.6,-16],[-2,3.6,16],[-22,3.6,16],
-  [-3,-2,-7],[-3,-2,7],[-2,0.8,-16],[-22,0.8,-16],[-2,0.8,16],[-22,0.8,16],
-  [12,2.8,0]
-];
-const SHIP_FACES=[
-  // hull top & bottom
-  [0,5,1,'#e9efff'],[0,1,6,'#d3ddef'],[0,2,5,'#aebadd'],[0,6,2,'#c2cdec'],
-  [1,3,5,'#dbe4f7'],[1,6,3,'#ccd8f0'],[2,15,4,'#8fa1c4'],[2,4,16,'#9db0d2'],
-  [1,5,3,'#e2eaf9'],[1,3,6,'#d6e0f3'],[2,4,15,'#97a9cc'],[2,16,4,'#a5b6d6'],
-  // wings (top faces)
-  [5,9,7,'#7d8fc0'],[5,7,3,'#6d7fb2'],[6,8,10,'#7d8fc0'],[6,3,8,'#6d7fb2'],
-  // wings (underside)
-  [5,7,9,'#57679a'],[6,10,8,'#57679a'],
-  // nacelles: top, outer, underside (left z-, right z+)
-  [11,12,18,'#aebadd'],[11,18,17,'#aebadd'],[11,17,9,'#8fa1c4'],
-  [13,19,14,'#aebadd'],[13,14,20,'#aebadd'],[13,10,19,'#8fa1c4'],
-  // canopy
-  [21,9,10,'#67e8f9']
-];
+/* ---------- 3D ship meshes live in ships.js (SHIP_MODELS) ---------- */
 function shipBasis(){
   const F=V3.norm(G.ship.heading);
   const upRef = Math.abs(F.y)>0.92 ? {x:0,y:0,z:1} : {x:0,y:1,z:0};
@@ -564,7 +560,8 @@ function nearestStarPos(){
 }
 function drawShip(now){
   const ship=G.ship, basis=shipBasis();
-  const verts=SHIP_VERTS.map(v=>shipWorldPoint(v,basis));
+  const M=SHIP_MODELS[G.shipModel]||SHIP_MODELS.odyssey;
+  const verts=M.verts.map(v=>shipWorldPoint(v,basis));
   const projs=verts.map(project);
   const warp01=warpNorm(ship.warp);
 
@@ -576,7 +573,7 @@ function drawShip(now){
     // wide soft under-glow pass
     ctx.strokeStyle=hot?'rgba(56,189,248,.15)':'rgba(251,191,36,.12)';
     ctx.lineWidth=hot?9:5;
-    ctx.shadowColor=hot?'#38bdf8':'#f59e0b'; ctx.shadowBlur=10;
+    ctx.shadowColor=hot?'#38bdf8':'#f59e0b'; ctx.shadowBlur=G.perf.stride>1?0:10; // governor: glow costs GPU time
     ctx.beginPath();
     let pen=false;
     for(const s of pts){
@@ -597,7 +594,7 @@ function drawShip(now){
   }
 
   // warp bubble along heading (screen ellipse)
-  const noseP=projs[0], tailP=projs[3];
+  const noseP=projs[M.nose], tailP=projs[M.tail];
   if(ship.warp>1.05 && noseP && tailP){
     const cx=(noseP.x+tailP.x)/2, cy=(noseP.y+tailP.y)/2;
     const ang=Math.atan2(noseP.y-tailP.y, noseP.x-tailP.x);
@@ -616,7 +613,7 @@ function drawShip(now){
 
   // engine glow at nacelle tails
   if(ship.warp>1.2){
-    for(const idx of [12,14]){
+    for(const idx of M.engines){
       const s=projs[idx]; if(!s) continue;
       const gr=6+warp01*14;
       const gg=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,gr*2.2);
@@ -628,7 +625,7 @@ function drawShip(now){
   }
   // impulse flame
   if(ship.thrusting && ship.warp<2 && noseP && tailP){
-    const back=projs[4]||tailP;
+    const back=projs[M.flame]||tailP;
     const dx=back.x-noseP.x, dy=back.y-noseP.y, l=Math.hypot(dx,dy)||1;
     const fl=14+Math.random()*10;
     const tip={x:back.x+dx/l*fl, y:back.y+dy/l*fl};
@@ -645,7 +642,7 @@ function drawShip(now){
   // faces, painter-sorted far -> near, lit by nearest star
   const lightPos=nearestStarPos();
   const faces=[];
-  for(const f of SHIP_FACES){
+  for(const f of M.faces){
     const a=projs[f[0]], b=projs[f[1]], c=projs[f[2]];
     if(!a||!b||!c) continue;
     const A=verts[f[0]],B=verts[f[1]],C=verts[f[2]];
@@ -667,7 +664,7 @@ function drawShip(now){
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   // canopy highlight
-  const can=projs[21];
+  const can=(M.canopy!=null)?projs[M.canopy]:null;
   if(can){
     ctx.save(); ctx.translate(can.x,can.y);
     ctx.fillStyle='rgba(140,240,255,.95)';
@@ -700,7 +697,7 @@ function drawShip(now){
 function render(now){
   const cam=G.cam, ship=G.ship;
   const warp01=warpNorm(ship.warp);
-  const fov=(cam.fov + (G.mode==='travel'?14:warp01*9)) * Math.PI/180;
+  const fov=(cam.fov + (G.mode==='travel'?14:warp01*9) + (G.manualWarp?G.manualWarp.pct*11:0)) * Math.PI/180; // closing-in FOV stretch during manual warp
   _focal=(VH*0.5)/Math.tan(fov/2);
 
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -732,7 +729,7 @@ function render(now){
     if(pr0){ bhP=pr0; bhRpx=bhStar.size*pr0.s; bhLensR=Math.max(135,bhRpx*7); }
   }
   ctx.lineCap='round';
-  for(const s of skyStars){
+  for(let wi=0;wi<skyStars.length;wi+=G.perf.stride){ const s=skyStars[wi];
     const px=cam.pos.x+s.x*8000, py=cam.pos.y+s.y*8000, pz=cam.pos.z+s.z*8000;
     const pr=project({x:px,y:py,z:pz});
     if(!pr) continue;

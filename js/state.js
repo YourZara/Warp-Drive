@@ -52,28 +52,30 @@ const G = {
   manualWarp:null,              // {id, pct} — manual warp flight toward another system
   timeDilation:1,               // gravitational time dilation near a black hole (<=1)
   destNames:false,              // show names on destination sky markers (off = uncluttered sky)
+  shipModel:'odyssey',          // active ship model (see ships.js SHIP_MODELS)
+  perf:{ fps:60, stride:1 },    // adaptive quality governor: scenery draw stride 1..3
 };
 
-/* ---------- warp helpers (limited WF<=9.9, or unlimited WF<=1000) ---------- */
+/* ---------- warp helpers (limited WF<=9.9, or unlimited WF<=10000) ---------- */
 function warpNorm(w){ // 0..1 visual intensity scale
   if(w<=1) return 0;
   return clamp(Math.log(w)/Math.log(9.9), 0, 1);
 }
 function warpSpeedCap(w){
   let cap=170+warpNorm(w)*2350;
-  if(w>9.9) cap+=(Math.log10(w)-0.9956)*12000;   // WF100 ≈ 14k u/s, WF1000 ≈ 26.5k u/s
+  if(w>9.9) cap+=(Math.log10(w)-0.9956)*16000;   // WF100 ≈ 18.6k u/s, WF1000 ≈ 34.6k u/s, WF10000 ≈ 50.6k u/s
   return cap;
 }
 function warpAccel(w){
   let a=600+warpNorm(w)*2800;
-  if(w>9.9) a+=(Math.log10(w)-0.9956)*5000;
+  if(w>9.9) a+=(Math.log10(w)-0.9956)*7000;
   return a;
 }
 function spoolWarp(dt, held){
   const ship=G.ship;
   if(G.warpUnlimited){
-    const target=held?1000:1;
-    const k=held?0.9:1.7;                    // exponential spool — reaches ~WF1000 in a few seconds
+    const target=held?10000:1;
+    const k=held?0.9:1.7;                    // exponential spool — reaches ~WF10000 in a few seconds
     ship.warp+=(target-ship.warp)*Math.min(1,dt*k);
     if(!held && ship.warp<1.01) ship.warp=1;
   } else {

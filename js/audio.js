@@ -23,9 +23,9 @@ const AudioEngine = {
     if(!this.ctx || !this.on) return;
     try{
       const w01=warp<=1?0:Math.min(1,Math.log(warp)/Math.log(9.9));
-      const wLog=warp<=1?0:Math.log10(warp); // 0..3 across WF1..1000
+      const wLog=warp<=1?0:Math.log10(warp); // 0..4 across WF1..10000
       this.gain.gain.value = warping ? 0.012+w01*0.05 : 0.004;
-      this.osc.frequency.value = 38+warp*11+wLog*40;
+      this.osc.frequency.value = 38+w01*170+wLog*26; // log-scaled: WF10000 stays a deep hum, not ultrasound
       this.filt.frequency.value = 180+w01*750;
     }catch(e){}
   },
