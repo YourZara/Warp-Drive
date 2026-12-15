@@ -50,3 +50,20 @@ every 20 minutes.
     destinations stay clickable.
   - Tests updated: 6 passing, validating 150 unique world keys + site
     scenery generation.
+- 2026-12-15T16:06Z — Added major new features:
+  - **Discovery Logbook / Galactic Codex (B)** with search across world
+    names/types/descriptions/systems, All/Discovered/Undiscovered/Charted
+    filters, live progress stats (scans %, destinations charted/visited,
+    warps, warp record), per-world jump-to-system / inspect actions, and a
+    full **16-achievement** system with toast + chime notifications
+    (persisted in localStorage alongside lifetime stats and visited
+    destinations).
+  - **Save export / import** (Settings): downloads a versioned JSON save of
+    discovered worlds, visited systems, achievements, stats, ship config
+    and settings; import validates structure, clamps values and reloads.
+  - **Random destination** button (🎲 Surprise me) in the galaxy map.
+  - Destination dropdown grouped into Star systems / Major galactic sites;
+    ESC and B shortcuts wired for logbook; reset now clears meta progress
+    too.
+  - Tests: 8 passing, including save validation/clamping round-trip and
+    visited-destination persistence.

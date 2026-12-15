@@ -30,7 +30,11 @@ const G = {
   selected:null,               // body (planet or star)
   autopilot:null,              // target body or null
   discovered:new Set(),        // "systemId:planetName"
+  visited:new Set(),           // destination ids visited
+  achievements:new Set(),      // unlocked achievement ids
+  stats:{jumps:0, manualTrips:0, maxWarp:1},
   storageKey:'sol3d-progress-v2',
+  storageMetaKey:'sol3d-meta-v1',
   cam:{
     yaw:0.85, pitch:0.52, dist:260,
     focus:'ship',              // 'ship' | 'body' | 'overview'
@@ -127,6 +131,77 @@ function loadProgress(){
   }catch(e){}
 }
 loadProgress();
+
+/* ---------- meta progress: visited destinations, achievements, lifetime stats ---------- */
+function saveMeta(){
+  try{ localStorage.setItem(G.storageMetaKey, JSON.stringify({
+    visited:[...G.visited], achievements:[...G.achievements], stats:G.stats })); }catch(e){}
+}
+function loadMeta(){
+  try{
+    const d=JSON.parse(localStorage.getItem(G.storageMetaKey)||'null');
+    if(!d) return;
+    if(Array.isArray(d.visited)) G.visited=new Set(d.visited.filter(x=>typeof x==='string'));
+    if(Array.isArray(d.achievements)) G.achievements=new Set(d.achievements.filter(x=>typeof x==='string'));
+    if(d.stats && typeof d.stats==='object'){
+      const num=(v,def)=>Number.isFinite(+v)?Math.max(0,+v):def;
+      G.stats={
+        jumps:num(d.stats.jumps,0),
+        manualTrips:num(d.stats.manualTrips,0),
+        maxWarp:Math.max(1,num(d.stats.maxWarp,1))
+      };
+    }
+  }catch(e){}
+}
+loadMeta();
+
+/* ---------- save export / import ---------- */
+function buildSaveObject(){
+  return {
+    version:1,
+    exportedAt:new Date().toISOString(),
+    discovered:[...G.discovered],
+    settings:{ warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality },
+    ship:{ model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
+           name:G.shipName, lights:G.shipLights, trail:G.shipTrail },
+    meta:{ visited:[...G.visited], achievements:[...G.achievements], stats:{...G.stats} }
+  };
+}
+function validateSaveObject(d){
+  if(!d || typeof d!=='object' || Array.isArray(d)) return false;
+  if(!Array.isArray(d.discovered)) return false;
+  if(d.settings!==undefined && (typeof d.settings!=='object' || d.settings===null)) return false;
+  if(d.ship!==undefined && (typeof d.ship!=='object' || d.ship===null)) return false;
+  if(d.meta!==undefined && (typeof d.meta!=='object' || d.meta===null)) return false;
+  return true;
+}
+function applySaveToLocalStorage(d){
+  if(!validateSaveObject(d)) return false;
+  try{
+    localStorage.setItem(G.storageKey, JSON.stringify(d.discovered.filter(x=>typeof x==='string')));
+    if(d.ship) localStorage.setItem('sol3d-ship-v1', JSON.stringify({
+      model:d.ship.model, tint:d.ship.tint, engine:d.ship.engine,
+      name:d.ship.name, lights:d.ship.lights, trail:d.ship.trail }));
+    if(d.settings) localStorage.setItem('sol3d-settings-v1', JSON.stringify({
+      warpMax:clamp(+d.settings.warpMax||9.9,2,100000),
+      destNames:!!d.settings.destNames,
+      quality:['auto','high','med','lite'].includes(d.settings.quality)?d.settings.quality:'auto' }));
+    if(d.meta){
+      const meta={};
+      if(Array.isArray(d.meta.visited)) meta.visited=d.meta.visited.filter(x=>typeof x==='string');
+      if(Array.isArray(d.meta.achievements)) meta.achievements=d.meta.achievements.filter(x=>typeof x==='string');
+      if(d.meta.stats && typeof d.meta.stats==='object'){
+        meta.stats={
+          jumps:Math.max(0,+d.meta.stats.jumps||0),
+          manualTrips:Math.max(0,+d.meta.stats.manualTrips||0),
+          maxWarp:Math.max(1,+d.meta.stats.maxWarp||1)
+        };
+      }
+      localStorage.setItem(G.storageMetaKey, JSON.stringify(meta));
+    }
+    return true;
+  }catch(e){ return false; }
+}
 
 /* ---------- ship customisation persistence (hangar choices) ---------- */
 function saveShipCfg(){
@@ -299,8 +374,10 @@ function placeShipNear(body, dist){
 }
 function loadSystem(id, opts){
   opts=opts||{};
-  G.systemId=id;
   G.system=getSystem(id);
+  G.systemId=id;
+  G.visited.add(id);
+  saveMeta();
   G.autopilot=null;
   G.travel=null;
   G.manualWarp=null;

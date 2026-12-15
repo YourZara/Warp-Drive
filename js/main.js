@@ -46,11 +46,13 @@ function updateTravel(dt){
   updateTravelBar();
   if(pct>=1){
     const id=tr.toId, name=tr.toName, ly=tr.ly;
+    G.stats.jumps++;
     loadSystem(id);
     G.ship.warp=1;
     toast(`🌟 Arrival: ${name} — ${ly} ly from Sol. Welcome, Captain!`, 4500);
     AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
     updateWarpTouchLabel(); updateTravelBar();
+    scheduleAchievementCheck(1900);
   }
 }
 
@@ -117,6 +119,8 @@ function manualWarpArrive(dest){
   const peak=mw.maxWarp;
   const peakTxt=peak>=100?String(Math.round(peak)):peak.toFixed(1);
   G.manualWarp=null;
+  G.stats.manualTrips++;
+  saveMeta();
   const fl=$('warpFlash');
   if(fl){ fl.style.transition='opacity .22s ease-in'; fl.style.opacity=1; }
   setTimeout(()=>{
@@ -125,6 +129,7 @@ function manualWarpArrive(dest){
     if(fl){ fl.style.transition='opacity .6s ease-out'; fl.style.opacity=0; }
     toast(`🌟 Arrived at ${dest.name} — ${dest.ly} ly covered by manual warp in ${elapsed}s (peak WF ${peakTxt})`,5200);
     AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
+    scheduleAchievementCheck(1900);
   },240);
 }
 function updateFlight(dt){
@@ -270,6 +275,7 @@ function checkDiscovery(){
         toast(`🔭 ${p.name} discovered & scanned! (${localN}/${sys.planets.length} in this system · ${discoveredCount()}/${totalPlanetCount()} total)`,4200);
       }
       if(G.selected===p) selectBody(p,true);
+      scheduleAchievementCheck(localN===sys.planets.length?2800:1900);
     }
   }
 }
@@ -278,6 +284,7 @@ function checkDiscovery(){
 function initUI(){
   initPointer(canvas);
   initWarpButton($('btnWarpTouch'));
+  if(typeof initLogbookUI==='function') initLogbookUI();
 
   $('btnCourse').onclick=()=>toggleAutopilot(G.selected&&G.selected.kind==='planet'?G.selected:null);
   $('btnFocusBody').onclick=()=>{
@@ -288,15 +295,23 @@ function initUI(){
     b.onclick=()=>setFocusMode(b.dataset.focus);
   });
 
-  // system selector
+  // system selector (grouped: star systems vs major galactic sites)
   const sel=$('sysSelect');
-  allDestinations().forEach(s=>{
-    const o=document.createElement('option');
-    o.value=s.id;
-    const lyTxt=s.ly===0?'home':(s.ly>=1000?(s.ly/1000).toFixed(s.ly>=10000?0:1)+'k ly':s.ly+' ly');
-    o.textContent=`${s.siteKind?'★ ':''}${s.name} · ${lyTxt}`;
-    sel.appendChild(o);
-  });
+  const addSysGroup=(label,list)=>{
+    if(!list.length) return;
+    const og=document.createElement('optgroup');
+    og.label=label;
+    list.forEach(s=>{
+      const o=document.createElement('option');
+      o.value=s.id;
+      const lyTxt=s.ly===0?'home':(s.ly>=1000?(s.ly/1000).toFixed(s.ly>=10000?0:1)+'k ly':s.ly+' ly');
+      o.textContent=`${s.siteKind?'★ ':''}${s.name} · ${lyTxt}`;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  };
+  addSysGroup('Star systems', SYSTEMS);
+  addSysGroup('Major galactic sites', typeof SITES!=='undefined'?SITES:[]);
   sel.onchange=()=>{ if(sel.value!==G.systemId) startInterstellarWarp(sel.value); };
 
   $('btnGalaxyTop').onclick=()=>toggleGalaxy(true);
@@ -304,6 +319,17 @@ function initUI(){
   $('btnGalClose').onclick=()=>toggleGalaxy(false);
   $('galaxyModal').addEventListener('click', e=>{ if(e.target===$('galaxyModal')) toggleGalaxy(false); });
   $('btnGalWarp').onclick=()=>startInterstellarWarp(galSelectedId);
+  const bgr=$('btnGalRandom');
+  if(bgr) bgr.onclick=()=>{
+    const pool=allDestinations().filter(d=>d.id!==G.systemId);
+    if(!pool.length) return;
+    const pick=pool[Math.floor(Math.random()*pool.length)];
+    galSelectedId=pick.id;
+    selectGalaxySystem(pick.id);
+    drawGalaxy(performance.now());
+    toast(`🎲 Cosmic dice rolled → ${pick.name} — ${pick.tagline}`);
+    AudioEngine.pluck(660);
+  };
 
   // galaxy map view toggle: local neighbourhood <-> galaxy structure
   const setGalView=v=>{
@@ -348,9 +374,18 @@ function initUI(){
   const bsr=$('btnSetReset');
   if(bsr) bsr.onclick=()=>{
     if(bsr.dataset.arm==='1'){
-      try{ localStorage.removeItem(G.storageKey); localStorage.removeItem('sol3d-ship-v1'); localStorage.removeItem('sol3d-settings-v1'); }catch(e){}
-      // reset in-memory progress, ship customisation and settings to defaults
+      try{
+        localStorage.removeItem(G.storageKey);
+        localStorage.removeItem('sol3d-ship-v1');
+        localStorage.removeItem('sol3d-settings-v1');
+        localStorage.removeItem(G.storageMetaKey);
+      }catch(e){}
+      // reset in-memory progress, achievements, ship customisation and settings to defaults
       G.discovered.clear();
+      G.visited=new Set([G.systemId]);
+      G.achievements.clear();
+      G.stats={jumps:0,manualTrips:0,maxWarp:1};
+      G.manualWarp=null; G.autopilot=null;
       G.warpMax=9.9; G.destNames=false; G.perfQuality='auto';
       G.perf.fps=60; G.perf.stride=1;
       if(G.ship.warp>G.warpMax) G.ship.warp=G.warpMax;
@@ -364,6 +399,7 @@ function initUI(){
       syncShipBtn();
       updateHUD();
       updateWarpGauge();
+      updateTravelBar();
       toast('🧹 Saved progress & settings cleared — a fresh universe, Captain');
       AudioEngine.pluck(330);
     } else {
@@ -371,6 +407,42 @@ function initUI(){
       setTimeout(()=>{ if(bsr.dataset.arm==='1'){ bsr.dataset.arm=''; bsr.textContent='Reset saved data'; } },3500);
     }
   };
+
+  // save export / import
+  const bex=$('btnExportSave');
+  if(bex) bex.onclick=()=>{
+    try{
+      const data=buildSaveObject();
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='warp-drive-save-'+new Date().toISOString().slice(0,10)+'.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('💾 Save exported — keep it safe, Captain');
+    }catch(e){ toast('⚠ Could not export save'); }
+  };
+  const bim=$('btnImportSave'), bif=$('importFile');
+  if(bim && bif){
+    bim.onclick=()=>bif.click();
+    bif.onchange=()=>{
+      const f=bif.files && bif.files[0]; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=()=>{
+        try{
+          const data=JSON.parse(String(rd.result));
+          if(!validateSaveObject(data)) throw new Error('invalid save');
+          if(!applySaveToLocalStorage(data)) throw new Error('storage failed');
+          toast('📂 Save imported — reloading…');
+          setTimeout(()=>location.reload(),450);
+        }catch(e){ toast('⚠ Invalid save file — nothing imported'); }
+        bif.value='';
+      };
+      rd.onerror=()=>{ toast('⚠ Could not read that file'); bif.value=''; };
+      rd.readAsText(f);
+    };
+  }
 
   // (destination-names toggle lives in ⚙ Settings — keeps the warp box uncluttered)
 
@@ -461,6 +533,16 @@ function loop(now){
     updateManualWarp(dt);
     checkDiscovery();
     AudioEngine.update(G.ship.warp, G.ship.warp>1.4);
+  }
+
+  // lifetime warp record + milestone checks
+  if(G.ship.warp>G.stats.maxWarp){
+    const prev=G.stats.maxWarp;
+    G.stats.maxWarp=G.ship.warp;
+    if((prev<100 && G.stats.maxWarp>=100) || (prev<10000 && G.stats.maxWarp>=10000)){
+      saveMeta();
+      scheduleAchievementCheck(300);
+    }
   }
 
   updateCamera(dt);

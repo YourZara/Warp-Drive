@@ -117,6 +117,188 @@ function refreshMission(){
   return local;
 }
 
+/* ---------- achievements ---------- */
+const ACHIEVEMENTS=[
+  {id:'first_scan', icon:'🔭', name:'First Contact', desc:'Discover your first world or feature',
+   check:()=>G.discovered.size>=1},
+  {id:'sol_all', icon:'🌍', name:'Home Sweet Home', desc:'Fully chart all 8 worlds of Sol',
+   check:()=>isSystemCharted(SYSTEMS.find(s=>s.id==='sol'))},
+  {id:'ten_scans', icon:'🧭', name:'Trailblazer', desc:'Discover 10 worlds/features',
+   check:()=>G.discovered.size>=10},
+  {id:'fifty_scans', icon:'🗺', name:'Cartographer', desc:'Discover 50 worlds/features',
+   check:()=>G.discovered.size>=50},
+  {id:'hundred_scans', icon:'🏆', name:'Century Explorer', desc:'Discover 100 worlds/features',
+   check:()=>G.discovered.size>=100},
+  {id:'all_scans', icon:'👑', name:'Master of the Void', desc:()=>`Discover all ${totalPlanetCount()} worlds/features`,
+   check:()=>G.discovered.size>=totalPlanetCount()},
+  {id:'first_warp', icon:'🌠', name:'Across the Stars', desc:'Warp to a second destination',
+   check:()=>G.visited.size>=2},
+  {id:'ten_visits', icon:'🚀', name:'Galactic Tourist', desc:'Visit 10 destinations',
+   check:()=>G.visited.size>=10},
+  {id:'all_visits', icon:'🌌', name:'Grand Tour', desc:()=>`Visit all ${allDestinations().length} destinations`,
+   check:()=>allDestinations().every(d=>G.visited.has(d.id))},
+  {id:'manual_warp', icon:'🧑‍🚀', name:'By Hand', desc:'Complete a manual-warp trip to another system',
+   check:()=>G.stats.manualTrips>=1},
+  {id:'blackhole', icon:'🕳', name:'Event Horizon', desc:'Visit a black hole destination',
+   check:()=>[...G.visited].some(id=>{
+     const d=allDestinations().find(x=>x.id===id);
+     return d && (d.siteKind==='blackhole' || (d.stars||[]).some(s=>s.blackHole));
+   })},
+  {id:'warp100', icon:'⚡', name:'Factor One Hundred', desc:'Spool your drive to WF 100 or higher',
+   check:()=>G.stats.maxWarp>=100},
+  {id:'warp10000', icon:'✨', name:'Beyond the Scale', desc:'Spool your drive to WF 10,000 or higher',
+   check:()=>G.stats.maxWarp>=10000},
+  {id:'charted5', icon:'✅', name:'Completionist', desc:'Fully chart 5 destinations',
+   check:()=>allDestinations().filter(isSystemCharted).length>=5},
+  {id:'charted10', icon:'🏅', name:'Systematic Survey', desc:'Fully chart 10 destinations',
+   check:()=>allDestinations().filter(isSystemCharted).length>=10},
+  {id:'all_charted', icon:'🌟', name:'Omniscient', desc:'Fully chart every destination',
+   check:()=>allDestinations().length>0 && allDestinations().every(isSystemCharted)}
+];
+let _achTimer=null;
+function achievementDesc(a){ return typeof a.desc==='function'?a.desc():a.desc; }
+function scheduleAchievementCheck(ms){
+  clearTimeout(_achTimer);
+  _achTimer=setTimeout(()=>checkAchievements(), ms||1400);
+}
+function checkAchievements(silent){
+  const unlocked=[];
+  for(const a of ACHIEVEMENTS){
+    if(G.achievements.has(a.id)) continue;
+    let ok=false;
+    try{ ok=!!a.check(); }catch(e){}
+    if(ok){ G.achievements.add(a.id); unlocked.push(a); }
+  }
+  if(unlocked.length){
+    saveMeta();
+    if(!silent){
+      const names=unlocked.map(a=>`${a.icon} ${a.name}`).join(' · ');
+      toast(unlocked.length===1?`🏆 Achievement unlocked: ${names}`:`🏆 ${unlocked.length} achievements unlocked: ${names}`, 5200);
+      try{ AudioEngine.pluck(988); setTimeout(()=>AudioEngine.pluck(1175),120); }catch(e){}
+    }
+    const lb=$('logbookModal');
+    if(lb && lb.classList.contains('open')) renderLogbook();
+  }
+  return unlocked;
+}
+
+/* ---------- discovery logbook (galactic codex) ---------- */
+let logFilter='all', logQuery='';
+function openLogbook(){
+  renderLogbook();
+  const m=$('logbookModal'); if(m) m.classList.add('open');
+  const si=$('logSearch'); if(si) setTimeout(()=>si.focus(), 40);
+}
+function closeLogbook(){ const m=$('logbookModal'); if(m) m.classList.remove('open'); }
+function toggleLogbook(force){
+  const m=$('logbookModal'); if(!m) return;
+  const open=force!==undefined?force:!m.classList.contains('open');
+  if(open) openLogbook(); else closeLogbook();
+}
+function renderLogbook(){
+  const m=$('logbookModal'); if(!m) return;
+  const total=totalPlanetCount(), found=discoveredCount();
+  const dests=allDestinations(), charted=dests.filter(isSystemCharted).length;
+  const pct=total?Math.round(found/total*100):0;
+  const maxW=G.stats.maxWarp>=100?Math.round(G.stats.maxWarp).toLocaleString('en-US'):G.stats.maxWarp.toFixed(1);
+  const stat=(lab,val)=>`<div class="logStat"><div class="lab">${lab}</div><div class="v">${val}</div></div>`;
+  const stats=$('logStats');
+  if(stats) stats.innerHTML=
+    stat('Discovery progress',`${found} <small>/ ${total} · ${pct}%</small>`)+
+    stat('Destinations charted',`${charted} <small>/ ${dests.length}</small>`)+
+    stat('Destinations visited',`${G.visited.size} <small>/ ${dests.length}</small>`)+
+    stat('Warps completed',`${G.stats.jumps} <small>jumps · ${G.stats.manualTrips} manual</small>`)+
+    stat('Warp record',`WF ${maxW}`);
+
+  const q=logQuery.trim().toLowerCase();
+  const list=$('logList');
+  if(list){
+    list.innerHTML='';
+    const frag=document.createDocumentFragment();
+    let shown=0;
+    for(const sys of dests){
+      if(logFilter==='charted' && !isSystemCharted(sys)) continue;
+      const sysMatch = q && (sys.name.toLowerCase().includes(q) || (sys.tagline||'').toLowerCase().includes(q));
+      const worlds=sys.planets.filter(p=>{
+        if(logFilter==='found' && !isDiscovered(p)) return false;
+        if(logFilter==='missing' && isDiscovered(p)) return false;
+        if(!q || sysMatch) return true;
+        return p.name.toLowerCase().includes(q) || (p.type||'').toLowerCase().includes(q) ||
+               (p.desc||'').toLowerCase().includes(q);
+      });
+      if(!worlds.length) continue;
+      shown+=worlds.length;
+      const done=discoveredInSystem(sys), chartedSys=isSystemCharted(sys);
+      const block=document.createElement('div');
+      block.className='logSys'+(chartedSys?' charted':'');
+      const lyTxt=sys.ly===0?'home':fmtLy(sys.ly);
+      const warpBtn=sys.id!==G.systemId?`<button class="logWarp" data-warp="${escHtml(sys.id)}">🌀 Warp</button>`:'';
+      const rows=worlds.map(p=>{
+        const d=isDiscovered(p);
+        return `<button class="logWorld ${d?'found':'missing'}" data-sys="${escHtml(sys.id)}" data-wi="${sys.planets.indexOf(p)}">
+          <span class="dot" style="background:${escHtml(p.color)}"></span>
+          <span class="lwName">${escHtml(p.name)}</span>
+          <span class="lwType">${escHtml(p.type||'')}</span>
+          <span class="lwState">${d?'✓':'○'}</span></button>`;
+      }).join('');
+      block.innerHTML=`<div class="logSysHead">
+          <span class="logSysName">${sys.siteKind?'★ ':''}${escHtml(sys.name)}</span>
+          <span class="logSysMeta">${lyTxt} · ${done}/${sys.planets.length} scanned</span>
+          ${chartedSys?'<span class="logSysBadge">✓ CHARTED</span>':''}${warpBtn}
+        </div><div class="logWorlds">${rows}</div>`;
+      frag.appendChild(block);
+    }
+    if(shown) list.appendChild(frag);
+    else list.innerHTML='<div class="logEmpty">No worlds match your filter — try another search or filter.</div>';
+  }
+
+  const ag=$('achGrid');
+  if(ag){
+    ag.innerHTML=ACHIEVEMENTS.map(a=>{
+      const un=G.achievements.has(a.id);
+      return `<div class="ach${un?' unlocked':''}">
+        <div class="achIcon">${a.icon}</div>
+        <div><div class="achName">${escHtml(a.name)}${un?' ✓':''}</div>
+        <div class="achDesc">${escHtml(achievementDesc(a))}</div></div></div>`;
+    }).join('');
+  }
+}
+function initLogbookUI(){
+  const b=$('btnLogbook');
+  if(b) b.onclick=()=>{ openLogbook(); AudioEngine.pluck(587); };
+  const bc=$('btnLogbookClose'); if(bc) bc.onclick=()=>closeLogbook();
+  const m=$('logbookModal');
+  if(m) m.addEventListener('click', e=>{ if(e.target===m) closeLogbook(); });
+  const si=$('logSearch');
+  if(si) si.oninput=()=>{ logQuery=si.value; renderLogbook(); };
+  document.querySelectorAll('#logFilters button').forEach(btn=>{
+    btn.onclick=()=>{
+      logFilter=btn.dataset.filter;
+      document.querySelectorAll('#logFilters button').forEach(x=>x.classList.toggle('sel',x===btn));
+      renderLogbook();
+    };
+  });
+  const list=$('logList');
+  if(list) list.addEventListener('click', e=>{
+    const warp=e.target.closest('[data-warp]');
+    if(warp){ const id=warp.dataset.warp; closeLogbook(); startInterstellarWarp(id); return; }
+    const row=e.target.closest('.logWorld');
+    if(!row) return;
+    const sys=getSystem(row.dataset.sys);
+    const p=sys && sys.planets[+row.dataset.wi];
+    if(!p) return;
+    if(sys.id===G.systemId){
+      selectBody(p);
+      toast(`${p.name} — F for autopilot, or fly there yourself`);
+    } else {
+      closeLogbook();
+      galSelectedId=sys.id;
+      toggleGalaxy(true);
+      selectGalaxySystem(sys.id);
+    }
+  });
+}
+
 /* ---------- HUD ---------- */
 function updateHUD(){
   const ship=G.ship, spd=V3.len(ship.vel);

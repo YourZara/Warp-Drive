@@ -17,6 +17,7 @@
   <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b> · warp-class explorer</div>
   <button id="btnGalaxyTop">🌌 Galaxy Map — warp to another star system (M)</button>
   <button id="btnSettings">⚙ Settings</button>
+  <button id="btnLogbook">🗂 Discovery Logbook (B)</button>
   <div class="stats">
     <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
     <div class="stat"><div class="lab">Warp Factor</div><div class="val" id="warpStat">1.0</div></div>
@@ -96,7 +97,7 @@
   <b>W A S D</b> fly where you look · <b>E/Q</b> up/down<br>
   <b>SHIFT</b> warp · <b>SPACE</b> brake · <b>F</b> autopilot<br>
   <b>C</b> ship/body cam · <b>O</b> overview · <b>M</b> galaxy map<br>
-  drag = orbit camera · wheel = zoom · click a world to inspect
+  <b>B</b> logbook · <b>L</b> cycle ship · drag = orbit · wheel = zoom
 </div>
 
 <!-- ===== Interstellar travel bar ===== -->
@@ -125,6 +126,7 @@
       <div id="galDesc"></div>
       <div class="subLab">Worlds in this system</div>
       <div id="galPlanets"></div>
+      <button class="act" id="btnGalRandom">🎲 Surprise me — random destination</button>
       <button class="act" id="btnGalWarp">🌀 Warp</button>
       <button class="act" id="btnGalClose">Close map</button>
     </div>
@@ -135,8 +137,8 @@
 <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="glass" id="helpCard">
     <h2 id="helpTitle">🚀 How to fly — Stellar Voyage 3D</h2>
-    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through 18 real star systems and 7 major galactic sites in true 3D.
-       Fly to each world to scan and discover it, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
+    <p>You pilot the warp-drive ship <b>SSV Aurora</b> through <b>38 real star systems</b> and <b>14 major galactic sites</b> — 150 worlds &amp; features — in true 3D.
+       Fly to each world to scan and discover it, track your progress in the <b>Discovery Logbook</b>, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
     <table>
       <tr><td>Drag mouse</td><td>Orbit the 3D camera around your ship / target</td></tr>
       <tr><td>Mouse wheel</td><td>Zoom the camera in and out</td></tr>
@@ -148,11 +150,42 @@
       <tr><td><b class="key">F</b></td><td>Autopilot to the selected planet (add SHIFT to warp there)</td></tr>
       <tr><td><b class="key">C</b> / <b class="key">V</b> / <b class="key">O</b></td><td>Camera: ship ↔ body · cycle · system overview</td></tr>
       <tr><td><b class="key">M</b></td><td>🌌 Galaxy map — pick a star system and warp there</td></tr>
+      <tr><td><b class="key">B</b></td><td>🗂 Discovery Logbook — search all worlds, stats &amp; achievements</td></tr>
       <tr><td><b class="key">L</b></td><td>🚀 Quick-cycle ship hulls (customise in the hangar)</td></tr>
       <tr><td><b class="key">ESC</b></td><td>Cancel autopilot / abort interstellar warp / close menus</td></tr>
       <tr><td>Click a world</td><td>Inspect it (real data panel, top-right)</td></tr>
+      <tr><td>Manual warp</td><td>Aim at a coloured sky marker and hold SHIFT. Releasing SHIFT <b>holds</b> your progress; flying away from the target slowly bleeds it.</td></tr>
+      <tr><td>Save data</td><td>Progress saves automatically. ⚙ Settings → Export/Import save moves your logbook, ship &amp; settings between browsers.</td></tr>
     </table>
     <button class="act on" id="btnHelpClose">▶ Back to flying</button>
+  </div>
+</div>
+
+<!-- ===== Discovery Logbook modal ===== -->
+<div class="modal" id="logbookModal" role="dialog" aria-modal="true" aria-labelledby="logbookTitle">
+  <div class="logbookPanel glass">
+    <div class="shipHead">
+      <div>
+        <div class="kick">🗂 DISCOVERY LOGBOOK</div>
+        <h2 id="logbookTitle">Galactic Codex</h2>
+      </div>
+      <button id="btnLogbookClose" class="xBtn" aria-label="Close logbook">✕</button>
+    </div>
+    <div id="logStats" class="logStats"></div>
+    <div class="logTools">
+      <input id="logSearch" type="search" maxlength="60" spellcheck="false" placeholder="Search worlds, types, descriptions, systems…" aria-label="Search logbook">
+      <div id="logFilters" class="qRow">
+        <button class="qBtn sel" data-filter="all">All</button>
+        <button class="qBtn" data-filter="found">Discovered</button>
+        <button class="qBtn" data-filter="missing">Undiscovered</button>
+        <button class="qBtn" data-filter="charted">Charted systems</button>
+      </div>
+    </div>
+    <div id="logList" class="logList"></div>
+    <div class="setSec">
+      <div class="setTitle">🏆 Achievements</div>
+      <div id="achGrid" class="achGrid"></div>
+    </div>
   </div>
 </div>
 
@@ -192,7 +225,9 @@
     <div class="setSec">
       <div class="setTitle">❓ Help &amp; data</div>
       <div class="scRow btnRow"><button id="btnSetHelp">How to play</button><button id="btnSetReset">Reset saved data</button></div>
-      <p class="setHint">Reset clears discovered worlds, ship customisation and these settings.</p>
+      <div class="scRow btnRow"><button id="btnExportSave">💾 Export save</button><button id="btnImportSave">📂 Import save</button></div>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <p class="setHint">Reset clears discovered worlds, achievements, ship customisation and these settings. Export/Import saves your logbook, visited systems, ship and settings as a JSON file.</p>
     </div>
   </div>
 </div>

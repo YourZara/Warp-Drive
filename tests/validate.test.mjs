@@ -9,7 +9,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 
 function loadContext() {
-  const ctx = { Math, console };
+  const store = new Map();
+  const ctx = {
+    Math,
+    console,
+    localStorage: {
+      getItem: k => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k),
+    },
+  };
+  ctx._store = store;
   vm.createContext(ctx);
   vm.runInContext(
     read('js/data.js') +
@@ -20,7 +30,9 @@ function loadContext() {
     read('js/state.js') +
       '\nthis.G=G; this.updatePositions=updatePositions; this.loadSystem=loadSystem; this.TAU=TAU;' +
       ' this.manualWarpRemainingLy=manualWarpRemainingLy; this.fmtLy=fmtLy;' +
-      ' this.isSystemCharted=isSystemCharted; this.discoveredInSystem=discoveredInSystem;',
+      ' this.isSystemCharted=isSystemCharted; this.discoveredInSystem=discoveredInSystem;' +
+      ' this.buildSaveObject=buildSaveObject; this.validateSaveObject=validateSaveObject;' +
+      ' this.applySaveToLocalStorage=applySaveToLocalStorage;',
     ctx
   );
   vm.runInContext(read('js/sites.js') + '\nthis.SITES=SITES;', ctx);
@@ -185,6 +197,81 @@ test('system charting helpers track discovered worlds', () => {
   assert.equal(discoveredInSystem(sol), sol.planets.length);
   assert.equal(isSystemCharted(sol), true);
   assert.equal(isSystemCharted({ id: 'empty', planets: [] }), false);
+});
+
+test('save export/import validates and round-trips progress, meta, ship and settings', () => {
+  const ctx = loadContext();
+  const { G, SYSTEMS, buildSaveObject, validateSaveObject, applySaveToLocalStorage } = ctx;
+  const sol = SYSTEMS.find(s => s.id === 'sol');
+  G.system = sol;
+  G.systemId = 'sol';
+  ctx.loadSystem('sol');
+  G.discovered.add('sol:Earth');
+  G.achievements.add('first_scan');
+  G.stats = { jumps: 3, manualTrips: 1, maxWarp: 420 };
+  G.visited.add('alpha');
+  G.shipModel = 'voyager';
+  G.shipName = 'Test Ship';
+  G.warpMax = 1000;
+  G.destNames = true;
+  G.perfQuality = 'med';
+
+  const save = buildSaveObject();
+  assert.equal(save.version, 1);
+  assert.ok(validateSaveObject(save));
+  assert.deepEqual(Array.from(save.discovered), ['sol:Earth']);
+  assert.equal(save.settings.warpMax, 1000);
+  assert.equal(save.ship.name, 'Test Ship');
+  assert.equal(save.meta.stats.maxWarp, 420);
+  assert.ok(save.meta.visited.includes('sol'));
+  assert.ok(save.meta.visited.includes('alpha'));
+
+  // malformed payloads are rejected cleanly
+  for (const bad of [null, undefined, 'x', [], { discovered: 'nope' }, { discovered: [], ship: 5 }]) {
+    assert.equal(validateSaveObject(bad), false);
+  }
+  assert.equal(applySaveToLocalStorage({ discovered: 'nope' }), false);
+
+  // valid import persists all sections
+  assert.equal(applySaveToLocalStorage(save), true);
+  const saved = JSON.parse(ctx._store.get('sol3d-progress-v2'));
+  assert.equal(Array.isArray(saved), true);
+  assert.deepEqual(saved, ['sol:Earth']);
+  const ship = JSON.parse(ctx._store.get('sol3d-ship-v1'));
+  assert.equal(ship.model, 'voyager');
+  assert.equal(ship.name, 'Test Ship');
+  const settings = JSON.parse(ctx._store.get('sol3d-settings-v1'));
+  assert.equal(settings.warpMax, 1000);
+  assert.equal(settings.destNames, true);
+  assert.equal(settings.quality, 'med');
+  const meta = JSON.parse(ctx._store.get('sol3d-meta-v1'));
+  assert.equal(meta.stats.jumps, 3);
+  assert.ok(meta.visited.includes('alpha'));
+  assert.ok(meta.achievements.includes('first_scan'));
+
+  // out-of-range imported values are clamped to safe defaults
+  assert.equal(applySaveToLocalStorage({
+    discovered: [],
+    settings: { warpMax: -5, quality: 'ultra' },
+    meta: { stats: { jumps: -2, maxWarp: -8 } },
+  }), true);
+  const clamped = JSON.parse(ctx._store.get('sol3d-settings-v1'));
+  assert.equal(clamped.warpMax, 2);
+  assert.equal(clamped.quality, 'auto');
+  const clampedMeta = JSON.parse(ctx._store.get('sol3d-meta-v1'));
+  assert.equal(clampedMeta.stats.jumps, 0);
+  assert.equal(clampedMeta.stats.maxWarp, 1);
+});
+
+test('loadSystem records visited destinations', () => {
+  const ctx = loadContext();
+  const { G, SYSTEMS } = ctx;
+  ctx.loadSystem('sol');
+  assert.ok(G.visited.has('sol'));
+  const mars = SYSTEMS.find(s => s.id === 'vega');
+  ctx.loadSystem(mars.id);
+  assert.ok(G.visited.has('vega'));
+  assert.equal(JSON.parse(ctx._store.get('sol3d-meta-v1')).visited.includes('vega'), true);
 });
 
 test('loadSystem clears stale manual warp state', () => {
