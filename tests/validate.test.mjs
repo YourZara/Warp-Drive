@@ -19,7 +19,8 @@ function loadContext() {
   vm.runInContext(
     read('js/state.js') +
       '\nthis.G=G; this.updatePositions=updatePositions; this.loadSystem=loadSystem; this.TAU=TAU;' +
-      ' this.manualWarpRemainingLy=manualWarpRemainingLy; this.fmtLy=fmtLy;',
+      ' this.manualWarpRemainingLy=manualWarpRemainingLy; this.fmtLy=fmtLy;' +
+      ' this.isSystemCharted=isSystemCharted; this.discoveredInSystem=discoveredInSystem;',
     ctx
   );
   vm.runInContext(read('js/sites.js') + '\nthis.SITES=SITES;', ctx);
@@ -34,8 +35,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 18, 'expected 18 star systems');
-  assert.equal(SITES.length, 7, 'expected 7 major galactic sites');
+  assert.equal(SYSTEMS.length, 38, 'expected 38 star systems');
+  assert.equal(SITES.length, 14, 'expected 14 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -48,19 +49,31 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    52,
-    'expected 52 worlds across star systems'
+    111,
+    'expected 111 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    18,
-    'expected 18 features across major sites'
+    39,
+    'expected 39 features across major sites'
   );
 
   const requiredPlanetFields = [
     'name', 'type', 'color', 'dark', 'orbit', 'r', 'au', 'yrs',
     'spin', 'tilt', 'dia', 'period', 'day', 'moons', 'temp', 'desc',
   ];
+  // new scenery generators must produce render data for the galaxy / planetary kinds
+  for (const site of SITES) {
+    if (site.siteKind === 'galaxy') {
+      assert.ok(site.galaxyParticles && site.galaxyParticles.length > 500,
+        `${site.id}: galaxy particles missing`);
+    }
+    if (site.siteKind === 'planetary') {
+      assert.ok(site.gasClouds && site.gasClouds.length >= 20,
+        `${site.id}: planetary nebula gas clouds missing`);
+    }
+  }
+
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);
     assert.ok(
@@ -159,6 +172,19 @@ test('manual-warp remaining distance shrinks with progress and never grows while
   assert.equal(fmtLy(444), '444 ly');
   assert.equal(fmtLy(1344), '1.3k ly');
   assert.equal(fmtLy(26000), '26k ly');
+});
+
+test('system charting helpers track discovered worlds', () => {
+  const ctx = loadContext();
+  const { G, SYSTEMS, isSystemCharted, discoveredInSystem } = ctx;
+  const sol = SYSTEMS.find(s => s.id === 'sol');
+  G.discovered = new Set();
+  assert.equal(discoveredInSystem(sol), 0);
+  assert.equal(isSystemCharted(sol), false);
+  sol.planets.forEach(p => G.discovered.add(`${sol.id}:${p.name}`));
+  assert.equal(discoveredInSystem(sol), sol.planets.length);
+  assert.equal(isSystemCharted(sol), true);
+  assert.equal(isSystemCharted({ id: 'empty', planets: [] }), false);
 });
 
 test('loadSystem clears stale manual warp state', () => {

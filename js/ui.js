@@ -269,15 +269,19 @@ function galSunPos(w,h){
   const c=galCenter(w,h), R=galRadius(w,h), a=-0.45;
   return {x:c.x+Math.cos(a)*R*0.58, y:c.y+Math.sin(a)*R*0.58};
 }
+function _clampMapPoint(p,w,h){
+  // keep far-away destinations (e.g. Andromeda, 2.5M ly) clickable inside the canvas
+  return {x:clamp(p.x,32,w-32), y:clamp(p.y,38,h-30)};
+}
 function galaxyDestPos(sys, w, h){
   if(galView!=='galaxy') return galaxyMapPos(sys,w,h);
   if(sys.siteKind){
     const c=galCenter(w,h), R=galRadius(w,h);
     const a=sys.galAng||0, f=sys.galFrac||0;
-    return {x:c.x+Math.cos(a)*R*f, y:c.y+Math.sin(a)*R*f};
+    return _clampMapPoint({x:c.x+Math.cos(a)*R*f, y:c.y+Math.sin(a)*R*f},w,h);
   }
   const sun=galSunPos(w,h);
-  return {x:sun.x+sys.gx*0.66, y:sun.y+sys.gz*0.66};
+  return _clampMapPoint({x:sun.x+sys.gx*0.66, y:sun.y+sys.gz*0.66},w,h);
 }
 function drawGalMarker(g, sys, p, isCur, isSel, now, showLabel){
   const col=sys.stars[0].color, glow=sys.stars[0].glow;
@@ -305,6 +309,11 @@ function drawGalMarker(g, sys, p, isCur, isSel, now, showLabel){
   if(isSel&&!isCur){
     g.strokeStyle='#fff'; g.lineWidth=1.6;
     g.beginPath(); g.arc(p.x,p.y,rad+5,0,TAU); g.stroke();
+  }
+  const charted=typeof isSystemCharted==='function' && isSystemCharted(sys);
+  if(charted){
+    g.strokeStyle='rgba(110,255,190,.9)'; g.lineWidth=1.5;
+    g.beginPath(); g.arc(p.x,p.y,rad+9,0,TAU); g.stroke();
   }
   if(showLabel){
     const nm=sys.name.split('—')[0].trim();
@@ -379,12 +388,12 @@ function drawGalaxyStructure(g, w, h, now){
   g.fillStyle='rgba(255,214,150,.8)'; g.font='700 10px system-ui'; g.textAlign='center';
   g.fillText('GALACTIC CENTRE', c.x, c.y-R*0.30);
   const t=$('galHint');
-  if(t) t.textContent='The Milky Way (schematic) · Sol sits in the Orion Spur between the Sagittarius & Perseus arms · ★ = major sites · click any marker';
+  if(t) t.textContent='The Milky Way (schematic) · Sol sits in the Orion Spur between the Sagittarius & Perseus arms · ★ = major sites · green ring = fully charted · click any marker';
 }
 function galaxyMapPos(sys, w, h){
   const cx=w*0.40, cy=h*0.5;
   const scale=Math.min(w,h)*0.0038;
-  return {x:cx+sys.gx*scale, y:cy+sys.gz*scale};
+  return _clampMapPoint({x:cx+sys.gx*scale, y:cy+sys.gz*scale},w,h);
 }
 function drawGalaxy(now){
   const c=$('galaxyCanvas'); if(!c) return;
@@ -446,6 +455,10 @@ function drawGalaxy(now){
       g.strokeStyle='#fff'; g.lineWidth=1.6;
       g.beginPath(); g.arc(p.x,p.y,rad+6,0,TAU); g.stroke();
     }
+    if(isSystemCharted(sys)){
+      g.strokeStyle='rgba(110,255,190,.9)'; g.lineWidth=1.6;
+      g.beginPath(); g.arc(p.x,p.y,rad+10,0,TAU); g.stroke();
+    }
     // label
     g.font=(isSel?'800':'600')+' 12px system-ui'; g.textAlign='center';
     g.fillStyle='rgba(0,0,0,.6)'; g.fillText(sys.name.split('—')[0].trim(), p.x+1, p.y-rad-9);
@@ -453,7 +466,7 @@ function drawGalaxy(now){
     g.fillText(sys.name.split('—')[0].trim(), p.x, p.y-rad-10);
   }
   const t=$('galHint');
-  if(t) t.textContent=`${allDestinations().length} destinations (★ = major sites) · distances true, directions schematic · click a marker to choose where to warp`;
+  if(t) t.textContent=`${allDestinations().length} destinations (★ = major sites) · green ring = fully charted · distances true, directions schematic · click a marker to choose where to warp`;
 }
 function selectGalaxySystem(id){
   galSelectedId=id;
@@ -461,7 +474,8 @@ function selectGalaxySystem(id){
   $('galName').textContent=sys.name;
   $('galKick').style.color=sys.stars[0].color;
   $('galKick').textContent = sys.siteKind ? '★ MAJOR SITE' : 'DESTINATION SYSTEM';
-  $('galMeta').textContent=`${sys.ly===0?'Home system':sys.ly+' light-years away'} · ${sys.tagline}`;
+  const done=discoveredInSystem(sys), total=sys.planets.length;
+  $('galMeta').textContent=`${sys.ly===0?'Home system':sys.ly+' light-years away'} · ${sys.tagline} · ${done}/${total} scanned${isSystemCharted(sys)?' ✓':''}`;
   $('galDesc').textContent=sys.desc;
   $('galPlanets').innerHTML=sys.planets.map(p=>{
     const d=isDiscovered(p);

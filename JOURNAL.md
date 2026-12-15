@@ -30,3 +30,23 @@ every 20 minutes.
   flying away from the target. Added paused/off-course state text in travel
   bar, shared `manualWarpRemainingLy`/`fmtLy` helpers in state.js, and
   deduplicated remaining-distance formatting between ui.js and render3d.js.
+- 2026-12-15T16:02Z — Expanded catalogue from 18 systems / 7 sites to
+  **38 real star systems (111 worlds) + 14 major sites (39 features) = 150
+  destinations' worth of content**:
+  - New systems: Ross 128, Teegarden's Star, Gliese 581, 51 Pegasi,
+    55 Cancri (binary + lava world), Upsilon Andromedae (binary),
+    HD 40307 (6 super-Earths), Fomalhaut, Vega, GJ 1214, Kepler-22,
+    Kepler-62, Kepler-442, Kepler-1649, Kepler-90 (8 planets), Kepler-11
+    (6 planets), HD 189733, WASP-12, Kepler-438, Luyten's Star.
+  - New sites: Andromeda Galaxy, Large Magellanic Cloud (new `galaxy`
+    siteKind with 1,500-particle tilted spiral field), Ring Nebula & Helix
+    Nebula (new `planetary` siteKind with ring-shaped gas shells), Lagoon
+    Nebula, Hyades Cluster, Vela Pulsar.
+  - Added `lava` surface rendering (glowing magma pools) for 55 Cnc e,
+    WASP-12b and Kepler-90i.
+  - Added discovered/charted helpers (`discoveredInSystem`,
+    `isSystemCharted`), charted green rings on both galaxy views, scan
+    counts in destination panel, and map-edge clamping so distant
+    destinations stay clickable.
+  - Tests updated: 6 passing, validating 150 unique world keys + site
+    scenery generation.

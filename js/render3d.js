@@ -142,6 +142,16 @@ function drawPlanetSphere(p, pr, now){
       } else if(p.feature==='neptune'||p.feature==='ice'){
         ctx.fillStyle=spot.dark?'rgba(8,16,70,.45)':'rgba(255,255,255,.5)';
         ctx.beginPath(); ctx.ellipse(sx,sy,sr*1.4,sr*0.5,0.3,0,TAU); ctx.fill();
+      } else if(p.feature==='lava'){
+        // glowing magma pools and dark cooled crust plates
+        ctx.fillStyle=spot.dark?'rgba(60,14,4,.55)':'rgba(255,196,84,.72)';
+        ctx.shadowColor='#ff7a1a'; ctx.shadowBlur=big?8:0;
+        ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
+        ctx.shadowBlur=0;
+        if(!spot.dark){
+          ctx.fillStyle='rgba(255,244,200,.75)';
+          ctx.beginPath(); ctx.arc(sx-sr*0.15,sy-sr*0.15,sr*0.34,0,TAU); ctx.fill();
+        }
       } else { // rocky / mercury / mars craters & patches
         ctx.fillStyle=spot.dark?'rgba(0,0,0,.20)':'rgba(255,255,255,.13)';
         ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
@@ -277,6 +287,23 @@ function drawSiteExtras(now){
       ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.fill();
     }
     ctx.restore();
+  }
+
+  if(sys.galaxyParticles){
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(let gi=0;gi<sys.galaxyParticles.length;gi+=G.perf.stride){ const gp=sys.galaxyParticles[gi];
+      const pr=project({x:gp.x,y:gp.y,z:gp.z});
+      if(!pr || pr.x<-12 || pr.x>VW+12 || pr.y<-12 || pr.y>VH+12) continue;
+      gp.tw+=0.018;
+      ctx.globalAlpha=clamp(gp.a*(0.72+0.28*Math.sin(gp.tw)),0,1);
+      ctx.fillStyle=gp.tint;
+      ctx.beginPath();
+      ctx.arc(pr.x,pr.y,clamp(gp.r*pr.s*1.3,0.55,3.4),0,TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha=1;
   }
 
   if(sys.clusterStars){

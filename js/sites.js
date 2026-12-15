@@ -163,6 +163,161 @@ const SITES = [
      dia:'Stream of stolen gas', period:'Spiralling inward', day:'—', moons:'—', temp:'Heating as it falls',
      desc:'A ribbon of interstellar gas being drawn in and heated — the black hole’s only light, and the reason we can see it at all.'},
   ]
+},
+{
+  id:'andromeda', name:'Andromeda Galaxy', ly:2537000, dir:[-0.98,-0.55], siteKind:'galaxy',
+  galAng:2.85, galFrac:1.08, habitable:'Andromeda Spiral Arms',
+  tagline:'M31 · the nearest giant spiral galaxy',
+  desc:'The nearest major galaxy to our own — a spiral city of a trillion stars 2.5 million light-years away, on a slow collision course with the Milky Way in about 4.5 billion years.',
+  stars:[
+    {name:'Andromeda Core (M31*)', type:'Supermassive black hole · 100M M☉', color:'#ffe0a0', glow:'#ffbe55', size:34,
+     dia:'Event horizon ≈ 600M km', temp:'Accretion disk: millions of °C', orbitR:0, psec:0, phase:0,
+     desc:'A supermassive black hole about 100 million solar masses sitting in the bright bulge of Andromeda.'}
+  ],
+  planets:[
+    {name:'Andromeda Spiral Arms', type:'Spiral galaxy structure', color:'#bcd4ff', dark:'#5d6f9e', feature:'ice', orbit:290, r:18, au:50000, yrs:250, spin:0.4, tilt:0.5,
+     dia:'≈ 220,000 ly across', period:'—', day:'—', moons:'—', temp:'Starlight & gas',
+     desc:'Sweeping spiral arms of blue young stars, pink star-forming regions and dark dust lanes — a whole galaxy rendered in miniature.'},
+    {name:'M32 Satellite', type:'Compact elliptical satellite galaxy', color:'#ffe3ae', dark:'#a07d45', feature:'venus', orbit:480, r:12, au:30000, yrs:900, spin:0.5, tilt:0.4,
+     dia:'≈ 6,500 ly across', period:'Orbits Andromeda', day:'—', moons:'—', temp:'Ancient stars',
+     desc:'A dense dwarf elliptical galaxy that orbits Andromeda closely — possibly the stripped core of a larger galaxy.'},
+    {name:'M110 Satellite', type:'Dwarf elliptical satellite galaxy', color:'#d8c8a8', dark:'#80705a', feature:'rocky', orbit:640, r:11, au:70000, yrs:1600, spin:0.4, tilt:0.55,
+     dia:'≈ 17,000 ly across', period:'Orbits Andromeda', day:'—', moons:'—', temp:'Faint starlight',
+     desc:'Andromeda’s second bright companion — a faint, elongated dwarf galaxy visible in small telescopes.'},
+  ]
+},
+{
+  id:'lmc', name:'Large Magellanic Cloud', ly:163000, dir:[0.35,0.95], siteKind:'galaxy',
+  galAng:1.85, galFrac:1.04, habitable:'Tarantula Nebula',
+  tagline:'Satellite galaxy · home of the Tarantula Nebula',
+  desc:'A dwarf galaxy orbiting the Milky Way 163,000 light-years away — a glowing patch of the southern sky and the site of the most furious star-forming region in our galactic neighbourhood.',
+  stars:[
+    {name:'LMC Core', type:'Dwarf galaxy core · 10B M☉', color:'#ffe0a0', glow:'#ffbe55', size:30,
+     dia:'Galaxy ≈ 14,000 ly across', temp:'Mixed stellar populations', orbitR:0, psec:0, phase:0,
+     desc:'A small, gas-rich galaxy being stretched into a bar by the Milky Way’s gravity — and heading toward a close pass in a few billion years.'}
+  ],
+  planets:[
+    {name:'Tarantula Nebula', type:'Giant H II star-forming region', color:'#ff8a5a', dark:'#7a3e18', feature:'venus', orbit:250, r:16, au:1000, yrs:1, spin:0.5, tilt:0.4,
+     dia:'≈ 650 ly across', period:'—', day:'—', moons:'—', temp:'10,000 K gas',
+     desc:'A ferocious stellar nursery so bright it would cast shadows on Earth if it were as close as the Orion Nebula — home to the massive star R136a1.'},
+    {name:'LMC Bar', type:'Galactic bar · dense old stars', color:'#e8d0a0', dark:'#8a7a5a', feature:'rocky', orbit:430, r:12, au:3000, yrs:12, spin:0.4, tilt:0.5,
+     dia:'≈ 7,000 ly bar', period:'—', day:'—', moons:'—', temp:'Mixed starlight',
+     desc:'The bright central bar of the dwarf galaxy, made of older yellow-red stars stretching across its core.'},
+    {name:'N44 Superbubble', type:'Superbubble · blown by massive stars', color:'#8fd8dd', dark:'#3f7d88', feature:'ice', orbit:330, r:11, au:1700, yrs:4, spin:0.5, tilt:0.6,
+     dia:'≈ 250 ly bubble', period:'—', day:'—', moons:'—', temp:'Shock-heated gas',
+     desc:'A giant cavity carved in the interstellar gas by the winds and explosions of young, massive stars.'},
+  ]
+},
+{
+  id:'ring', name:'Ring Nebula', ly:2570, dir:[0.78,0.35], siteKind:'planetary',
+  galAng:-0.35, galFrac:0.42, habitable:'Ring Nebula shell',
+  tagline:'Planetary nebula M57 · a dying sun’s smoke ring',
+  desc:'A glowing shell of gas thrown off by a dying Sun-like star, 2,570 ly away in Lyra. From Earth it looks like a tiny smoke ring — and at its centre sits a white-dwarf ember.',
+  stars:[
+    {name:'Ring central white dwarf', type:'White dwarf · dying sun core', color:'#dfeaff', glow:'#aecbff', size:12, dia:'≈ 10,000 km', temp:'≈ 60,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'The hot exposed core of the star that shed the Ring Nebula — a dense Earth-sized ember that will slowly cool for billions of years.'}
+  ],
+  planets:[
+    {name:'Ring Nebula shell', type:'Ionised gas shell · planetary nebula', color:'#7fb8c9', dark:'#33587a', feature:'ice', orbit:245, r:14, au:0.3, yrs:0.2, spin:0.5, tilt:0.4,
+     dia:'≈ 1.3 ly across', period:'Expanding at 20 km/s', day:'—', moons:'—', temp:'10,000–20,000 K',
+     desc:'A barrel-shaped shell of gas glowing blue-green from oxygen and red from hydrogen, seen almost down its axis from Earth.'},
+    {name:'Ring inner cavity', type:'Hot bubble inside the ring', color:'#a8c8e8', dark:'#55708f', feature:'venus', orbit:360, r:12, au:0.5, yrs:0.4, spin:0.4, tilt:0.5,
+     dia:'Hot low-density bubble', period:'—', day:'—', moons:'—', temp:'Hot plasma',
+     desc:'A lower-density cavity carved by the fast wind of the central star as it shed its outer layers.'},
+    {name:'Ring outer halo', type:'Faint outer halo knots', color:'#c98a5a', dark:'#7a4c2c', feature:'rocky', orbit:485, r:10, au:0.8, yrs:0.8, spin:0.4, tilt:0.55,
+     dia:'Ragged outer shell', period:'—', day:'—', moons:'—', temp:'Cooling gas',
+     desc:'A faint, ragged outer rim of knots and filaments thrown out before the main shell — a fossil record of the star’s final breaths.'},
+  ]
+},
+{
+  id:'helix', name:'Helix Nebula', ly:655, dir:[-0.5,-0.7], siteKind:'planetary',
+  galAng:0.9, galFrac:0.32, habitable:'Helix Nebula shell',
+  tagline:'Planetary nebula NGC 7293 · the “Eye of God”',
+  desc:'One of the closest planetary nebulae to Earth — the glowing eye-like remains of a dying star 655 ly away. Its cometary knots are each about the size of our Solar System.',
+  stars:[
+    {name:'Helix central white dwarf', type:'White dwarf · dying sun core', color:'#dfeaff', glow:'#aecbff', size:12, dia:'≈ 12,000 km', temp:'≈ 120,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A blistering white dwarf so hot its radiation makes the surrounding gas fluoresce.'}
+  ],
+  planets:[
+    {name:'Helix Nebula shell', type:'Planetary nebula · ionised shell', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:255, r:15, au:0.3, yrs:0.25, spin:0.5, tilt:0.35,
+     dia:'≈ 2.9 ly across', period:'—', day:'—', moons:'—', temp:'≈ 12,000 K',
+     desc:'A huge glowing eye of gas with a bright inner rim and a blue-green tint from doubly ionised oxygen.'},
+    {name:'Cometary knots', type:'Dense gas knots · cometary tails', color:'#d9a08a', dark:'#8a5f4a', feature:'rocky', orbit:385, r:13, au:0.6, yrs:0.5, spin:0.4, tilt:0.5,
+     dia:'20,000+ knots', period:'—', day:'—', moons:'—', temp:'Cool dense clumps',
+     desc:'Thousands of dense, dark knots streaming away from the star with tails pointing outward — each knot roughly the size of our Solar System.'},
+    {name:'Helix outer halo', type:'Faint outer shell & arcs', color:'#8fa8c9', dark:'#4d6484', feature:'venus', orbit:520, r:11, au:0.9, yrs:0.9, spin:0.4, tilt:0.55,
+     dia:'Faint outer arcs', period:'—', day:'—', moons:'—', temp:'Cool gas',
+     desc:'Faint arcs and filaments extending far beyond the bright inner ring, thrown off in earlier pulses of mass loss.'},
+  ]
+},
+{
+  id:'lagoon', name:'Lagoon Nebula', ly:4100, dir:[0.15,0.78], siteKind:'nebula',
+  galAng:0.28, galFrac:0.56, habitable:'Hourglass Nebula',
+  tagline:'M8 · giant star-forming lagoon in Sagittarius',
+  desc:'A vast glowing cloud of hydrogen 4,100 ly away, split by a dark lagoon of dust. At its heart, the Hourglass Nebula flares around one of the youngest massive stars known.',
+  stars:[
+    {name:'Hourglass central star (Herschel 36)', type:'O-type massive young star', color:'#dfeaff', glow:'#9fc4ff', size:26, dia:'≈ 9× Sun', temp:'33,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A colossal newborn star only about a million years old, blasting a cavity in the gas around it.'},
+    {name:'NGC 6530 cluster star', type:'Young blue cluster member', color:'#e6efff', glow:'#aecbff', size:19, dia:'≈ 3× Sun', temp:'18,000 °C', orbitR:32, psec:60, phase:1.7,
+     desc:'One of dozens of young stars born together in the nebula and now drifting apart.'}
+  ],
+  planets:[
+    {name:'Hourglass Nebula', type:'Bright emission nebula core', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:235, r:14, au:0.01, yrs:0.4, spin:0.5, tilt:0.3,
+     dia:'≈ 2 ly across', period:'—', day:'—', moons:'—', temp:'10,000 K gas',
+     desc:'A brilliant hourglass-shaped blaze where fierce stellar winds from Herschel 36 carve through the surrounding gas.'},
+    {name:'Lagoon dark lane', type:'Dark dust lane · silhouette', color:'#5a4a44', dark:'#2a201c', feature:'rocky', orbit:350, r:13, au:0.015, yrs:0.7, spin:0.4, tilt:0.5,
+     dia:'≈ 5 ly long', period:'—', day:'—', moons:'—', temp:'Cold dust',
+     desc:'A thick river of cold dust blocking the light behind it — the “lagoon” that gives the nebula its name.'},
+    {name:'Lagoon core', type:'Dense star-forming core', color:'#d9a08a', dark:'#8a5f4a', feature:'mars', orbit:470, r:12, au:0.02, yrs:1.1, spin:0.5, tilt:0.4,
+     dia:'≈ 8 ly across', period:'—', day:'—', moons:'—', temp:'Warm molecular gas',
+     desc:'A hidden stellar nursery of collapsing gas clumps, protostars and masers glowing at radio wavelengths.'},
+  ]
+},
+{
+  id:'hyades', name:'Hyades Cluster', ly:153, dir:[-0.65,0.45], siteKind:'cluster',
+  galAng:-0.62, galFrac:0.50, habitable:'Ain debris disk',
+  tagline:'Nearest open star cluster · the Bull’s face',
+  desc:'The closest open star cluster to the Sun, 153 ly away in Taurus — its V-shaped pattern forms the face of the bull. At about 650 million years old, it is a testbed for how stars age together.',
+  stars:[
+    {name:'Ain (Epsilon Tauri)', type:'K0 III · orange giant', color:'#ffb86b', glow:'#ff9a3d', size:28, dia:'≈ 12× Sun', temp:'4,900 °C', orbitR:0, psec:0, phase:0,
+     desc:'An orange giant in the Hyades with a confirmed giant planet orbiting it — one of the few planets known in a star cluster.'},
+    {name:'Gamma Tauri', type:'G9 III · yellow giant', color:'#ffd98c', glow:'#ffbf55', size:25, dia:'≈ 10× Sun', temp:'5,000 °C', orbitR:380, psec:2400, phase:1.4,
+     desc:'The bright tip of the Hyades V, a yellow giant that began life as a star like the Sun.'},
+    {name:'Theta Tauri', type:'A7 III · white giant', color:'#e8f0ff', glow:'#a8c8ff', size:24, dia:'≈ 4× Sun', temp:'8,000 °C', orbitR:520, psec:3200, phase:3.6,
+     desc:'A hot white giant in the heart of the cluster, part of a binary system.'}
+  ],
+  planets:[
+    {name:'Ain debris disk', type:'Debris disk feature', color:'#c9a189', dark:'#7a5a48', feature:'ice', orbit:240, r:12, au:2, yrs:3, spin:0.6, tilt:0.35, rings:true,
+     dia:'Dusty ring', period:'—', day:'—', moons:'—', temp:'Warm dust',
+     desc:'A dusty ring around the giant star Ain, sculpted by the gravitational pull of its planet.'},
+    {name:'Hyades tidal tail', type:'Tidal stream · escaping stars', color:'#b8c4d8', dark:'#68788f', feature:'ice', orbit:400, r:12, au:30, yrs:40, spin:0.4, tilt:0.5,
+     dia:'Thousands of stars stretching away', period:'—', day:'—', moons:'—', temp:'Mixed starlight',
+     desc:'A river of stars pulled out of the cluster by the Milky Way’s gravity, trailing across the sky toward the Sun.'},
+    {name:'Hyades core', type:'Cluster core · hundreds of stars', color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:520, r:11, au:10, yrs:12, spin:0.4, tilt:0.45,
+     dia:'≈ 10 ly core', period:'—', day:'—', moons:'—', temp:'Mixed starlight',
+     desc:'The dense heart of the cluster, where hundreds of stars share a common origin and drift through space together.'},
+  ]
+},
+{
+  id:'vela', name:'Vela Pulsar', ly:800, dir:[0.72,0.68], siteKind:'pulsar',
+  galAng:4.1, galFrac:0.66, habitable:'Vela pulsar wind nebula',
+  tagline:'Supernova remnant · young, violent pulsar',
+  desc:'A young neutron star left behind by a supernova about 11,000 years ago, only 800 ly away. It spins 11 times a second and launches jets that glow across the sky.',
+  stars:[
+    {name:'Vela Pulsar', type:'Neutron star · 11 spins/sec', color:'#cfe8ff', glow:'#8fc4ff', size:15, dia:'≈ 20 km', temp:'≈ 1 million °C', orbitR:0, psec:0, phase:0, pulsar:true,
+     desc:'A city-sized neutron star spinning 11 times a second, sweeping the sky with beams of radio waves and gamma rays.'}
+  ],
+  planets:[
+    {name:'Vela pulsar wind nebula', type:'Particle-wind nebula', color:'#7fb8c9', dark:'#33587a', feature:'neptune', orbit:205, r:14, au:0.01, yrs:0.3, spin:0.7, tilt:0.3,
+     dia:'≈ 4 ly bubble', period:'—', day:'—', moons:'—', temp:'Relativistic plasma',
+     desc:'A glowing bubble inflated by the pulsar’s wind of high-energy particles as it plows through the surrounding gas.'},
+    {name:'Vela supernova filaments', type:'Supernova ejecta filaments', color:'#d9754a', dark:'#7a3218', feature:'mars', orbit:360, r:15, au:0.02, yrs:0.8, spin:0.5, tilt:0.55,
+     dia:'≈ 100 ly remnant', period:'Expanding for 11,000 years', day:'—', moons:'—', temp:'Shock-heated gas',
+     desc:'Delicate tangled ribbons of gas shocked by the supernova blast wave, still expanding across the Gum Nebula.'},
+    {name:'Vela jet', type:'Relativistic pulsar jet', color:'#a8c8ff', dark:'#4d6b8c', feature:'ice', orbit:500, r:10, au:0.04, yrs:1.2, spin:0.4, tilt:0.7,
+     dia:'≈ 0.7 ly jet', period:'—', day:'—', moons:'—', temp:'Extreme energy',
+     desc:'A narrow beam of particles shooting out along the pulsar’s spin axis at a significant fraction of light-speed.'},
+  ]
 }
 ];
 
@@ -220,6 +375,55 @@ SITES.forEach(sys=>{
       sys.gasClouds.push({
         x:Math.cos(th)*rad, z:Math.sin(th)*rad, y:(R()-0.5)*rad*0.75,
         r:60+R()*160, col:pal[(R()*pal.length)|0], a:0.05+R()*0.09
+      });
+    }
+  }
+  if(sys.siteKind==='planetary'){
+    const palettes={
+      ring:['120,210,255','90,170,255','255,120,110','170,230,255','130,120,255'],
+      helix:['90,210,230','255,140,90','120,180,255','255,180,120','80,230,210']
+    };
+    const pal=palettes[sys.id]||palettes.helix;
+    sys.gasClouds=[];
+    const tilt=0.62;
+    for(let i=0;i<38;i++){
+      const th=R()*TAU, rad=145+Math.pow(R(),0.8)*135;
+      sys.gasClouds.push({
+        x:Math.cos(th)*rad, z:Math.sin(th)*rad*Math.cos(tilt), y:Math.sin(th)*rad*Math.sin(tilt)+(R()-0.5)*22,
+        r:42+R()*72, col:pal[(R()*pal.length)|0], a:0.07+R()*0.11
+      });
+    }
+  }
+  if(sys.siteKind==='galaxy'){
+    // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
+    // pink star-forming knots — a whole galaxy in miniature
+    const arms = sys.id==='andromeda' ? 2 : 1;
+    const diskTilt = 0.62;
+    sys.galaxyParticles=[];
+    for(let i=0;i<1500;i++){
+      const isCore=R()<0.28;
+      let x,y,z,tint;
+      if(isCore){
+        const u=R()*2-1, th=R()*TAU, sq=Math.sqrt(1-u*u);
+        const rad=90*Math.pow(R(),1.6);
+        x=sq*Math.cos(th)*rad; z=sq*Math.sin(th)*rad; y=u*rad*0.55;
+        tint=R()<0.75?'#ffe3ae':'#fff3dc';
+      } else {
+        const arm=Math.floor(R()*arms);
+        const t=Math.pow(R(),0.62);
+        const scatter=(R()-0.5)*(0.55*(1-t*0.45)+0.08);
+        const ang=arm*TAU/arms + t*4.8 + scatter;
+        const rad=22+t*440;
+        let dx=Math.cos(ang)*rad, dz=Math.sin(ang)*rad;
+        const dy=(R()-0.5)*(8+rad*0.09);
+        y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
+        z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
+        x=dx;
+        const r2=R();
+        tint = r2<0.08?'#ff9ec4':(r2<0.42?'#bcd4ff':(r2<0.75?'#e6f0ff':'#ffe0a8'));
+      }
+      sys.galaxyParticles.push({
+        x,y,z, r:0.8+R()*1.9, a:0.35+R()*0.6, tw:R()*TAU, tint
       });
     }
   }

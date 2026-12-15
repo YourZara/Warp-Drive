@@ -173,6 +173,12 @@ function allDestinations(){
 }
 function planetId(p){ return p.systemId+':'+p.name; }
 function isDiscovered(p){ return G.discovered.has(planetId(p)); }
+function discoveredInSystem(sys){
+  return sys && sys.planets ? sys.planets.filter(isDiscovered).length : 0;
+}
+function isSystemCharted(sys){
+  return !!(sys && sys.planets && sys.planets.length && sys.planets.every(isDiscovered));
+}
 
 /* ---------- per-frame body positions ---------- */
 function starPosOf(sys, idx){
