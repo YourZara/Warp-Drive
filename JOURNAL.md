@@ -67,3 +67,16 @@ every 20 minutes.
     too.
   - Tests: 8 passing, including save validation/clamping round-trip and
     visited-destination persistence.
+- 2026-12-15T16:12Z — Catalogue expansion wave 2 + docs sync:
+  - Added 10 more real star systems (Wolf 1061, Gliese 876, HD 219134,
+    Beta Pictoris, PDS 70, Kepler-47 circumbinary, Kapteyn's Star,
+    LHS 475, Kepler-20, L 98-59) → **48 systems / 143 worlds**.
+  - Added 5 more sites (Carina Nebula with Eta Carinae, Whirlpool Galaxy,
+    Triangulum Galaxy, 47 Tucanae, North America Nebula) → **19 sites /
+    54 features**, **197 worlds/features total**.
+  - Galaxy renderer now gives 2 spiral arms to Andromeda, Whirlpool and
+    Triangulum; 47 Tucanae uses the dense 950-star cluster field.
+  - README fully refreshed (all 48 systems, 19 sites, logbook, save
+    export/import, manual-warp hold behaviour, new scenery, validation
+    list); help modal count updated; tests updated to 197 unique worlds
+    (8 passing).

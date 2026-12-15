@@ -47,8 +47,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 38, 'expected 38 star systems');
-  assert.equal(SITES.length, 14, 'expected 14 major galactic sites');
+  assert.equal(SYSTEMS.length, 48, 'expected 48 star systems');
+  assert.equal(SITES.length, 19, 'expected 19 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -61,13 +61,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    111,
-    'expected 111 worlds across star systems'
+    143,
+    'expected 143 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    39,
-    'expected 39 features across major sites'
+    54,
+    'expected 54 features across major sites'
   );
 
   const requiredPlanetFields = [

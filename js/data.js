@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 18 star systems, their stars
+   data.js — Stellar catalogue: 48 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -744,6 +744,214 @@ const SYSTEMS = [
     {name:'Luyten d', type:'Candidate super-Earth', color:'#a8b89a', dark:'#5f7052', feature:'rocky', orbit:200, r:5, au:0.04, yrs:0.013, spin:1.6, tilt:0.25,
      dia:'Candidate signal', period:'≈ 5 days (candidate)', day:'Tidally locked?', moons:'Unknown', temp:'Hot (est.)',
      desc:'A tentative inner signal that may be a small rocky planet or stellar noise.'},
+  ]
+},
+{
+  id:'wolf1061', name:'Wolf 1061', ly:13.8, dir:[-0.3,0.62], habitable:'Wolf 1061 d',
+  tagline:'Nearby red dwarf · three super-Earths',
+  desc:'A quiet red dwarf only 13.8 light-years away with three known super-Earths. The outermost, Wolf 1061 d, orbits near the outer edge of the habitable zone and is a prime target for atmospheric studies.',
+  stars:[
+    {name:'Wolf 1061', type:'M3 V · red dwarf', color:'#ff7a52', glow:'#e64f26', size:21, dia:'≈ 310,000 km', temp:'3,340 °C', orbitR:0, psec:0, phase:0,
+     desc:'A calm, low-mass red dwarf in Ophiuchus — one of the nearest stars with a multiplanet system.'}
+  ],
+  planets:[
+    {name:'Wolf 1061 b', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:180, r:5.5, au:0.037, yrs:0.013, spin:1.6, tilt:0.2,
+     dia:'≈ 1.4× Earth (est.)', period:'4.9 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 230 °C',
+     desc:'The innermost and hottest of the three — a scorched super-Earth whipping around its star twice a week.'},
+    {name:'Wolf 1061 c', type:'Super-Earth · warm', color:'#d9a08a', dark:'#8a5f4a', feature:'venus', orbit:265, r:6, au:0.089, yrs:0.048, spin:1.5, tilt:0.25,
+     dia:'≈ 1.7× Earth (est.)', period:'17.9 days', day:'Unknown', moons:'Unknown', temp:'≈ 60 °C (est.)',
+     desc:'A warm super-Earth near the inner edge of the habitable zone — potentially a runaway-greenhouse world.'},
+    {name:'Wolf 1061 d', type:'Super-Earth · habitable-zone edge', color:'#85b8a0', dark:'#426654', feature:'earthlike', orbit:380, r:6.5, au:0.47, yrs:0.46, spin:1.2, tilt:0.4,
+     dia:'≈ 2.2× Earth (est.)', period:'≈ 217 days', day:'Unknown', moons:'Unknown', temp:'≈ −60 °C eq. (warmer with atmosphere)',
+     desc:'⭐ The outer world of the trio, sitting near the habitable zone’s outer edge — cold, but an atmosphere could keep it temperate.'},
+  ]
+},
+{
+  id:'gliese876', name:'Gliese 876', ly:15.3, dir:[0.2,-0.42], habitable:'Gliese 876 d',
+  tagline:'Red dwarf · four planets locked in resonance',
+  desc:'A nearby red dwarf orbited by four planets — two giants and two rocky worlds — whose orbits are locked in a delicate gravitational resonance described as a “Gandalf’s garden” of worlds.',
+  stars:[
+    {name:'Gliese 876', type:'M4 V · red dwarf', color:'#ff7555', glow:'#e64522', size:20, dia:'≈ 290,000 km', temp:'3,160 °C', orbitR:0, psec:0, phase:0,
+     desc:'A low-mass red dwarf 15 light-years away, small enough that even close-in planets are easy to detect by wobble.'}
+  ],
+  planets:[
+    {name:'Gliese 876 d', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'lava', orbit:175, r:6, au:0.021, yrs:0.0053, spin:1.8, tilt:0.15,
+     dia:'≈ 2.2× Earth (est.)', period:'1.94 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 200 °C (est.)',
+     desc:'A hot rocky super-Earth — the innermost of the four, seething under its star’s red glare.'},
+    {name:'Gliese 876 c', type:'Gas giant · resonant giant', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:260, r:17, au:0.13, yrs:0.083, spin:2.2, tilt:0.12, bands:true,
+     dia:'≈ 0.7× Jupiter', period:'30.1 days', day:'Unknown', moons:'Possible', temp:'Warm',
+     desc:'A giant locked in a 2:1 resonance with outer giant b — the two swap gravitational energy like dancers.'},
+    {name:'Gliese 876 b', type:'Gas giant', color:'#c9a189', dark:'#7a5a48', feature:'jupiter', orbit:410, r:19, au:0.21, yrs:0.167, spin:2.0, tilt:0.15, bands:true,
+     dia:'≈ 2.3× Jupiter', period:'61.1 days', day:'Unknown', moons:'Many possible', temp:'Cool',
+     desc:'The first planet found in this system (1998) and the most massive — a warm Jupiter shepherding the inner worlds.'},
+    {name:'Gliese 876 e', type:'Gas giant · outer resonant giant', color:'#a8c8dd', dark:'#5d7088', feature:'jupiter', orbit:560, r:16, au:0.33, yrs:0.34, spin:2.0, tilt:0.2, bands:true,
+     dia:'≈ 1.2× Jupiter', period:'124 days', day:'Unknown', moons:'Possible', temp:'Cold',
+     desc:'The outermost giant, locked in a 4:2:1 resonance with c and b — a clockwork planetary system.'},
+  ]
+},
+{
+  id:'hd219134', name:'HD 219134', ly:21.3, dir:[-0.4,-0.52], habitable:'HD 219134 f',
+  tagline:'Orange dwarf · compact family of super-Earths',
+  desc:'A bright K-type star 21 light-years away with a close-packed family of super-Earths and one cold outer giant — a nearby laboratory for comparing rocky worlds.',
+  stars:[
+    {name:'HD 219134', type:'K3 V · orange dwarf', color:'#ffc080', glow:'#ff9e4d', size:36, dia:'≈ 880,000 km', temp:'4,690 °C', orbitR:0, psec:0, phase:0,
+     desc:'The brightest star in the constellation Cassiopeia’s vicinity, visible to the naked eye from Earth.'}
+  ],
+  planets:[
+    {name:'HD 219134 b', type:'Rocky super-Earth · lava world', color:'#d95f43', dark:'#6b2414', feature:'lava', orbit:170, r:6, au:0.038, yrs:0.009, spin:1.8, tilt:0.15,
+     dia:'≈ 1.6× Earth', period:'3.09 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 700 °C',
+     desc:'One of the nearest transiting rocky exoplanets — its dayside may be a glowing sea of molten rock.'},
+    {name:'HD 219134 c', type:'Rocky super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:225, r:6, au:0.062, yrs:0.02, spin:1.6, tilt:0.2,
+     dia:'≈ 1.5× Earth', period:'6.76 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 450 °C',
+     desc:'A warm rocky world orbiting just outside its scorched sibling.'},
+    {name:'HD 219134 d', type:'Super-Earth', color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:300, r:7, au:0.11, yrs:0.048, spin:1.4, tilt:0.25,
+     dia:'≈ 2.0× Earth', period:'17.4 days', day:'Unknown', moons:'Unknown', temp:'Hot (est.)',
+     desc:'A thick-atmosphere super-Earth, likely a hot Venus-like world.'},
+    {name:'HD 219134 f', type:'Super-Earth · cooler outer world', color:'#85b8a0', dark:'#426654', feature:'earthlike', orbit:420, r:7, au:0.22, yrs:0.123, spin:1.3, tilt:0.35,
+     dia:'≈ 1.7× Earth', period:'45 days', day:'Unknown', moons:'Unknown', temp:'Warm/cool (est.)',
+     desc:'The outer rocky world of the compact chain — cooler than its siblings and a useful target for atmosphere studies.'},
+  ]
+},
+{
+  id:'betapic', name:'Beta Pictoris', ly:63.4, dir:[0.42,-0.6], habitable:'Beta Pictoris debris disk',
+  tagline:'Young star · planet-forming debris disk',
+  desc:'A young, bright star 63 light-years away surrounded by a famous edge-on debris disk — and at least two giant planets carving gaps in the dust. One of the best places to see planetary systems in the making.',
+  stars:[
+    {name:'Beta Pictoris', type:'A6 V · young blue-white star', color:'#e8f0ff', glow:'#a8c8ff', size:44, dia:'≈ 1.7 million km', temp:'8,050 °C', orbitR:0, psec:0, phase:0,
+     desc:'Only about 20 million years old — a stellar infant still surrounded by the leftover building blocks of planets.'}
+  ],
+  planets:[
+    {name:'Beta Pictoris b', type:'Gas giant · directly imaged', color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:300, r:22, au:9.9, yrs:23, spin:2.6, tilt:0.1, bands:true,
+     dia:'≈ 1.4× Jupiter', period:'≈ 23 years', day:'≈ 8 hours', moons:'Possible', temp:'≈ 1,000 °C (young)',
+     desc:'A young giant directly photographed in 2008 — still glowing with the heat of its formation.'},
+    {name:'Beta Pictoris c', type:'Gas giant · inner companion', color:'#c9a189', dark:'#7a5a48', feature:'jupiter', orbit:220, r:17, au:2.7, yrs:3.3, spin:2.4, tilt:0.12, bands:true,
+     dia:'≈ 1.1× Jupiter', period:'≈ 3.3 years', day:'Unknown', moons:'Possible', temp:'Warm',
+     desc:'An inner giant detected through its star’s wobble in 2019, hidden in the glare of the debris disk.'},
+    {name:'Beta Pictoris debris disk', type:'Edge-on debris disk · planet-forming', color:'#b8c8e0', dark:'#5d7088', feature:'ice', orbit:420, r:15, au:100, yrs:500, spin:0.6, tilt:0.15, rings:true,
+     dia:'Disk to ~200 AU', period:'—', day:'—', moons:'—', temp:'≈ −200 °C dust',
+     desc:'A vast edge-on disk of dust and gas stretching across the sky — warped by the planets hiding inside it.'},
+  ]
+},
+{
+  id:'pds70', name:'PDS 70', ly:370, dir:[-0.58,-0.8], habitable:'PDS 70 protoplanetary disk',
+  tagline:'Baby star · protoplanets sculpting a disk',
+  desc:'A very young star still building its planets. Two giant protoplanets, PDS 70 b and c, have been photographed carving lanes through the surrounding protoplanetary disk — and one may even have its own moon-forming disk.',
+  stars:[
+    {name:'PDS 70', type:'K7 · young pre-main-sequence star', color:'#ffbf80', glow:'#ff9e4d', size:34, dia:'≈ 1.1 million km', temp:'4,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A stellar toddler only about 5 million years old, still fed by gas falling in from its surrounding disk.'}
+  ],
+  planets:[
+    {name:'PDS 70 b', type:'Protoplanet · gas giant forming', color:'#e0a87a', dark:'#8a5f3a', feature:'jupiter', orbit:260, r:20, au:20, yrs:160, spin:2.2, tilt:0.12, bands:true,
+     dia:'≈ 3× Jupiter (young)', period:'≈ 160 years', day:'Unknown', moons:'Still forming', temp:'Very hot (accreting)',
+     desc:'A baby gas giant photographed in 2018 — still accreting gas and glowing hot as it grows.'},
+    {name:'PDS 70 c', type:'Protoplanet · circumplanetary disk host', color:'#d9a07a', dark:'#87583a', feature:'jupiter', orbit:390, r:18, au:34, yrs:350, spin:2.0, tilt:0.15, bands:true,
+     dia:'≈ 3× Jupiter (young)', period:'≈ 350 years', day:'Unknown', moons:'Moon-forming disk seen', temp:'Hot (accreting)',
+     desc:'A second forming giant with a dusty circumplanetary disk around it — a moon being born in real time.'},
+    {name:'PDS 70 protoplanetary disk', type:'Protoplanetary disk · planet-forming', color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:480, r:16, au:60, yrs:600, spin:0.5, tilt:0.35, rings:true,
+     dia:'≈ 2× Solar System', period:'—', day:'—', moons:'—', temp:'Warm dust & gas',
+     desc:'A huge ringed nursery of gas and dust with clear gaps carved by the growing planets inside.'},
+  ]
+},
+{
+  id:'kepler47', name:'Kepler-47', ly:3340, dir:[0.5,0.28], habitable:'Kepler-47 c',
+  tagline:'Two suns · three circumbinary planets',
+  desc:'A binary star 3,340 light-years away whose three known planets all orbit both suns together. Any habitable moon or world here would see a dazzling pair of stars in its sky.',
+  stars:[
+    {name:'Kepler-47 A', type:'G6 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:40, dia:'≈ 1.0 million km', temp:'5,400 °C', orbitR:55, psec:120, phase:0.2,
+     desc:'The primary yellow star of the pair, close to the mass of the Sun.'},
+    {name:'Kepler-47 B', type:'M4 V · red dwarf companion', color:'#ff7a52', glow:'#e64f26', size:19, dia:'≈ 260,000 km', temp:'3,300 °C', orbitR:55, psec:120, phase:0.2+Math.PI,
+     desc:'A red dwarf bound tightly to star A — both stars whirl around their shared centre of mass every 7.4 days.'}
+  ],
+  planets:[
+    {name:'Kepler-47 b', type:'Circumbinary rocky planet', color:'#d9b48a', dark:'#8a6a45', feature:'lava', orbit:230, r:6, au:0.29, yrs:0.135, spin:1.7, tilt:0.15, parent:-1,
+     dia:'≈ 3× Earth', period:'49.5 days', day:'Tidally locked?', moons:'Unknown', temp:'≈ 170 °C',
+     desc:'The innermost planet orbiting both suns — a hot, possibly rocky world discovered in 2012.'},
+    {name:'Kepler-47 c', type:'Gas giant · circumbinary habitable-zone candidate', color:'#85b8a0', dark:'#426654', feature:'jupiter', orbit:430, r:19, au:0.96, yrs:0.83, spin:2.0, tilt:0.15, bands:true, parent:-1,
+     dia:'≈ 4.6× Earth', period:'303 days', day:'Unknown', moons:'Many possible', temp:'Temperate (est.)',
+     desc:'⭐ A giant orbiting in the system’s habitable zone around both suns — a Saturn-like world whose large moon could be temperate.'},
+    {name:'Kepler-47 d', type:'Gas giant · outer circumbinary', color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:610, r:17, au:1.6, yrs:1.98, spin:1.8, tilt:0.18, bands:true, parent:-1,
+     dia:'≈ 7× Earth', period:'≈ 2 years', day:'Unknown', moons:'Possible', temp:'Cold',
+     desc:'The third planet, found later in the Kepler data — another giant circling the binary pair.'},
+  ]
+},
+{
+  id:'kapteyn', name:"Kapteyn's Star", ly:12.8, dir:[0.9,-0.52], habitable:'Kapteyn b',
+  tagline:'Ancient halo star · disputed temperate worlds',
+  desc:'A halo star racing through the galaxy’s outskirts just 12.8 light-years away — the closest known halo star. Two planet signals were announced in 2014, though both remain debated.',
+  stars:[
+    {name:"Kapteyn's Star", type:'M1 V · ancient red subdwarf', color:'#ff8560', glow:'#e85a2e', size:22, dia:'≈ 400,000 km', temp:'3,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A metal-poor relic from the Milky Way’s earliest days, moving at more than 290 km/s relative to the Sun.'}
+  ],
+  planets:[
+    {name:'Kapteyn b', type:'Super-Earth · habitable-zone candidate', color:'#85b8a0', dark:'#426654', feature:'earthlike', orbit:260, r:6, au:0.168, yrs:0.131, spin:1.3, tilt:0.35,
+     dia:'≥ 4.8× Earth (candidate)', period:'48 days (candidate)', day:'Unknown', moons:'Unknown', temp:'≈ −20 °C eq. (candidate)',
+     desc:'A super-Earth candidate announced in the habitable zone of an ancient halo star — if real, it is one of the oldest planets known.'},
+    {name:'Kapteyn c', type:'Super-Earth · cold outer candidate', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:410, r:6.5, au:0.31, yrs:0.34, spin:1.2, tilt:0.4,
+     dia:'≥ 7× Earth (candidate)', period:'121 days (candidate)', day:'Unknown', moons:'Unknown', temp:'Cold (candidate)',
+     desc:'A colder outer candidate whose signal is still being scrutinised — a reminder that exoplanet science is a work in progress.'},
+  ]
+},
+{
+  id:'lhs475', name:'LHS 475', ly:40.7, dir:[-0.9,0.3], habitable:'LHS 475 b',
+  tagline:'Red dwarf · JWST-rocky world',
+  desc:'A faint red dwarf 41 light-years away whose planet LHS 475 b became the first rocky exoplanet confirmed by the James Webb Space Telescope in 2023.',
+  stars:[
+    {name:'LHS 475', type:'M3.5 V · red dwarf', color:'#ff7a52', glow:'#e64f26', size:20, dia:'≈ 280,000 km', temp:'3,250 °C', orbitR:0, psec:0, phase:0,
+     desc:'A dim red dwarf in Octans — small, cool, and close enough for JWST to study its planet’s atmosphere.'}
+  ],
+  planets:[
+    {name:'LHS 475 b', type:'Rocky planet · Earth-size', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:240, r:6, au:0.02, yrs:0.0055, spin:1.6, tilt:0.2,
+     dia:'≈ 0.99× Earth', period:'2.03 days', day:'Tidally locked', moons:'Unknown', temp:'≈ 300 °C (est.)',
+     desc:'An Earth-sized rocky world confirmed by JWST in 2023 — a hot, airless-or-thick-atmosphere puzzle piece.'},
+  ]
+},
+{
+  id:'kepler20', name:'Kepler-20', ly:950, dir:[-0.2,0.85], habitable:'Kepler-20 f',
+  tagline:'Sun-like star · five planets incl. Earth-sized worlds',
+  desc:'A Sun-like star 950 light-years away whose five-planet family included the first Earth-sized exoplanets ever confirmed, announced in 2011.',
+  stars:[
+    {name:'Kepler-20', type:'G8 V · Sun-like star', color:'#ffe0a0', glow:'#ffc266', size:40, dia:'≈ 1.0 million km', temp:'5,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'A slightly smaller, cooler twin of the Sun in the constellation Lyra.'}
+  ],
+  planets:[
+    {name:'Kepler-20 b', type:'Super-Earth · hot', color:'#d9a08a', dark:'#8a5f4a', feature:'lava', orbit:160, r:5.5, au:0.046, yrs:0.011, spin:1.7, tilt:0.15,
+     dia:'≈ 1.9× Earth', period:'3.7 days', day:'Tidally locked', moons:'None seen', temp:'Scorching',
+     desc:'The innermost planet — a rocky super-Earth baking close to its star.'},
+    {name:'Kepler-20 c', type:'Super-Earth', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:195, r:5.5, au:0.094, yrs:0.03, spin:1.5, tilt:0.2,
+     dia:'≈ 3× Earth', period:'10.9 days', day:'Unknown', moons:'None seen', temp:'Hot',
+     desc:'A thicker, hot super-Earth on a 10-day orbit.'},
+    {name:'Kepler-20 d', type:'Mini-Neptune', color:'#8fa8c9', dark:'#4d6484', feature:'neptune', orbit:245, r:7, au:0.35, yrs:0.18, spin:1.4, tilt:0.25,
+     dia:'≈ 2.8× Earth', period:'77 days', day:'Unknown', moons:'Unknown', temp:'Warm',
+     desc:'A low-density mini-Neptune, bigger than the inner rocky worlds but too warm for comfort.'},
+    {name:'Kepler-20 e', type:'Rocky planet · Earth-sized', color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:285, r:5, au:0.05, yrs:0.016, spin:1.6, tilt:0.2,
+     dia:'≈ 0.87× Earth (est.)', period:'6.1 days', day:'Tidally locked', moons:'None seen', temp:'≈ 400 °C',
+     desc:'One of the first Earth-sized exoplanets ever confirmed — a scorched, Venus-like world.'},
+    {name:'Kepler-20 f', type:'Rocky super-Earth · cool outer world', color:'#85b8a0', dark:'#426654', feature:'earthlike', orbit:370, r:6, au:0.11, yrs:0.045, spin:1.4, tilt:0.3,
+     dia:'≈ 1.1× Earth', period:'19.6 days', day:'Unknown', moons:'Unknown', temp:'Warm (est.)',
+     desc:'An Earth-sized world just beyond the inner scorched planets — still warm, but a milestone in exoplanet discovery.'},
+  ]
+},
+{
+  id:'l9859', name:'L 98-59', ly:34.6, dir:[-0.62,0.55], habitable:'L 98-59 d',
+  tagline:'Red dwarf · four small planets & a possible ocean',
+  desc:'A nearby red dwarf with a quartet of small planets. The third, L 98-59 d, may be a water-rich world, while a possible fourth lies near the habitable zone.',
+  stars:[
+    {name:'L 98-59', type:'M3 V · red dwarf', color:'#ff7555', glow:'#e64522', size:20, dia:'≈ 300,000 km', temp:'3,300 °C', orbitR:0, psec:0, phase:0,
+     desc:'A calm red dwarf in the constellation Volans, 34.6 light-years away.'}
+  ],
+  planets:[
+    {name:'L 98-59 b', type:'Rocky planet · small', color:'#c9a189', dark:'#7a5a48', feature:'rocky', orbit:175, r:4.5, au:0.028, yrs:0.008, spin:1.6, tilt:0.2,
+     dia:'≈ 0.8× Earth', period:'2.25 days', day:'Tidally locked', moons:'Unknown', temp:'Hot',
+     desc:'One of the smallest exoplanets found by the transit method — a Mars-sized world on a two-day orbit.'},
+    {name:'L 98-59 c', type:'Rocky super-Earth', color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:225, r:5.5, au:0.04, yrs:0.015, spin:1.5, tilt:0.2,
+     dia:'≈ 1.4× Earth', period:'3.7 days', day:'Tidally locked', moons:'Unknown', temp:'Very hot',
+     desc:'A warm rocky super-Earth wrapped in a thick, hazy atmosphere.'},
+    {name:'L 98-59 d', type:'Water-world candidate', color:'#5f9fd9', dark:'#2c5282', feature:'neptune', orbit:285, r:6.5, au:0.07, yrs:0.03, spin:1.4, tilt:0.25,
+     dia:'≈ 1.6× Earth', period:'7.5 days', day:'Unknown', moons:'Unknown', temp:'Warm (possible ocean)',
+     desc:'A dense small world whose composition hints at a deep global ocean or water-rich interior.'},
+    {name:'L 98-59 e', type:'Candidate super-Earth', color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:410, r:6, au:0.17, yrs:0.13, spin:1.2, tilt:0.4,
+     dia:'Candidate signal', period:'≈ 44 days (candidate)', day:'Unknown', moons:'Unknown', temp:'Cool (est.)',
+     desc:'A possible fourth planet near the habitable zone, still waiting for confirmation.'},
   ]
 }
 ];

@@ -318,6 +318,116 @@ const SITES = [
      dia:'≈ 0.7 ly jet', period:'—', day:'—', moons:'—', temp:'Extreme energy',
      desc:'A narrow beam of particles shooting out along the pulsar’s spin axis at a significant fraction of light-speed.'},
   ]
+},
+{
+  id:'carina', name:'Carina Nebula', ly:8500, dir:[-0.35,0.26], siteKind:'nebula',
+  galAng:5.35, galFrac:0.70, habitable:'Carina Nebula gas',
+  tagline:'NGC 3372 · colossal stellar nursery with Eta Carinae',
+  desc:'One of the largest and brightest nebulae in the Milky Way, 8,500 ly away — a roaring factory of massive stars dominated by the unstable supergiant Eta Carinae and its bipolar Homunculus Nebula.',
+  stars:[
+    {name:'Eta Carinae A', type:'Luminous blue variable · supernova candidate', color:'#e6efff', glow:'#9fc4ff', size:32, dia:'≈ 100× Sun', temp:'≈ 30,000 °C', orbitR:0, psec:0, phase:0,
+     desc:'A colossal unstable star with more than 100 solar masses — expected to explode as a supernova (or hypernova) someday.'},
+    {name:'Eta Carinae B', type:'O-type hot companion', color:'#dfeaff', glow:'#9fc4ff', size:22, dia:'≈ 30× Sun', temp:'≈ 37,000 °C', orbitR:60, psec:120, phase:1.9,
+     desc:'A scorching massive companion whipping around Eta Carinae A every 5.5 years in a highly eccentric orbit.'}
+  ],
+  planets:[
+    {name:'Carina Nebula gas', type:'Giant H II emission nebula', color:'#ff9a6b', dark:'#7a3e18', feature:'venus', orbit:235, r:16, au:1, yrs:1, spin:0.5, tilt:0.35,
+     dia:'≈ 300 ly across', period:'—', day:'—', moons:'—', temp:'10,000 K gas',
+     desc:'A vast glowing cloud of ionised hydrogen sculpted by fierce ultraviolet light and stellar winds.'},
+    {name:'Homunculus Nebula', type:'Bipolar dust shell · 1843 outburst', color:'#d9a08a', dark:'#8a5f4a', feature:'venus', orbit:370, r:13, au:0.5, yrs:1.6, spin:0.5, tilt:0.65,
+     dia:'≈ 1 ly across', period:'Expanding since 1843', day:'—', moons:'—', temp:'Warm dust',
+     desc:'Two glowing lobes of dust thrown out by Eta Carinae during its “Great Eruption” in the 1840s, when it briefly became one of the brightest stars in the sky.'},
+    {name:'Mystic Mountain', type:'Dust pillar · star-forming nursery', color:'#c98a5a', dark:'#7a4c2c', feature:'mars', orbit:505, r:12, au:1.2, yrs:2.5, spin:0.4, tilt:0.5,
+     dia:'≈ 3 ly tall pillar', period:'—', day:'—', moons:'—', temp:'Cold dense dust',
+     desc:'A towering pillar of cold gas and dust with newborn stars firing off jets from its peaks — made famous by Hubble.'},
+  ]
+},
+{
+  id:'whirlpool', name:'Whirlpool Galaxy', ly:23000000, dir:[0.92,-0.72], siteKind:'galaxy',
+  galAng:0.55, galFrac:1.16, habitable:'Whirlpool Spiral Arms',
+  tagline:'M51 · grand-design spiral galaxy in a cosmic dance',
+  desc:'The archetypal “grand-design” spiral galaxy 23 million light-years away, seen face-on and linked by a bridge of gas and stars to its dwarf companion NGC 5195. Its sweeping arms are traced by pink star-forming regions and dark dust lanes.',
+  stars:[
+    {name:'Whirlpool Core (M51*)', type:'Supermassive black hole · ~1M M☉', color:'#ffe0a0', glow:'#ffbe55', size:32,
+     dia:'Galaxy ≈ 76,000 ly across', temp:'Accretion disk: millions of °C', orbitR:0, psec:0, phase:0,
+     desc:'A relatively modest supermassive black hole at the heart of a spectacular spiral galaxy.'}
+  ],
+  planets:[
+    {name:'Whirlpool Spiral Arms', type:'Grand-design spiral arms', color:'#bcd4ff', dark:'#5d6f9e', feature:'ice', orbit:285, r:18, au:40000, yrs:200, spin:0.4, tilt:0.5,
+     dia:'≈ 76,000 ly across', period:'—', day:'—', moons:'—', temp:'Starlight & gas',
+     desc:'Two sweeping, well-defined spiral arms lined with bright blue young stars and glowing pink nebulae.'},
+    {name:'NGC 5195 Companion', type:'Dwarf companion galaxy', color:'#e8d0a0', dark:'#8a7a5a', feature:'venus', orbit:470, r:13, au:60000, yrs:800, spin:0.4, tilt:0.5,
+     dia:'≈ 25,000 ly across', period:'Interacting with M51', day:'—', moons:'—', temp:'Ancient stars',
+     desc:'A yellowish dwarf galaxy passing behind the Whirlpool — its gravity is thought to have triggered the spiral arms.'},
+    {name:'Whirlpool Dust Lanes', type:'Dark interstellar dust lanes', color:'#5a4a44', dark:'#2a201c', feature:'rocky', orbit:630, r:11, au:90000, yrs:1500, spin:0.4, tilt:0.55,
+     dia:'Filamentary dust network', period:'—', day:'—', moons:'—', temp:'Cold dust',
+     desc:'Filamentary lanes of cold dust silhouetted against the bright galactic core and arms.'},
+  ]
+},
+{
+  id:'triangulum', name:'Triangulum Galaxy', ly:2730000, dir:[0.12,-0.98], siteKind:'galaxy',
+  galAng:3.35, galFrac:1.11, habitable:'Triangulum Spiral Arms',
+  tagline:'M33 · the third-largest galaxy in the Local Group',
+  desc:'The third-largest member of our Local Group, 2.7 million light-years away — a delicate, flocculent spiral with a modest core and a sparkling tapestry of star-forming regions, possibly a distant satellite of Andromeda.',
+  stars:[
+    {name:'Triangulum Core (M33*)', type:'Stellar-mass/IMBH candidate', color:'#ffe0a0', glow:'#ffbe55', size:26,
+     dia:'Galaxy ≈ 60,000 ly across', temp:'Hot gas & young stars', orbitR:0, psec:0, phase:0,
+     desc:'A faint central region possibly harbouring an intermediate-mass black hole, much smaller than those in grander galaxies.'}
+  ],
+  planets:[
+    {name:'Triangulum Spiral Arms', type:'Flocculent spiral structure', color:'#bcd4ff', dark:'#5d6f9e', feature:'ice', orbit:275, r:17, au:30000, yrs:180, spin:0.4, tilt:0.48,
+     dia:'≈ 60,000 ly across', period:'—', day:'—', moons:'—', temp:'Starlight & gas',
+     desc:'Loose, patchy spiral arms bursting with young blue star clusters rather than clean grand-design sweeps.'},
+    {name:'Triangulum HII Regions', type:'Giant star-forming complexes', color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:410, r:14, au:45000, yrs:500, spin:0.4, tilt:0.5,
+     dia:'≈ 1,500 ly nebula', period:'—', day:'—', moons:'—', temp:'10,000 K gas',
+     desc:'NGC 604 — one of the largest known star-forming regions, spanning nearly 1,500 light-years and blazing with newborn massive stars.'},
+    {name:'Triangulum Star Cluster', type:'Young massive cluster', color:'#e6f0ff', dark:'#6b7a99', feature:'ice', orbit:560, r:11, au:65000, yrs:1000, spin:0.4, tilt:0.55,
+     dia:'Dense blue cluster', period:'—', day:'—', moons:'—', temp:'Hot young stars',
+     desc:'A rich swarm of bright, newly formed stars lighting up the galaxy’s outer disk.'},
+  ]
+},
+{
+  id:'tucanae', name:'47 Tucanae', ly:14700, dir:[-0.52,0.76], siteKind:'cluster',
+  galAng:5.9, galFrac:0.62, habitable:'47 Tucanae core',
+  tagline:'NGC 104 · second-brightest globular cluster in the sky',
+  desc:'A magnificent globular cluster 14,700 light-years away, packed with millions of ancient stars around a dense, brilliant core — and home to a rare family of millisecond pulsars.',
+  stars:[
+    {name:'47 Tucanae Core', type:'Globular cluster core · ~1M stars', color:'#ffe3ae', glow:'#ffc266', size:24, dia:'≈ 120 ly across', temp:'Ancient stars · 10,000 K+',
+     orbitR:0, psec:0, phase:0,
+     desc:'A gravitationally bound swarm of ancient stars orbiting the Milky Way’s halo — one of the densest stellar environments nearby.'}
+  ],
+  planets:[
+    {name:'47 Tucanae core', type:'Dense stellar core', color:'#ffe3ae', dark:'#a07d45', feature:'venus', orbit:230, r:15, au:7, yrs:8, spin:0.4, tilt:0.3,
+     dia:'Thousands of stars per cubic light-year', period:'—', day:'—', moons:'—', temp:'Dense starlight',
+     desc:'A dazzling crush of golden stars around the cluster’s centre of gravity.'},
+    {name:'47 Tucanae blue stragglers', type:'Blue straggler stars · stellar mergers', color:'#e6f0ff', dark:'#6b7a99', feature:'ice', orbit:360, r:12, au:20, yrs:30, spin:0.4, tilt:0.45,
+     dia:'Hot blue stars in a golden swarm', period:'—', day:'—', moons:'—', temp:'Hot blue stars',
+     desc:'Stars that appear younger and bluer than their neighbours — likely rejuvenated by stealing mass from companions or merging with them.'},
+    {name:'47 Tucanae tidal halo', type:'Outer cluster halo · tidal tails', color:'#d8c8a8', dark:'#80705a', feature:'rocky', orbit:520, r:11, au:100, yrs:150, spin:0.4, tilt:0.55,
+     dia:'≈ 120–200 ly across', period:'—', day:'—', moons:'—', temp:'Ancient stars',
+     desc:'A diffuse outer envelope of stars slowly being tugged away by the Milky Way’s gravity.'},
+  ]
+},
+{
+  id:'northamerica', name:'North America Nebula', ly:2200, dir:[0.45,-0.2], siteKind:'nebula',
+  galAng:0.42, galFrac:0.61, habitable:'North America Nebula gas',
+  tagline:'NGC 7000 · glowing continent of ionised hydrogen',
+  desc:'A vast emission nebula 2,200 light-years away in Cygnus whose shape resembles North America, glowing under the ultraviolet light of massive young stars and sculpted by the nearby Deneb region.',
+  stars:[
+    {name:'Deneb', type:'A2 Ia · blue-white supergiant', color:'#eaf2ff', glow:'#a8c8ff', size:42, dia:'≈ 200× Sun', temp:'≈ 8,500 °C', orbitR:0, psec:0, phase:0,
+     desc:'One of the brightest stars in the Milky Way — a blue supergiant helping to ionise and light up the surrounding Cygnus clouds.'}
+  ],
+  planets:[
+    {name:'North America Nebula gas', type:'H II emission region', color:'#ff8a6b', dark:'#7a3e2e', feature:'venus', orbit:225, r:15, au:0.5, yrs:0.4, spin:0.5, tilt:0.35,
+     dia:'≈ 100 ly across', period:'—', day:'—', moons:'—', temp:'~10,000 K gas',
+     desc:'A continent-shaped cloud of glowing hydrogen with a bright eastern coast and a dark gulf of dust.'},
+    {name:'Cygnus Wall', type:'Ionised front · ridge of gas', color:'#ffb36b', dark:'#8a5a2e', feature:'mars', orbit:365, r:13, au:0.8, yrs:0.9, spin:0.5, tilt:0.45,
+     dia:'≈ 20 ly ridge', period:'—', day:'—', moons:'—', temp:'Eroding gas front',
+     desc:'The brightest part of the nebula — a sharp ridge where radiation from young stars eats into the surrounding molecular cloud.'},
+    {name:'Pelican Nebula', type:'Emission nebula · stellar nursery', color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:500, r:12, au:1.1, yrs:1.6, spin:0.4, tilt:0.5,
+     dia:'≈ 40 ly across', period:'—', day:'—', moons:'—', temp:'Warm ionised gas',
+     desc:'A neighbouring star-forming cloud separated from the North America Nebula by a dark lane of dust.'},
+  ]
 }
 ];
 
@@ -397,7 +507,7 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='galaxy'){
     // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
     // pink star-forming knots — a whole galaxy in miniature
-    const arms = sys.id==='andromeda' ? 2 : 1;
+    const arms = ['andromeda','whirlpool','triangulum'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
     for(let i=0;i<1500;i++){
@@ -428,7 +538,7 @@ SITES.forEach(sys=>{
     }
   }
   if(sys.siteKind==='cluster'){
-    const dense = sys.id==='omega';
+    const dense = sys.id==='omega' || sys.id==='tucanae';
     sys.clusterStars=[];
     const count = dense?950:260;
     const maxR = dense?540:430;
