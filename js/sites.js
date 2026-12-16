@@ -1399,6 +1399,114 @@ const SITES = [
      desc:"The dark band of dust that splits the galaxy's light in two."}
   ]
 }
+,
+{
+  id:'thor', name:"Thor's Helmet (NGC 2359)", ly:12000, dir:[-0.95, 0.05], siteKind:'nebula',
+  galAng:2.5, galFrac:0.55, habitable:"Thor's Helmet Bubble Shell",
+  tagline:"A Wolf-Rayet bubble shaped like a Viking helmet",
+  desc:"A striking emission nebula about 12,000 light-years away in Canis Major, blown by the fierce wind of the Wolf-Rayet star WR 7 (HD 56925). The star's rapid mass loss has carved a complex bubble with two wing-like lobes, giving it the look of Thor's helmet.",
+  stars:[
+    {name:"WR 7 (HD 56925)", type:"Wolf-Rayet star · NGC 2359 core", color:'#dfeaff', glow:'#9fc4ff', size:34, dia:"≈ 8 million km", temp:"≈ 55,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"A dying massive star shedding its outer layers at millions of kilometres per hour, driving the Thor's Helmet bubble."}
+  ],
+  planets:[
+    {name:"Thor's Helmet Bubble Shell", type:"Wind-blown emission shell", color:'#7fe8d0', dark:'#2e7a70', feature:'venus', orbit:235, r:16, au:30, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 30 ly across", period:"—", day:"—", moons:"—", temp:"Ionised gas",
+     desc:"A glowing shell of gas swept up by the Wolf-Rayet star's ferocious wind."},
+    {name:"Thor's Helmet Wings", type:"Twin lobe filaments", color:'#8fb8e8', dark:'#476b8a', feature:'ice', orbit:365, r:13, au:45, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"≈ 20 ly across", period:"—", day:"—", moons:"—", temp:"Shock-excited gas",
+     desc:"Two wing-like lobes of gas thrown out by the star, glowing in oxygen and hydrogen emission."},
+    {name:"WR 7 Stellar Wind", type:"Fast Wolf-Rayet wind", color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:505, r:11, au:20, yrs:0.8, spin:0.4, tilt:0.68,
+     dia:"Wind region", period:"—", day:"—", moons:"—", temp:"Hot plasma",
+     desc:"A torrent of hot plasma streaming off the dying star, sculpting the surrounding bubble."}
+  ]
+},
+{
+  id:'runchicken', name:"Running Chicken Nebula (IC 2944)", ly:6500, dir:[0.85, -0.25], siteKind:'nebula',
+  galAng:3.1, galFrac:0.6, habitable:"Running Chicken Emission Cloud",
+  tagline:"A star-forming complex with dark globules and a running-bird shape",
+  desc:"A large emission nebula about 6,500 light-years away in Centaurus, lit by the young cluster IC 2948. Its glowing gas and dark dust trace the outline of a running chicken, and inside it sit Thackeray's globules — dense, dark knots of gas silhouetted against the bright nebula.",
+  stars:[
+    {name:"IC 2948", type:"Young open cluster · nebula core", color:'#dfeaff', glow:'#8fb8ff', size:30, dia:"≈ 12 ly across", temp:"≈ 28,000 °C (hottest members)", orbitR:0, psec:0, phase:0,
+     desc:"A young cluster of hot stars whose radiation lights the Running Chicken Nebula."}
+  ],
+  planets:[
+    {name:"Running Chicken Emission Cloud", type:"Broad pink emission nebula", color:'#ff8aa8', dark:'#7a2e4a', feature:'venus', orbit:235, r:16, au:15, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 50 ly across", period:"—", day:"—", moons:"—", temp:"Ionised hydrogen",
+     desc:"A vast pink cloud of ionised hydrogen, shaped by winds from the embedded cluster."},
+    {name:"Thackeray's Globules", type:"Dense dark gas globules", color:'#5a4a4a', dark:'#221a1a', feature:'rocky', orbit:365, r:13, au:20, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"A few ly across", period:"—", day:"—", moons:"—", temp:"Cold dense gas",
+     desc:"Dark, compact knots of gas where stars are forming — silhouetted against the glowing nebula."},
+    {name:"IC 2948 Cluster", type:"Hot young cluster stars", color:'#bcd4ff', dark:'#546a94', feature:'neptune', orbit:505, r:11, au:12, yrs:1.0, spin:0.4, tilt:0.68,
+     dia:"≈ 12 ly across", period:"—", day:"—", moons:"—", temp:"Young hot stars",
+     desc:"The young cluster that powers the nebula's glow."}
+  ]
+},
+{
+  id:'m78', name:"Messier 78 (NGC 2068)", ly:1600, dir:[0.1, 0.62], siteKind:'nebula',
+  galAng:5.7, galFrac:0.47, habitable:"M78 Reflection Cloud",
+  tagline:"The brightest reflection nebula in the sky",
+  desc:"A blue reflection nebula about 1,600 light-years away in Orion, and the brightest of its kind. Dust grains scatter the light of two young B-type stars, HD 38563A and B, while dark lanes cut across the glowing cloud and hide newborn stars.",
+  stars:[
+    {name:"HD 38563 A", type:"B-type star · illuminates M78", color:'#dfeaff', glow:'#9fc4ff', size:32, dia:"≈ 6 million km", temp:"≈ 20,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"One of the two hot young stars whose light is scattered by the dust of M78."}
+  ],
+  planets:[
+    {name:"M78 Reflection Cloud", type:"Blue starlit dust", color:'#8fb8e8', dark:'#476b8a', feature:'ice', orbit:235, r:16, au:4, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:"≈ 8 ly across", period:"—", day:"—", moons:"—", temp:"Starlit dust",
+     desc:"A blue cloud of dust reflecting the light of the young stars inside it."},
+    {name:"HD 38563 Binary", type:"Illuminating star pair", color:'#cfe0ff', dark:'#8fb8ff', feature:'neptune', orbit:365, r:13, au:3, yrs:0.8, spin:0.4, tilt:0.5,
+     dia:"Two hot young stars", period:"—", day:"—", moons:"—", temp:"Hot young stars",
+     desc:"The pair of B-type stars that light up the nebula."},
+    {name:"M78 Dark Lanes", type:"Dark dust across the glow", color:'#5a4a5a', dark:'#221a22', feature:'rocky', orbit:505, r:11, au:5, yrs:1.0, spin:0.4, tilt:0.68,
+     dia:"≈ 5 ly long", period:"—", day:"—", moons:"—", temp:"Cold dust",
+     desc:"Dark filaments of dust that split the blue reflection nebula."}
+  ]
+},
+{
+  id:'m4', name:"Messier 4", ly:7200, dir:[-0.7, -0.6], siteKind:'cluster',
+  galAng:4.65, galFrac:0.32, habitable:"M4 Central Core",
+  tagline:"A nearby globular with ancient white dwarfs and a pulsar planet",
+  desc:"A loose globular cluster in Scorpius, only 7,200 light-years away — one of the closest. About 75,000 ancient stars fill a ball roughly 75 light-years across, including a large population of white dwarfs and the pulsar PSR B1620-26 with its planet Methuselah.",
+  stars:[
+    {name:"M4 Core", type:"Globular cluster core · ~75,000 stars", color:'#ffd9a0', glow:'#ffbe55', size:30, dia:"Core ≈ 1.5 ly of stars", temp:"Mixed ancient suns", orbitR:0, psec:0, phase:0,
+     desc:"The heart of M4, where old stars crowd together at the centre of the cluster."},
+    {name:"M4 White Dwarf", type:"Ancient stellar remnant", color:'#dfeaff', glow:'#9fc4ff', size:9, dia:"≈ 10,000 km", temp:"≈ 10,000 °C", orbitR:190, psec:1700, phase:1.4,
+     desc:"One of the thousands of white dwarfs in M4 — the burnt-out cores of stars that died long ago."}
+  ],
+  planets:[
+    {name:"M4 Central Core", type:"Densest star field", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:0.005, yrs:0.4, spin:0.4, tilt:0.32,
+     dia:"Stars a light-week apart", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"The crowded centre of M4, glowing with the combined light of tens of thousands of old stars."},
+    {name:"M4 White Dwarf Field", type:"Ancient stellar remnants", color:'#cfe0ff', dark:'#5d7fa8', feature:'ice', orbit:380, r:13, au:0.008, yrs:0.8, spin:0.4, tilt:0.55,
+     dia:"Thousands of white dwarfs", period:"—", day:"—", moons:"—", temp:"Hot stellar embers",
+     desc:"A population of white dwarfs used to date the cluster at about 12 billion years old."},
+    {name:"M4 Tidal Halo", type:"Outer halo & tidal stream", color:'#b8c4d8', dark:'#68788f', feature:'rocky', orbit:540, r:11, au:0.012, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"Stars streaming outward", period:"—", day:"—", moons:"—", temp:"Old halo stars",
+     desc:"A sparse outer halo of stars slowly being stripped away by the Milky Way."}
+  ]
+},
+{
+  id:'m74', name:"Phantom Galaxy (M74)", ly:32000000, dir:[0.6, -0.8], siteKind:'galaxy',
+  galAng:1.7, galFrac:0.87, habitable:"M74 Grand-Design Core",
+  tagline:"A perfect face-on grand-design spiral",
+  desc:"A textbook grand-design spiral galaxy about 32 million light-years away in Pisces, seen perfectly face-on. Two sweeping arms wound around a small, bright nucleus are laced with pink star-forming knots and dark dust lanes — the \"Phantom Galaxy\" made famous by JWST's infrared portrait.",
+  stars:[
+    {name:"M74 Core", type:"Grand-design spiral nucleus", color:'#ffe3ae', glow:'#ffb84d', size:25, dia:"≈ 10,000 ly across", temp:"Ancient starlight", orbitR:0, psec:0, phase:0,
+     desc:"The small, bright nucleus of M74, surrounded by two near-perfect spiral arms."}
+  ],
+  planets:[
+    {name:"M74 Grand-Design Core", type:"Old yellow stellar nucleus", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:10000, yrs:100, spin:0.4, tilt:0.32,
+     dia:"≈ 10,000 ly across", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"A compact golden nucleus at the centre of the two sweeping arms."},
+    {name:"M74 Spiral Arms", type:"Grand-design spiral arms", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:15, au:60000, yrs:600, spin:0.4, tilt:0.55,
+     dia:"≈ 100,000 ly across", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"Two near-perfect arms of blue young stars and dust, wound tightly around the core."},
+    {name:"M74 H II Knots", type:"Pink star-forming regions", color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:540, r:12, au:40000, yrs:400, spin:0.4, tilt:0.68,
+     dia:"Thousands of nebulae", period:"—", day:"—", moons:"—", temp:"Glowing hydrogen gas",
+     desc:"Bright pink knots of ionised hydrogen strung along the arms, each a stellar nursery."}
+  ]
+}
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -1463,6 +1571,9 @@ SITES.forEach(sys=>{
     if(sys.id==='pacman') pal=['255,110,100','255,170,120','120,170,240','220,80,100'];
     if(sys.id==='monkeyhead') pal=['255,140,110','255,180,130','150,120,220','220,100,80'];
     if(sys.id==='seagull') pal=['255,120,140','255,180,150','110,170,240','230,110,140'];
+    if(sys.id==='thor') pal=['90,230,210','120,190,255','255,170,120','180,240,220'];
+    if(sys.id==='runchicken') pal=['255,110,150','255,160,130','120,170,240','230,90,130'];
+    if(sys.id==='m78') pal=['120,170,255','180,220,255','90,130,220','230,240,255'];
     if(sys.id==='trifid') pal=['255,120,170','110,180,255','255,160,120','180,120,255'];
     if(sys.id==='swanneb') pal=['255,140,90','255,180,120','110,200,230','220,110,80'];
     if(sys.id==='flame') pal=['255,140,60','255,100,50','200,80,40','255,180,110'];
@@ -1506,7 +1617,7 @@ SITES.forEach(sys=>{
     // pink star-forming knots — a whole galaxy in miniature
     // (elliptical galaxies get a smooth golden ellipsoid swarm; ring galaxies
     //  get an old core, a wide young-star ring and — for the Cartwheel — spokes)
-    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel','bodes','blackeye','m83','m94'].includes(sys.id) ? 2 : 1;
+    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel','bodes','blackeye','m83','m94','m74'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
     if(sys.ringGalaxy){
@@ -1621,7 +1732,7 @@ SITES.forEach(sys=>{
     }
   }
   if(sys.siteKind==='cluster'){
-    const dense = sys.id==='omega' || sys.id==='tucanae' || sys.id==='m13' || sys.id==='m22';
+    const dense = sys.id==='omega' || sys.id==='tucanae' || sys.id==='m13' || sys.id==='m22' || sys.id==='m4';
     sys.clusterStars=[];
     const count = dense?950:260;
     const maxR = dense?540:430;

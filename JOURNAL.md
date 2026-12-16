@@ -214,3 +214,23 @@ every 20 minutes.
     3:2:4:6 chain.
   - Added a 210-destination invariant to the validation suite (11 tests
     passing, all files syntax-clean, `git diff --check` clean).
+
+- 2026-12-16T08:35Z — Catalogue wave 9 (586 worlds: newborn planets & Wolf-Rayet bubbles):
+  - Added 9 more real systems from NASA Exoplanet Archive values →
+    **155 systems / 382 worlds**: pi Mensae (temperate super-Earth + eccentric
+    12-Jupiter giant), 70 Virginis (one of the 1996 first discoveries), Mu
+    Arae (4 planets, near 2:1 giants), HD 217107, HD 28185 (habitable-zone
+    giant), AU Microscopii (debris disk + 4 newborn planets, 22 Myr old),
+    K2-33 (planet only ~10 Myr old), K2-138 (6-planet near-resonant chain)
+    and Kepler-80 (6 planets in a three-body resonance chain).
+  - Added 5 more sites → **69 sites / 204 features**: Thor's Helmet (WR 7
+    bubble), Running Chicken Nebula (IC 2944 + Thackeray's globules), M78
+    (brightest reflection nebula), Messier 4 (globular with white dwarfs and
+    a pulsar planet) and the Phantom Galaxy (M74).
+  - AU Mic renders its 240-particle debris belt; M4 joins the dense
+    globular field; M74 renders as a two-armed grand-design spiral; new
+    palettes for Thor's Helmet, Running Chicken and M78.
+  - `fmtLy` now formats millions of light-years cleanly (`2.54M ly`,
+    `600M ly`) and main.js reuses it instead of duplicating the logic.
+  - README tables and help modal synced; tests extended (155/382 + 69/204 =
+    586 across 224 destinations; 11 tests passing; all files syntax-clean).

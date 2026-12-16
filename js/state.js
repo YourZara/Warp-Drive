@@ -109,7 +109,15 @@ function manualWarpRemainingLy(ly, pct){
 /* human-readable ly string shared by travel bar and sky markers */
 function fmtLy(ly){
   ly=Math.max(0, ly||0);
-  return ly>=1000 ? (ly/1000).toFixed(ly>=10000?0:1)+'k ly' : Math.round(ly)+' ly';
+  if(ly>=1e6){                       // millions of light-years for other galaxies
+    const s=(ly/1e6).toFixed(ly>=1e7?0:2);
+    return s.replace(/\.0+$/,'')+'M ly';
+  }
+  if(ly>=1000){
+    const s=(ly/1000).toFixed(ly>=10000?0:1);
+    return s.replace(/\.0$/,'')+'k ly';
+  }
+  return Math.round(ly)+' ly';
 }
 function destDirection(dest){
   const cur=G.system;

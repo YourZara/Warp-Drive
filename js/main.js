@@ -28,7 +28,7 @@ function startInterstellarWarp(id){
   if(typeof syncCourseBtn==='function') syncCourseBtn();
   toggleGalaxy(false);
   updateWarpTouchLabel();
-  toast(`🌀 Interstellar warp engaged — setting course for ${to.name} (${to.ly} ly)`, 3600);
+  toast(`🌀 Interstellar warp engaged — setting course for ${to.name} (${fmtLy(to.ly)})`, 3600);
   AudioEngine.pluck(392); setTimeout(()=>AudioEngine.pluck(587),180);
 }
 function abortTravel(){
@@ -49,7 +49,7 @@ function updateTravel(dt){
     G.stats.jumps++;
     loadSystem(id);
     G.ship.warp=1;
-    toast(`🌟 Arrival: ${name} — ${ly} ly from Sol. Welcome, Captain!`, 4500);
+    toast(`🌟 Arrival: ${name} — ${fmtLy(ly)} from Sol. Welcome, Captain!`, 4500);
     AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
     updateWarpTouchLabel(); updateTravelBar();
     scheduleAchievementCheck(1900);
@@ -304,7 +304,7 @@ function initUI(){
     list.forEach(s=>{
       const o=document.createElement('option');
       o.value=s.id;
-      const lyTxt=s.ly===0?'home':(s.ly>=1000?(s.ly/1000).toFixed(s.ly>=10000?0:1)+'k ly':s.ly+' ly');
+      const lyTxt=s.ly===0?'home':fmtLy(s.ly);
       o.textContent=`${s.siteKind?'★ ':''}${s.name} · ${lyTxt}`;
       og.appendChild(o);
     });

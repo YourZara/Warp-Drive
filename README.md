@@ -1,9 +1,9 @@
 # ✦ Stellar Voyage 3D — Warp-Drive Universe Simulator
 
-A flyable **3D** universe: **146 star systems** (353 worlds) plus **64 major
-galactic sites** (189 features) — **542 worlds/features total**: nebulae,
+A flyable **3D** universe: **155 star systems** (382 worlds) plus **69 major
+galactic sites** (204 features) — **586 worlds/features total**: nebulae,
 planetary nebulae, star clusters, pulsars, **four black holes** (Sagittarius
-A\*, a rogue stellar-mass hole, M87\* and Centaurus A\*) and **nineteen
+A\*, a rogue stellar-mass hole, M87\* and Centaurus A\*) and **twenty
 spiral, ring, dwarf and interacting galaxies** — all
 in a 3D browser game piloting the warp-drive starship **SSV Aurora**. Built as
 a proper multi-file project — plain HTML/CSS/JS, no build step, no
@@ -16,10 +16,10 @@ Warp-Drive/
 ├── css/
 │   └── style.css     ← all styling (HUD, galaxy views, travel bar…)
 └── js/
-    ├── data.js       ← catalogue: 146 star systems, stars & planets (real data)
+    ├── data.js       ← catalogue: 155 star systems, stars & planets (real data)
     ├── state.js      ← game state, 3D maths, body positions, persistence,
     │                   save export/import, charting helpers
-    ├── sites.js      ← 64 major sites: Sgr A*, Rogue Black Hole, Cen A*, Orion, Eagle,
+    ├── sites.js      ← 69 major sites: Sgr A*, Rogue Black Hole, Cen A*, Orion, Eagle,
     │                   Carina, Lagoon, Ring, Helix, Cat's Eye, Dumbbell, Veil,
     │                   Butterfly, Eskimo, Southern Ring, Ghost of Jupiter,
     │                   Little Dumbbell, Boomerang, California, Bubble, North
@@ -31,7 +31,8 @@ Warp-Drive/
     │                   Omega/Swan, Flame, Iris, Pelican, Wizard, M13, Double
     │                   Cluster, Geminga, Messier 22, PSR B1919+21,
     │                   Cocoon, Pacman, Monkey Head, Seagull, M83, M94,
-    │                   Needle Galaxy
+    │                   Needle Galaxy, M74, Thor's Helmet, Running Chicken,
+    │                   M78, Messier 4
     ├── ships.js      ← 6 playable low-poly ship hulls (hangar / L to cycle)
     ├── audio.js      ← procedural warp hum + discovery chimes (optional)
     ├── render3d.js   ← perspective 3D engine: lit planets, rings, ship mesh,
@@ -56,7 +57,7 @@ Double-click `index.html`, or from a terminal in this folder:
 xdg-open index.html
 ```
 
-## 🌌 The 146 star systems
+## 🌌 The 155 star systems
 
 | System | Distance | Highlights |
 |---|---|---|
@@ -100,6 +101,7 @@ xdg-open index.html
 | **HD 192310** | 28.7 ly | Orange dwarf with two Neptune-mass planets |
 | **GJ 367** | 30.7 ly | Iron-rich planet with a 7.7-hour year |
 | **GJ 357** | 31 ly | Red dwarf with two hot super-Earths and habitable-zone candidate d |
+| **AU Microscopii** | 31.7 ly | Young red dwarf with a debris disk and four newborn planets |
 | **Gliese 436** | 31.9 ly | Red dwarf with the first hot Neptune, trailing a hydrogen tail |
 | **HD 260655** | 32.6 ly | Two hot rocky super-Earths around a nearby M-dwarf |
 | **Pollux** | 33.8 ly | Orange giant hosting the giant planet Thestias (Pollux b) |
@@ -120,14 +122,18 @@ xdg-open index.html
 | **LHS 3844** | 48.6 ly | Ultra-short-period lava world racing around its star in 11 hours |
 | **LHS 1140** | 49 ly | Heavyweight habitable-zone super-Earth b |
 | **51 Pegasi** | 50.9 ly | 51 Pegasi b — the original hot Jupiter that launched exoplanet science |
+| **Mu Arae** | 50.9 ly | Four planets, including two giants in a near 2:1 resonance |
 | **Tau Boötis** | 51 ly | Bright star hosting the hot Jupiter Tau Boötis b |
 | **GJ 676 A** | 52.3 ly | Red dwarf with four planets, including two giants |
 | **Rho Coronae Borealis** | 56.3 ly | Sun-like star with a temperate 40-day gas giant |
+| **70 Virginis** | 58.4 ly | One of the first exoplanet giants ever discovered (1996) |
 | **14 Herculis** | 58.5 ly | Two giant planets on wide, decades-long orbits |
 | **GJ 3998** | 59.2 ly | Red dwarf hosting three super-Earths |
+| **pi Mensae** | 59.6 ly | Temperate super-Earth and a wildly eccentric giant |
 | **Beta Pictoris** | 63.4 ly | Young star with edge-on debris disk and two imaged/wobble giants |
 | **HD 189733** | 64.5 ly | Blue hot Jupiter with 8,700 km/h winds and possible glass rain |
 | **LHS 1678** | 64.8 ly | Three tiny planets, two of them Earth-size |
+| **HD 217107** | 65.4 ly | Hot Jupiter plus a distant eccentric giant |
 | **GJ 3293** | 65.9 ly | Four planets around a quiet red dwarf |
 | **16 Cygni** | 69 ly | Solar-twin binary with wildly eccentric planet 16 Cygni Bb |
 | **LTT 3780** | 71.7 ly | Hot super-Earth and a warm sub-Neptune |
@@ -141,6 +147,7 @@ xdg-open index.html
 | **HAT-P-11** | 123.2 ly | Tilted hot Neptune and a distant massive giant |
 | **K2-18** | 124 ly | Sub-Neptune with water vapour — possible ocean world |
 | **HD 10180** | 127.1 ly | Six-planet system in a near-resonant chain |
+| **HD 28185** | 128.4 ly | Giant planet in the habitable zone and a distant companion |
 | **HR 8799** | 129 ly | Four directly-imaged young giant planets |
 | **K2-3** | 143.7 ly | Three planets, two at the habitable-zone edge |
 | **HD 209458** | 157 ly | Osiris — first transiting exoplanet, with a comet-like escaping tail |
@@ -165,6 +172,7 @@ xdg-open index.html
 | **WASP-18** | 402.7 ly | Hot Jupiter on a 0.94-day orbit, spiralling inward |
 | **Kepler-78** | 406 ly | Lava world Kepler-78 b racing around its star in 8.5 hours |
 | **KELT-20** | 445 ly | Ultra-hot Jupiter around a hot A-type star |
+| **K2-33** | 454.2 ly | Newborn planet only about 10 million years old |
 | **CoRoT-7** | 489 ly | First rocky exoplanet found by CoRoT — a blazing lava world |
 | **Kepler-296** | 544.7 ly | Five planets around a binary, two in the habitable zone |
 | **Kepler-10** | 560 ly | Ancient solar twin; first confirmed Kepler rocky planet Kepler-10b |
@@ -172,6 +180,7 @@ xdg-open index.html
 | **WASP-76** | 634 ly | Iron-rain inferno WASP-76 b with molten metal falling from the sky |
 | **Kepler-22** | 640 ly | First confirmed habitable-zone planet around a Sun-like star |
 | **Kepler-438** | 640 ly | Earth-size habitable-zone world orbiting a superflaring red dwarf |
+| **K2-138** | 660.7 ly | Six sub-Neptunes in a near-resonant chain |
 | **KELT-9** | 670 ly | Hottest known exoplanet KELT-9 b, a 4,000 °C metal-cloud inferno |
 | **WASP-39** | 697.9 ly | Inflated hot Saturn with water and photochemical sulphur |
 | **TrES-2** | 702 ly | Darkest known exoplanet, reflecting less than 1% of starlight |
@@ -181,6 +190,7 @@ xdg-open index.html
 | **Kepler-1544** | 1,092.9 ly | Habitable-zone super-Earth on a 169-day orbit |
 | **HAT-P-7** | 1,112 ly | Retrograde hot Jupiter with a glowing iron dayside |
 | **Kepler-62** | 1,200 ly | Five planets with two habitable-zone ocean-world candidates e & f |
+| **Kepler-80** | 1,205 ly | Six planets in a three-body resonance chain |
 | **Kepler-442** | 1,206 ly | One of the most Earth-like habitable-zone super-Earths known |
 | **TOI-1338** | 1,301 ly | TESS circumbinary pair: super-puff b & Saturn-mass c around two suns |
 | **WASP-17** | 1,324 ly | Retrograde super-puff gas giant orbiting the wrong way |
@@ -223,6 +233,7 @@ xdg-open index.html
 | **Dumbbell Nebula** (M27) | 1,360 ly | First planetary nebula discovered — hourglass lobes & turquoise outer halo |
 | **Horsehead Nebula** | 1,375 ly | Barnard 33 dark cloud silhouetted against glowing IC 434, with Flame Nebula |
 | **Flame Nebula (NGC 2024)** | 1,400 ly | Orange emission cloud beside the blue supergiant Alnitak |
+| **Messier 78 (NGC 2068)** | 1,600 ly | Brightest reflection nebula — blue starlit dust in Orion |
 | **Pelican Nebula (IC 5070)** | 1,800 ly | Pelican-shaped cloud beside the North America Nebula |
 | **Southern Ring Nebula** (NGC 3132) | 2,000 ly | JWST-layered petal shells around a white dwarf & companion |
 | **North America Nebula** | 2,200 ly | Glowing continent of ionised hydrogen, Cygnus Wall & Pelican Nebula |
@@ -243,8 +254,10 @@ xdg-open index.html
 | **Omega Nebula (M17)** | 5,500 ly | The Swan Nebula — a brilliant bar of star-forming gas |
 | **Monkey Head Nebula (NGC 2174)** | 6,400 ly | Monkey-faced cloud with pillars and proplyds |
 | **Crab Nebula** (M1) | 6,500 ly | A pulsar spinning 30×/sec, beaming light through supernova filaments |
+| **Running Chicken Nebula (IC 2944)** | 6,500 ly | Star-forming complex with Thackeray's dark globules |
 | **Eagle Nebula** (M16) | 7,000 ly | The Pillars of Creation — towers of gas birthing stars |
 | **Wizard Nebula (NGC 7380)** | 7,200 ly | Wizard-shaped cloud wrapped around young cluster NGC 7380 |
+| **Messier 4** | 7,200 ly | Nearby globular with white dwarfs and a pulsar planet |
 | **Double Cluster** | 7,500 ly | Twin young clusters h and χ Persei in Perseus |
 | **Tycho's Supernova Remnant** | 8,000 ly | Shock shell & forged ejecta knots from the supernova Tycho saw in 1572 |
 | **Carina Nebula** | 8,500 ly | Massive stellar nursery with Eta Carinae & the Homunculus Nebula |
@@ -252,6 +265,7 @@ xdg-open index.html
 | **Messier 22** | 10,600 ly | One of the nearest globulars: 80,000 ancient suns |
 | **Bubble Nebula** (NGC 7635) | 11,000 ly | Stellar-wind bubble blown by massive star BD+60 2522 |
 | **Cassiopeia A** | 11,000 ly | Youngest known Milky Way supernova remnant with ejecta jets & neutron star |
+| **Thor's Helmet (NGC 2359)** | 12,000 ly | Wolf-Rayet bubble shaped like a Viking helmet |
 | **47 Tucanae** | 14,700 ly | Dense globular cluster with ancient stars & blue stragglers |
 | **Omega Centauri** | 17,400 ly | Globular cluster: ~10 million ancient stars in a golden swarm |
 | **Hercules Cluster (M13)** | 22,200 ly | 300,000 ancient suns — the north's finest globular cluster |
@@ -270,6 +284,7 @@ xdg-open index.html
 | **Pinwheel Galaxy** (M101) | 21M ly | Face-on grand-design spiral with starburst knots & NGC 5474 companion |
 | **Whirlpool Galaxy** (M51) | 23M ly | Grand-design spiral arms interlocked with NGC 5195 |
 | **Sombrero Galaxy** (M104) | 29M ly | Edge-on spiral with brilliant bulge, dark dust ring & huge globular halo |
+| **Phantom Galaxy (M74)** | 32M ly | Perfect face-on grand-design spiral |
 | **Needle Galaxy (NGC 4565)** | 40M ly | Edge-on spiral split by a dark dust lane |
 | **Antennae Galaxies** | 45M ly | Two colliding spirals with tidal tails and blazing starburst knots |
 | **M87 (Virgo A)** | 53M ly | Giant elliptical galaxy with first imaged black hole & relativistic jet |
@@ -294,13 +309,13 @@ destination's distance and your actual speed, the point swells into a
 corona-bright star as the gap closes, and you drop out of warp at arrival
 behind a flash. Marker **names are off by default** to keep the sky
 uncluttered — toggle them in ⚙ Settings (the
-destination you're warping toward is always labelled). 542 worlds/features
+destination you're warping toward is always labelled). 586 worlds/features
 in total to fly to, scan and discover — progress is saved in your browser
 automatically, and your last visited destination is restored when you return. Releasing **SHIFT** during manual warp **holds** your progress
 (remaining distance never increases); only actively flying away from the
 target slowly bleeds it.
 
-Open the **🗂 Discovery Logbook (B)** for a searchable codex of all 542
+Open the **🗂 Discovery Logbook (B)** for a searchable codex of all 586
 worlds — nearest destination first — with progress stats,
 discovered/undiscovered/charted filters, a **🎯 Nearest undiscovered** jump
 button, one-click warp/inspect actions and **28 achievements**. Progress, ship
@@ -360,7 +375,7 @@ panel buttons.
   PSR B1257+12, PSR B1620-26, PSR J1719-1438 and Geminga pulsar systems),
   1,500-particle tilted spiral galaxies (Andromeda, Triangulum, Whirlpool,
   Pinwheel, Sombrero, LMC, SMC, Cigar, Antennae, Bode's, Black Eye, Sculptor,
-  M83, M94),
+  M83, M94, M74),
   ring galaxies with an old core and a bright young-star ring (Hoag's Object,
   Cartwheel — plus radial spokes), a smooth golden elliptical swarm for M87
   and a dust-lane elliptical for Centaurus A (both with black-hole disk &
@@ -406,8 +421,8 @@ for f in js/*.js; do node --check "$f"; done
 node --test
 ```
 
-`tests/validate.test.mjs` checks catalogue integrity (146 systems / 353
-worlds + 64 sites / 189 features, unique world keys, habitable worlds, planet
+`tests/validate.test.mjs` checks catalogue integrity (155 systems / 382
+worlds + 69 sites / 204 features, unique world keys, habitable worlds, planet
 fields, ring galaxies, dust lanes, belts and site scenery generation), ship mesh indices, HTML/JS ID consistency,
 paused binary stars, manual-warp remaining-distance math, system charting
 helpers, save validation/clamping round-trip, local loader sanitisation,

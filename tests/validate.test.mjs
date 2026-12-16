@@ -48,11 +48,11 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 146, 'expected 146 star systems');
-  assert.equal(SITES.length, 64, 'expected 64 major galactic sites');
+  assert.equal(SYSTEMS.length, 155, 'expected 155 star systems');
+  assert.equal(SITES.length, 69, 'expected 69 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
-  assert.equal(all.length, 210, 'expected 210 destinations');
+  assert.equal(all.length, 224, 'expected 224 destinations');
   const ids = all.map(s => s.id);
   assert.equal(new Set(ids).size, ids.length, 'destination ids must be unique');
 
@@ -63,13 +63,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    353,
-    'expected 353 worlds across star systems'
+    382,
+    'expected 382 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    189,
-    'expected 189 features across major sites'
+    204,
+    'expected 204 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -164,6 +164,23 @@ test('catalogue and ship data are internally consistent', () => {
     'M83 should render a 1,500-particle spiral galaxy');
   assert.ok(SITES.find(s => s.id === 'ngc4565').dustParticles.length > 100,
     'NGC 4565 should render its dark dust lane');
+
+  // wave 9: young systems, resonant chains and new deep-sky scenery
+  assert.equal(SYSTEMS.find(s => s.id === 'k2138').planets.length, 6,
+    'K2-138 should keep its six-planet chain');
+  assert.equal(SYSTEMS.find(s => s.id === 'kep80').planets.length, 6,
+    'Kepler-80 should keep its six planets');
+  assert.ok(SYSTEMS.find(s => s.id === 'aumic').asteroids.length > 100,
+    'AU Microscopii should render its debris disk');
+  assert.ok(SYSTEMS.find(s => s.id === 'k233').planets.some(p => p.type.includes('Young')),
+    'K2-33 b should be labelled as a young planet');
+  for (const id of ['thor', 'runchicken', 'm78', 'm4', 'm74']) {
+    assert.ok(SITES.find(s => s.id === id), `missing wave-9 site ${id}`);
+  }
+  assert.ok(SITES.find(s => s.id === 'm4').clusterStars.length > 500,
+    'M4 should render a dense globular cluster field');
+  assert.ok(SITES.find(s => s.id === 'm74').galaxyParticles.length === 1500,
+    'M74 should render a 1,500-particle grand-design spiral');
 
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);
@@ -263,6 +280,9 @@ test('manual-warp remaining distance shrinks with progress and never grows while
   assert.equal(fmtLy(444), '444 ly');
   assert.equal(fmtLy(1344), '1.3k ly');
   assert.equal(fmtLy(26000), '26k ly');
+  assert.equal(fmtLy(2537000), '2.54M ly');
+  assert.equal(fmtLy(15000000), '15M ly');
+  assert.equal(fmtLy(600000000), '600M ly');
 });
 
 test('system charting helpers track discovered worlds', () => {

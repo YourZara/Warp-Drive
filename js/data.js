@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 146 star systems, their stars
+   data.js — Stellar catalogue: 155 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -2572,6 +2572,193 @@ const SYSTEMS = [
     {name:"LTT 3780 c", type:"Temperate sub-Neptune · 8× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:10.1, au:0.0757, yrs:0.03354, spin:1.4, tilt:0.35,
      dia:"≈ 30,453 km", period:"12.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 86 °C (359 K)",
      desc:"A warm sub-Neptune just inside the habitable zone."}
+  ]
+}
+,
+{
+  id:'pimen', name:"pi Mensae", ly:59.6, dir:[0.999, 0.05], habitable:"HD 39091 b",
+  tagline:"A temperate super-Earth and an eccentric giant",
+  desc:"A bright G0 star in Mensa, just 59.6 light-years away. In 2018 a transiting super-Earth was found close in, and further out a giant planet swings around on a highly eccentric 5.7-year orbit — a gravitational disruptor that shapes the whole system.",
+  stars:[
+    {name:"pi Mensae", type:"G0 V · yellow dwarf", color:'#fff3d8', glow:'#ffd9a0', size:38, dia:"≈ 1.15 million km", temp:"≈ 5,720 °C", orbitR:0, psec:0, phase:0,
+     desc:"A bright, Sun-like star in Mensa, 59.6 light-years away, with a temperate super-Earth and a wildly eccentric giant."}
+  ],
+  planets:[
+    {name:"pi Men c", type:"Hot Neptune · 3.5× Earth", color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:200, r:7.4, au:0.069, yrs:0.01716, spin:1.4, tilt:0.35,
+     dia:"≈ 26,847 km", period:"6.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 903 °C (1,176 K)",
+     desc:"A hot super-Earth transiting its bright star every 6.3 days."},
+    {name:"pi Men d", type:"Warm Neptune · 13.4× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:11.8, au:0.506, yrs:0.33703, spin:1.4, tilt:0.35,
+     dia:"≈ 47,400 km", period:"123.1 days (0.3 years)", day:"Unknown", moons:'Unknown', temp:"≈ 170 °C (444 K)",
+     desc:"A warm sub-Neptune on an eccentric 123-day orbit."},
+    {name:"HD 39091 b", type:"Cold gas giant · 12.4× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:304, r:22, au:3.1, yrs:5.71855, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.11× Jupiter", period:"2088.7 days (5.7 years)", day:"Unknown", moons:'Unknown', temp:"≈ -94 °C (179 K)",
+     desc:"A 12-Jupiter-mass giant on a wildly eccentric 5.7-year orbit."}
+  ]
+},
+{
+  id:'vir70', name:"70 Virginis", ly:58.4, dir:[0.913, 0.408], habitable:"70 Vir b",
+  tagline:"One of the first exoplanet giants ever found",
+  desc:"A yellow dwarf in Virgo, 58 light-years away. Its planet, 70 Virginis b, was announced in 1996 among the first handful of known exoplanets — a giant on a 117-day orbit that at first seemed to lie in the habitable zone.",
+  stars:[
+    {name:"70 Virginis", type:"G5 V · yellow dwarf", color:'#ffe8b0', glow:'#ffcc70', size:36, dia:"≈ 1.05 million km", temp:"≈ 5,220 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star in Virgo whose giant planet was one of the first ever discovered, announced in 1996."}
+  ],
+  planets:[
+    {name:"70 Vir b", type:"Warm gas giant · 7.49× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.481, yrs:0.31947, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.12× Jupiter", period:"116.7 days (0.3 years)", day:"Unknown", moons:'Unknown', temp:"≈ 252 °C (525 K)",
+     desc:"A 7.5-Jupiter-mass giant on an eccentric 117-day orbit, discovered in 1996."}
+  ]
+},
+{
+  id:'muara', name:"Mu Arae", ly:50.9, dir:[0.697, 0.717], habitable:"HD 160691 b",
+  tagline:"Four planets around a quiet subgiant",
+  desc:"A yellow subgiant in Ara, 51 light-years away, with four planets discovered over two decades. Its two middle giants sit close to a 2:1 period ratio, gently pushing and pulling each other in a gravitational dance.",
+  stars:[
+    {name:"Mu Arae", type:"G3 IV-V · yellow subgiant", color:'#ffe8b0', glow:'#ffcc70', size:38, dia:"≈ 1.4 million km", temp:"≈ 5,430 °C", orbitR:0, psec:0, phase:0,
+     desc:"A yellow subgiant in Ara with four planets, including a famous pair of giants in a near 2:1 resonance."}
+  ],
+  planets:[
+    {name:"HD 160691 d", type:"Warm Neptune · 10.5× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:200, r:11.2, au:0.0952, yrs:0.02639, spin:1.4, tilt:0.35,
+     dia:"≈ 41,157 km", period:"9.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 627 °C (900 K)",
+     desc:"A hot sub-Neptune on a 9.6-day orbit."},
+    {name:"HD 160691 e", type:"Warm gas giant · 7× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:252, r:22, au:0.96, yrs:0.84298, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.07× Jupiter", period:"307.9 days (0.8 years)", day:"Unknown", moons:'Unknown', temp:"≈ 55 °C (328 K)",
+     desc:"A giant planet in a near 2:1 resonance with its neighbour."},
+    {name:"HD 160691 b", type:"Cold gas giant · 4.3× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:304, r:22, au:1.5, yrs:1.76591, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.07× Jupiter", period:"645 days (1.8 years)", day:"Unknown", moons:'Unknown', temp:"≈ -11 °C (262 K)",
+     desc:"A giant in the outer habitable zone, locked in resonance with HD 160691 e."},
+    {name:"HD 160691 c", type:"Cold gas giant · 4.4× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:356, r:22, au:4.17, yrs:10.8063, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.07× Jupiter", period:"3947 days (10.8 years)", day:"Unknown", moons:'Unknown', temp:"≈ -116 °C (157 K)",
+     desc:"A cold giant on an 11-year orbit, the outermost of the four."}
+  ]
+},
+{
+  id:'hd217107', name:"HD 217107", ly:65.4, dir:[0.408, 0.913], habitable:"HD 217107 c",
+  tagline:"A hot Jupiter and a distant eccentric giant",
+  desc:"A yellow subgiant in Pisces, 65 light-years away. Its inner planet is a hot Jupiter in a 7.1-day orbit, while a second, more massive giant circles far out on a 14-year eccentric path.",
+  stars:[
+    {name:"HD 217107", type:"G7 IV · yellow subgiant", color:'#ffe0a0', glow:'#ffc266', size:36, dia:"≈ 1.1 million km", temp:"≈ 5,260 °C", orbitR:0, psec:0, phase:0,
+     desc:"A yellow subgiant in Pisces with a hot Jupiter and a distant eccentric giant — a classic pair."}
+  ],
+  planets:[
+    {name:"HD 217107 b", type:"Hot Jupiter · 1.45× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.07359, yrs:0.01951, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.21× Jupiter", period:"7.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 833 °C (1,106 K)",
+     desc:"A hot Jupiter skimming its star every 7.1 days."},
+    {name:"HD 217107 c", type:"Cold gas giant · 4.37× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:252, r:22, au:5.922, yrs:14.06899, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.15× Jupiter", period:"5138.7 days (14.1 years)", day:"Unknown", moons:'Unknown', temp:"≈ -150 °C (123 K)",
+     desc:"A distant eccentric giant on a 14-year orbit."}
+  ]
+},
+{
+  id:'hd28185', name:"HD 28185", ly:128.4, dir:[0.071, 0.997], habitable:"HD 28185 b",
+  tagline:"A habitable-zone giant and its distant twin",
+  desc:"A yellow dwarf in Eridanus, 128 light-years away. HD 28185 b is a giant planet on a nearly circular one-year orbit in the habitable zone — a scaled-up Jupiter in Earth's place — with a second giant much farther out.",
+  stars:[
+    {name:"HD 28185", type:"G5 V · yellow dwarf", color:'#ffe8b0', glow:'#ffcc70', size:36, dia:"≈ 1.05 million km", temp:"≈ 5,330 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star in Eridanus with a giant planet in the habitable zone and a distant companion."}
+  ],
+  planets:[
+    {name:"HD 28185 b", type:"Cold gas giant · 5.85× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:200, r:22, au:1.034, yrs:1.05659, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.14× Jupiter", period:"385.9 days (1.1 years)", day:"Unknown", moons:'Unknown', temp:"≈ -1 °C (272 K)",
+     desc:"A giant planet in the habitable zone on a 386-day orbit."},
+    {name:"HD 28185 c", type:"Cold gas giant · 6× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:252, r:22, au:8.5, yrs:24.88706, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.14× Jupiter", period:"9090 days (24.9 years)", day:"Unknown", moons:'Unknown', temp:"≈ -178 °C (95 K)",
+     desc:"A cold giant on a 25-year orbit far beyond its sibling."}
+  ]
+},
+{
+  id:'aumic', name:"AU Microscopii", ly:31.7, dir:[-0.276, 0.961], belt:[320,430,240], habitable:"AU Mic c",
+  tagline:"A young red dwarf with a debris disk and newborn planets",
+  desc:"A young red dwarf in Microscopium, just 32 light-years away and only about 22 million years old. Its famous edge-on debris disk glows in scattered starlight, and at least four planets are still forming inside it — a live view of planet birth.",
+  stars:[
+    {name:"AU Mic", type:"M1 V · red dwarf", color:'#ff7a52', glow:'#e64f26', size:22, dia:"≈ 0.42 million km", temp:"≈ 3,410 °C", orbitR:0, psec:0, phase:0,
+     desc:"A young red dwarf in Microscopium, only 32 light-years away, still ringed by a bright debris disk and newborn planets."}
+  ],
+  planets:[
+    {name:"AU Mic d", type:"Frozen rocky world · 1.1× Earth", color:'#a9b8cc', dark:'#5d6f88', feature:'ice', orbit:200, r:8.3, au:0.0546, yrs:0.03487, spin:1.4, tilt:0.35,
+     dia:"≈ 12,997 km", period:"12.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"Unknown",
+     desc:"A rocky newborn planet on a 12.7-day orbit (distance estimated)."},
+    {name:"AU Mic b", type:"Warm gas giant · 9× Earth", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:252, r:18.6, au:0.07, yrs:0.02317, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 61,034 km", period:"8.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 282 °C (555 K)",
+     desc:"A hot, puffy Neptune-size world orbiting in just 8.5 days."},
+    {name:"AU Mic c", type:"Warm Neptune · 14.5× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:304, r:10.6, au:0.119, yrs:0.05163, spin:1.4, tilt:0.35,
+     dia:"≈ 35,550 km", period:"18.9 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 152 °C (425 K)",
+     desc:"A warm Neptune on an unusually eccentric 19-day orbit."},
+    {name:"AU Mic e", type:"Cold gas giant · 21.1× Earth", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:356, r:18.6, au:0.168, yrs:0.09065, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 62,054 km", period:"33.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"Unknown",
+     desc:"A Neptune-class world on a 33-day orbit (distance estimated)."}
+  ]
+},
+{
+  id:'k233', name:"K2-33", ly:454.2, dir:[-0.589, 0.808], habitable:"K2-33 b",
+  tagline:"A planet still being born",
+  desc:"A red dwarf in Scorpius, about 450 light-years away and a member of the Upper Scorpius association. Its transiting planet, K2-33 b, is only about 10 million years old — a newborn in astronomical terms, still swollen with heat and possibly shedding its primordial envelope.",
+  stars:[
+    {name:"K2-33", type:"M3.3 V · red dwarf", color:'#ff7555', glow:'#e64522', size:19, dia:"≈ 0.29 million km", temp:"≈ 3,270 °C", orbitR:0, psec:0, phase:0,
+     desc:"A red dwarf in Scorpius whose planet is only about 10 million years old — one of the youngest ever found."}
+  ],
+  planets:[
+    {name:"K2-33 b", type:"Young hot Neptune · mass unmeasured", color:'#d8b48a', dark:'#8a6a45', feature:'neptune', orbit:200, r:13.6, au:0.0409, yrs:0.01485, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.45× Jupiter", period:"5.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 577 °C (850 K)",
+     desc:"A newborn Neptune-size planet still glowing with formation heat."}
+  ]
+},
+{
+  id:'k2138', name:"K2-138", ly:660.7, dir:[-0.83, 0.558], habitable:"K2-138 g",
+  tagline:"A six-planet chain found by citizen scientists",
+  desc:"A yellow dwarf in Aquarius, 660 light-years away, whose six sub-Neptunes lie in a near-resonant chain. The system was discovered in K2 data with help from citizen scientists, and the planets' sizes decrease smoothly inward like a staircase.",
+  stars:[
+    {name:"K2-138", type:"G8 V · yellow dwarf", color:'#ffe0a0', glow:'#ffc266', size:35, dia:"≈ 0.95 million km", temp:"≈ 5,360 °C", orbitR:0, psec:0, phase:0,
+     desc:"A yellow dwarf in Aquarius with six sub-Neptunes in a nearly resonant chain — found with the help of citizen scientists."}
+  ],
+  planets:[
+    {name:"K2-138 b", type:"Hot rocky world · 3.1× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:6.5, au:0.03385, yrs:0.00644, spin:1.4, tilt:0.35,
+     dia:"≈ 19,240 km", period:"2.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 884 °C (1,157 K)",
+     desc:"The innermost of the chain, a hot super-Earth on a 2.4-day orbit."},
+    {name:"K2-138 c", type:"Hot Neptune · 6.3× Earth", color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:252, r:7.6, au:0.04461, yrs:0.00975, spin:1.4, tilt:0.35,
+     dia:"≈ 29,294 km", period:"3.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 739 °C (1,012 K)",
+     desc:"A hot sub-Neptune keeping near-resonant time with its neighbours."},
+    {name:"K2-138 d", type:"Warm Neptune · 7.9× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:304, r:10.1, au:0.05893, yrs:0.0148, spin:1.4, tilt:0.35,
+     dia:"≈ 30,453 km", period:"5.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 615 °C (888 K)",
+     desc:"A warm sub-Neptune in the near-resonant chain."},
+    {name:"K2-138 e", type:"Warm Neptune · 13× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:356, r:11.4, au:0.0782, yrs:0.02262, spin:1.4, tilt:0.35,
+     dia:"≈ 43,195 km", period:"8.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 484 °C (757 K)",
+     desc:"A larger sub-Neptune with a low density."},
+    {name:"K2-138 f", type:"Warm Neptune · 1.6× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:408, r:10.8, au:0.10447, yrs:0.03493, spin:1.4, tilt:0.35,
+     dia:"≈ 37,003 km", period:"12.8 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 380 °C (653 K)",
+     desc:"A low-mass sub-Neptune in the chain."},
+    {name:"K2-138 g", type:"Warm Neptune · 4.3× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:460, r:10.9, au:0.23109, yrs:0.1149, spin:1.4, tilt:0.35,
+     dia:"≈ 38,392 km", period:"42 days", day:"Unknown", moons:'Unknown', temp:"≈ 172 °C (445 K)",
+     desc:"The outermost planet on a 42-day orbit — a temperate sub-Neptune."}
+  ]
+},
+{
+  id:'kep80', name:"Kepler-80", ly:1205.0, dir:[-0.971, 0.239], habitable:"Kepler-80 g",
+  tagline:"Six planets in a three-body resonance chain",
+  desc:"An orange dwarf in Cygnus, 1,205 light-years away. Its six planets form a chain of three-body resonances, with pairs and triples of planets repeatedly lining up — a gravitational arrangement that has persisted for billions of years.",
+  stars:[
+    {name:"Kepler-80", type:"K5 V · orange dwarf", color:'#ffb36b', glow:'#ff9a3d', size:30, dia:"≈ 0.72 million km", temp:"≈ 4,270 °C", orbitR:0, psec:0, phase:0,
+     desc:"An orange dwarf in Cygnus with six planets in a remarkable chain of three-body resonances."}
+  ],
+  planets:[
+    {name:"Kepler-80 f", type:"Hot rocky world · mass unmeasured", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:6.0, au:0.0175, yrs:0.0027, spin:1.4, tilt:0.35,
+     dia:"≈ 15,418 km", period:"23.7 hours", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 781 °C (1,054 K)",
+     desc:"A scorched planet with a year of just 23.7 hours."},
+    {name:"Kepler-80 d", type:"Hot rocky world · 6.8× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:252, r:6.5, au:0.0372, yrs:0.00841, spin:1.4, tilt:0.35,
+     dia:"≈ 19,495 km", period:"3.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 449 °C (722 K)",
+     desc:"A hot super-Earth in the resonant chain."},
+    {name:"Kepler-80 e", type:"Hot rocky world · 4.1× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:304, r:6.6, au:0.0491, yrs:0.01272, spin:1.4, tilt:0.35,
+     dia:"≈ 20,387 km", period:"4.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 356 °C (629 K)",
+     desc:"A warm super-Earth keeping resonant time."},
+    {name:"Kepler-80 b", type:"Warm Neptune · 6.9× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:356, r:10.5, au:0.0648, yrs:0.01931, spin:1.4, tilt:0.35,
+     dia:"≈ 34,021 km", period:"7.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 274 °C (547 K)",
+     desc:"A sub-Neptune in the chain of three-body resonances."},
+    {name:"Kepler-80 c", type:"Warm Neptune · 6.7× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:408, r:10.6, au:0.0792, yrs:0.02607, spin:1.4, tilt:0.35,
+     dia:"≈ 34,913 km", period:"9.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 222 °C (495 K)",
+     desc:"A sub-Neptune with a near-twin mass to its neighbour."},
+    {name:"Kepler-80 g", type:"Warm rocky world · 0.1× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:460, r:5.9, au:0.14, yrs:0.0401, spin:1.4, tilt:0.35,
+     dia:"≈ 14,398 km", period:"14.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 145 °C (418 K)",
+     desc:"A small, low-mass planet completing the resonant chain (orbit estimated)."}
   ]
 }
 ];
