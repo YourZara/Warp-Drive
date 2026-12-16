@@ -2312,7 +2312,7 @@ const SYSTEMS = [
 {
   id:'toi178', name:"TOI-178", ly:204.5, dir:[-0.323, 0.946], habitable:"TOI-178 g",
   tagline:"Six planets ticking in near-perfect resonance",
-  desc:"A K-type star 205 light-years away in Sculptor. Five of its six planets are locked in a 3:2:4:6 resonance chain, their orbital periods related by simple whole numbers — a cosmic clockwork that has survived for billions of years.",
+  desc:"A K-type star 205 light-years away in Sculptor. All six planets are locked in a chain of Laplace resonances, their orbital periods related by simple whole-number ratios — a cosmic clockwork that has survived for billions of years.",
   stars:[
     {name:"TOI-178", type:"K-type · orange dwarf", color:'#ffc98a', glow:'#ffab52', size:34, dia:"≈ 0.86 million km", temp:"≈ 4,040 °C", orbitR:0, psec:0, phase:0,
      desc:"A quiet orange dwarf in Sculptor whose six planets form one of the most perfect resonant chains known."}

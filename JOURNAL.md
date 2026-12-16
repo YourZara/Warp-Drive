@@ -204,3 +204,13 @@ every 20 minutes.
     resonant chains, super-puffs, tiny planets and wave-8 scenery.
   - **Grand total: 542 unique worlds/features across 210 destinations**
     (11 tests passing, all `node --check` clean).
+
+- 2026-12-16T08:10Z — Logbook polish & astronomy wording pass:
+  - Logbook now lists destinations nearest-first and gains a **🎯 Nearest
+    undiscovered** button that jumps straight to the closest system/feature
+    still unscanned (dynamic, works at any catalogue size).
+  - Corrected TOI-178's description to a *chain of Laplace resonances*
+    instead of an unsupported exact ratio; Kepler-223 keeps its documented
+    3:2:4:6 chain.
+  - Added a 210-destination invariant to the validation suite (11 tests
+    passing, all files syntax-clean, `git diff --check` clean).

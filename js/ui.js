@@ -230,7 +230,7 @@ function toggleLogbook(force){
 function renderLogbook(){
   const m=$('logbookModal'); if(!m) return;
   const total=totalPlanetCount(), found=discoveredCount();
-  const dests=allDestinations(), charted=dests.filter(isSystemCharted).length;
+  const dests=[...allDestinations()].sort((a,b)=>a.ly-b.ly), charted=dests.filter(isSystemCharted).length;
   const pct=total?Math.round(found/total*100):0;
   const maxW=G.stats.maxWarp>=100?Math.round(G.stats.maxWarp).toLocaleString('en-US'):G.stats.maxWarp.toFixed(1);
   const stat=(lab,val)=>`<div class="logStat"><div class="lab">${lab}</div><div class="v">${val}</div></div>`;
@@ -310,6 +310,19 @@ function initLogbookUI(){
   if(m) m.addEventListener('click', e=>{ if(e.target===m) closeLogbook(); });
   const si=$('logSearch');
   if(si) si.oninput=()=>{ logQuery=si.value; renderLogbook(); };
+  const nb=$('logNearest');
+  if(nb) nb.onclick=()=>{
+    // closest destination that still has at least one undiscovered world/feature
+    const target=allDestinations()
+      .filter(d=>d.planets.some(p=>!isDiscovered(p)))
+      .sort((a,b)=>a.ly-b.ly)[0];
+    if(!target){ toast('🎉 Everything is already discovered!'); return; }
+    logFilter='missing'; logQuery=target.name;
+    if(si) si.value=target.name;
+    document.querySelectorAll('#logFilters button').forEach(x=>x.classList.toggle('sel',x.dataset.filter==='missing'));
+    renderLogbook();
+    toast(`🎯 Nearest undiscovered: ${target.name} · ${target.ly===0?'home':fmtLy(target.ly)}`, 4200);
+  };
   document.querySelectorAll('#logFilters button').forEach(btn=>{
     btn.onclick=()=>{
       logFilter=btn.dataset.filter;

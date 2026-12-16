@@ -52,6 +52,7 @@ test('catalogue and ship data are internally consistent', () => {
   assert.equal(SITES.length, 64, 'expected 64 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
+  assert.equal(all.length, 210, 'expected 210 destinations');
   const ids = all.map(s => s.id);
   assert.equal(new Set(ids).size, ids.length, 'destination ids must be unique');
 
