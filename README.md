@@ -328,7 +328,7 @@ target slowly bleeds it.
 Open the **🗂 Discovery Logbook (B)** for a searchable codex of all 604
 worlds — nearest destination first — with progress stats,
 discovered/undiscovered/charted filters, a **🎯 Nearest undiscovered** jump
-button, one-click warp/inspect actions and **28 achievements**. Progress, ship
+button, one-click warp/inspect actions and **30 achievements**. Progress, ship
 customisation and settings can be backed up or moved to another browser with
 **Export/Import save** in ⚙ Settings. The galaxy map also has a **🎲 Surprise
 me** random-destination button, and fully charted systems get a green ring on

@@ -250,3 +250,9 @@ every 20 minutes.
   - README tables/help modal and all validation counts synced.
   - **Grand total: 604 unique worlds/features across 234 destinations**
     (11 tests passing, all files syntax-clean).
+
+- 2026-12-16T09:05Z — Progression milestones & help copy:
+  - Two new discovery achievements (30 total): **Deep Survey** (250
+    worlds) and **Grand Cartographer** (500 worlds), so progression keeps
+    rewarding players across the 604-world catalogue.
+  - Help modal now mentions the logbook's nearest-undiscovered jump.
