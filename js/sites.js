@@ -1507,6 +1507,73 @@ const SITES = [
      desc:"Bright pink knots of ionised hydrogen strung along the arms, each a stellar nursery."}
   ]
 }
+,
+{
+  id:'ngc1300', name:"NGC 1300", ly:61000000, dir:[-0.15, -0.9], siteKind:'galaxy',
+  dustLane:true,
+  galAng:5.5, galFrac:0.93, habitable:"NGC 1300 Bar",
+  tagline:"A majestic barred spiral with a spiral inside its bar",
+  desc:"One of the finest barred spiral galaxies, about 61 million light-years away in Eridanus. Its grand bar spans 150,000 light-years, and inside it a smaller spiral unwinds around the nucleus — a classic example of a galaxy within a galaxy.",
+  stars:[
+    {name:"NGC 1300 Core", type:"Barred spiral nucleus", color:'#ffe3ae', glow:'#ffb84d', size:25, dia:"≈ 12,000 ly across", temp:"Ancient starlight", orbitR:0, psec:0, phase:0,
+     desc:"The bright nucleus of NGC 1300, nested inside a remarkable inner spiral."}
+  ],
+  planets:[
+    {name:"NGC 1300 Bar", type:"Grand stellar bar", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:12000, yrs:120, spin:0.4, tilt:0.32,
+     dia:"≈ 150,000 ly long", period:"—", day:"—", moons:"—", temp:"Old bar stars",
+     desc:"A vast bar of old stars spanning the galaxy, funneling gas toward the core."},
+    {name:"NGC 1300 Spiral Arms", type:"Arms unwinding from the bar", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:15, au:70000, yrs:700, spin:0.4, tilt:0.55,
+     dia:"≈ 120,000 ly across", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"Two arms of young stars and dust sweeping out from the ends of the bar."},
+    {name:"NGC 1300 Inner Spiral", type:"Spiral nested inside the bar", color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:540, r:12, au:30000, yrs:300, spin:0.4, tilt:0.68,
+     dia:"Mini-spiral inside the bar", period:"—", day:"—", moons:"—", temp:"Gas & young stars",
+     desc:"A smaller spiral of gas and newborn stars winding around the nucleus inside the main bar."}
+  ]
+},
+{
+  id:'m15', name:"Messier 15", ly:33600, dir:[0.75, -0.45], siteKind:'cluster',
+  galAng:0.9, galFrac:0.36, habitable:"M15 Collapsed Core",
+  tagline:"One of the densest globulars · a collapsed core of ancient stars",
+  desc:"A massive globular cluster about 33,600 light-years away in Pegasus. Its core has collapsed into an extraordinarily dense swarm of stars, and it harbours a rare planetary nebula, Pease 1, along with a suspected intermediate-mass black hole.",
+  stars:[
+    {name:"M15 Core", type:"Collapsed globular core · ~170,000 stars", color:'#ffd9a0', glow:'#ffbe55', size:32, dia:"Core < 1 ly across", temp:"Mixed ancient suns", orbitR:0, psec:0, phase:0,
+     desc:"The ultra-dense, collapsed heart of M15, where stars crowd together at extraordinary density."},
+    {name:"Pease 1", type:"Planetary nebula inside M15", color:'#8fe8d0', glow:'#3e8a7a', size:10, dia:"≈ 3 ly across", temp:"≈ 10,000 °C", orbitR:190, psec:1650, phase:1.0,
+     desc:"A rare planetary nebula glowing inside the globular cluster — one of the few known in such a dense environment."}
+  ],
+  planets:[
+    {name:"M15 Collapsed Core", type:"Ultra-dense star field", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:0.004, yrs:0.4, spin:0.4, tilt:0.32,
+     dia:"Stars packed at extreme density", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"A core so dense that stars are separated by only fractions of a light-year."},
+    {name:"Pease 1", type:"Planetary nebula in a globular", color:'#8fe8d0', dark:'#3e8a7a', feature:'ice', orbit:380, r:13, au:0.006, yrs:0.8, spin:0.4, tilt:0.55,
+     dia:"≈ 3 ly across", period:"—", day:"—", moons:"—", temp:"Ionised gas",
+     desc:"A rare planetary nebula shining inside one of the densest globular clusters known."},
+    {name:"M15 Tidal Stream", type:"Outer halo & tidal debris", color:'#b8c4d8', dark:'#68788f', feature:'rocky', orbit:540, r:11, au:0.01, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"Stars streaming outward", period:"—", day:"—", moons:"—", temp:"Old halo stars",
+     desc:"A sparse outer halo of stars being slowly torn away by the Milky Way."}
+  ]
+},
+{
+  id:'catspaw', name:"Cat's Paw Nebula (NGC 6334)", ly:5500, dir:[-0.4, 0.7], siteKind:'nebula',
+  galAng:3.7, galFrac:0.62, habitable:"Cat's Paw Emission Cloud",
+  tagline:"A giant stellar nursery with hundreds of newborn protostars",
+  desc:"A vast star-forming region about 5,500 light-years away in Scorpius, nicknamed the Cat's Paw for its glowing, paw-shaped clouds. It contains hundreds of young protostars and some of the most massive stars known, still buried in their dusty birth clouds.",
+  stars:[
+    {name:"NGC 6334 Cluster", type:"Young massive cluster · nebula core", color:'#dfeaff', glow:'#8fb8ff', size:30, dia:"≈ 10 ly across", temp:"≈ 30,000 °C (hottest members)", orbitR:0, psec:0, phase:0,
+     desc:"A cluster of young massive stars forming inside the Cat's Paw Nebula."}
+  ],
+  planets:[
+    {name:"Cat's Paw Emission Cloud", type:"Red-pink star-forming cloud", color:'#ff8aa8', dark:'#7a2e4a', feature:'venus', orbit:235, r:16, au:20, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 60 ly across", period:"—", day:"—", moons:"—", temp:"Ionised hydrogen",
+     desc:"A huge red-pink cloud of hydrogen, glowing where massive young stars have formed."},
+    {name:"Cat's Paw Protostars", type:"Hundreds of newborn stars", color:'#ffb36b', dark:'#8a4a2e', feature:'ice', orbit:365, r:13, au:25, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"Embedded protostars", period:"—", day:"—", moons:"—", temp:"Warm dust",
+     desc:"A swarm of protostars still buried in their dust clouds, heating the gas around them."},
+    {name:"Cat's Paw Dark Filaments", type:"Dense dust lanes", color:'#5a4a4a', dark:'#221a1a', feature:'rocky', orbit:505, r:11, au:18, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"Filaments across the paw", period:"—", day:"—", moons:"—", temp:"Cold dense dust",
+     desc:"Dark filaments of dust that sculpt the nebula into its paw-like shape."}
+  ]
+}
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -1574,6 +1641,7 @@ SITES.forEach(sys=>{
     if(sys.id==='thor') pal=['90,230,210','120,190,255','255,170,120','180,240,220'];
     if(sys.id==='runchicken') pal=['255,110,150','255,160,130','120,170,240','230,90,130'];
     if(sys.id==='m78') pal=['120,170,255','180,220,255','90,130,220','230,240,255'];
+    if(sys.id==='catspaw') pal=['255,110,150','255,150,120','180,110,220','230,90,110'];
     if(sys.id==='trifid') pal=['255,120,170','110,180,255','255,160,120','180,120,255'];
     if(sys.id==='swanneb') pal=['255,140,90','255,180,120','110,200,230','220,110,80'];
     if(sys.id==='flame') pal=['255,140,60','255,100,50','200,80,40','255,180,110'];
@@ -1617,7 +1685,7 @@ SITES.forEach(sys=>{
     // pink star-forming knots — a whole galaxy in miniature
     // (elliptical galaxies get a smooth golden ellipsoid swarm; ring galaxies
     //  get an old core, a wide young-star ring and — for the Cartwheel — spokes)
-    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel','bodes','blackeye','m83','m94','m74'].includes(sys.id) ? 2 : 1;
+    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel','bodes','blackeye','m83','m94','m74','ngc1300'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
     if(sys.ringGalaxy){
@@ -1732,7 +1800,7 @@ SITES.forEach(sys=>{
     }
   }
   if(sys.siteKind==='cluster'){
-    const dense = sys.id==='omega' || sys.id==='tucanae' || sys.id==='m13' || sys.id==='m22' || sys.id==='m4';
+    const dense = sys.id==='omega' || sys.id==='tucanae' || sys.id==='m13' || sys.id==='m22' || sys.id==='m4' || sys.id==='m15';
     sys.clusterStars=[];
     const count = dense?950:260;
     const maxR = dense?540:430;

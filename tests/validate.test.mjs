@@ -48,11 +48,11 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 155, 'expected 155 star systems');
-  assert.equal(SITES.length, 69, 'expected 69 major galactic sites');
+  assert.equal(SYSTEMS.length, 162, 'expected 162 star systems');
+  assert.equal(SITES.length, 72, 'expected 72 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
-  assert.equal(all.length, 224, 'expected 224 destinations');
+  assert.equal(all.length, 234, 'expected 234 destinations');
   const ids = all.map(s => s.id);
   assert.equal(new Set(ids).size, ids.length, 'destination ids must be unique');
 
@@ -63,13 +63,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    382,
-    'expected 382 worlds across star systems'
+    391,
+    'expected 391 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    204,
-    'expected 204 features across major sites'
+    213,
+    'expected 213 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -181,6 +181,24 @@ test('catalogue and ship data are internally consistent', () => {
     'M4 should render a dense globular cluster field');
   assert.ok(SITES.find(s => s.id === 'm74').galaxyParticles.length === 1500,
     'M74 should render a 1,500-particle grand-design spiral');
+
+  // wave 10: extreme hot Jupiters, more globulars and nebulae
+  assert.equal(SYSTEMS.find(s => s.id === 'hd37124').planets.length, 3,
+    'HD 37124 should keep its three giant planets');
+  for (const id of ['wasp33', 'kelt1', 'tres4', 'corot2', 'hatp1', 'wasp19']) {
+    assert.ok(SYSTEMS.find(s => s.id === id), `missing wave-10 system ${id}`);
+  }
+  assert.ok(SYSTEMS.find(s => s.id === 'wasp33').planets[0].temp.includes('2,78'),
+    'WASP-33 b should keep its ~2,782 K dayside');
+  for (const id of ['ngc1300', 'm15', 'catspaw']) {
+    assert.ok(SITES.find(s => s.id === id), `missing wave-10 site ${id}`);
+  }
+  assert.ok(SITES.find(s => s.id === 'ngc1300').galaxyParticles.length === 1500,
+    'NGC 1300 should render a barred spiral galaxy');
+  assert.ok(SITES.find(s => s.id === 'm15').clusterStars.length > 500,
+    'M15 should render a dense globular cluster field');
+  assert.ok(SITES.find(s => s.id === 'catspaw').gasClouds.length >= 20,
+    "Cat's Paw should render nebula gas clouds");
 
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);

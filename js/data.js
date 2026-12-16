@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 155 star systems, their stars
+   data.js — Stellar catalogue: 162 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -2759,6 +2759,111 @@ const SYSTEMS = [
     {name:"Kepler-80 g", type:"Warm rocky world · 0.1× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:460, r:5.9, au:0.14, yrs:0.0401, spin:1.4, tilt:0.35,
      dia:"≈ 14,398 km", period:"14.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 145 °C (418 K)",
      desc:"A small, low-mass planet completing the resonant chain (orbit estimated)."}
+  ]
+}
+,
+{
+  id:'wasp33', name:"WASP-33", ly:397.7, dir:[-0.967, -0.256], habitable:"WASP-33 b",
+  tagline:"The hottest planetary dayside — and a backwards orbit",
+  desc:"A pulsating A-type star in Andromeda, 398 light-years away. Its planet WASP-33 b has a dayside near 2,780 K — hot enough to detect titanium oxide — and orbits backwards, against the star's rotation, a sign of a violent past.",
+  stars:[
+    {name:"WASP-33", type:"A5 · pulsating white star", color:'#dbe8ff', glow:'#9fc4ff', size:44, dia:"≈ 2.3 million km", temp:"≈ 7,160 °C", orbitR:0, psec:0, phase:0,
+     desc:"A pulsating A-type star whose ultra-hot Jupiter orbits in the opposite direction to the star's spin."}
+  ],
+  planets:[
+    {name:"WASP-33 b", type:"Ultra-hot Jupiter · 2.09× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.0239, yrs:0.00334, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.59× Jupiter", period:"1.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 2,509 °C (2,782 K)",
+     desc:"An ultra-hot Jupiter with a 29-hour year, orbiting backwards around a pulsating star."}
+  ]
+},
+{
+  id:'kelt1', name:"KELT-1", ly:875.5, dir:[-0.821, -0.572], habitable:"KELT-1 b",
+  tagline:"A planet at the edge of being a brown dwarf",
+  desc:"A hot F-type star in Andromeda, 875 light-years away, whose companion KELT-1 b weighs about 27 Jupiter masses — heavy enough to be a brown dwarf, yet still orbiting like a planet every 1.2 days.",
+  stars:[
+    {name:"KELT-1", type:"F5 V · yellow-white star", color:'#fff3d8', glow:'#ffd9a0', size:44, dia:"≈ 1.8 million km", temp:"≈ 6,240 °C", orbitR:0, psec:0, phase:0,
+     desc:"A hot star with a companion so massive it blurs the line between planet and brown dwarf."}
+  ],
+  planets:[
+    {name:"KELT-1 b", type:"Ultra-hot Jupiter · 27.23× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.02466, yrs:0.00333, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.11× Jupiter", period:"1.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 2,088 °C (2,361 K)",
+     desc:"A 27-Jupiter-mass companion on a 29-hour orbit — a planet-like brown dwarf."}
+  ]
+},
+{
+  id:'tres4', name:"TrES-4", ly:1682.9, dir:[-0.575, -0.818], habitable:"TrES-4 b",
+  tagline:"A planet less dense than cork",
+  desc:"A yellow-white star in Hercules, 1,680 light-years away. Its planet TrES-4 b is nearly twice Jupiter's width but less than a Jupiter mass, giving it a density lower than cork — one of the most inflated worlds known.",
+  stars:[
+    {name:"TrES-4", type:"F8 V · yellow-white star", color:'#fff3d8', glow:'#ffd9a0', size:42, dia:"≈ 1.7 million km", temp:"≈ 5,930 °C", orbitR:0, psec:0, phase:0,
+     desc:"A star hosting one of the puffiest planets ever found — a world less dense than cork."}
+  ],
+  planets:[
+    {name:"TrES-4 b", type:"Ultra-hot Jupiter · 0.78× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.05084, yrs:0.00973, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.61× Jupiter", period:"3.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,505 °C (1,778 K)",
+     desc:"An extraordinarily inflated hot Jupiter with a density lower than cork."}
+  ]
+},
+{
+  id:'corot2', name:"CoRoT-2", ly:695.6, dir:[-0.259, -0.966], habitable:"CoRoT-2 b",
+  tagline:"A hot Jupiter under a stellar storm",
+  desc:"An active G-type star in Aquila, 696 light-years away, bright in X-rays and covered in starspots. Its hot Jupiter, CoRoT-2 b, orbits in under two days and is pummelled by the star's flares and radiation.",
+  stars:[
+    {name:"CoRoT-2", type:"G7 V · active yellow dwarf", color:'#ffe0a0', glow:'#ffc266', size:38, dia:"≈ 1.0 million km", temp:"≈ 5,350 °C", orbitR:0, psec:0, phase:0,
+     desc:"An X-ray-bright star whose hot Jupiter is blasted by intense stellar activity."}
+  ],
+  planets:[
+    {name:"CoRoT-2 b", type:"Ultra-hot Jupiter · 3.47× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.02798, yrs:0.00477, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.47× Jupiter", period:"1.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,248 °C (1,521 K)",
+     desc:"An inflated hot Jupiter orbiting an X-ray-bright, spotted star every 1.7 days."}
+  ]
+},
+{
+  id:'hatp1', name:"HAT-P-1", ly:518.5, dir:[0.087, -0.996], habitable:"HAT-P-1 b",
+  tagline:"A wine-cork planet in a double-star system",
+  desc:"A Sun-like star in Lacerta, 519 light-years away, with a distant stellar companion. Its planet HAT-P-1 b is one of the least dense hot Jupiters known — a gas giant puffed up to 1.3 times Jupiter's width but only half its mass.",
+  stars:[
+    {name:"HAT-P-1", type:"G0 V · yellow dwarf", color:'#fff3d8', glow:'#ffd9a0', size:38, dia:"≈ 1.15 million km", temp:"≈ 5,710 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star in a wide binary whose inflated hot Jupiter has a density like a wine cork."}
+  ],
+  planets:[
+    {name:"HAT-P-1 b", type:"Ultra-hot Jupiter · 0.53× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.05561, yrs:0.01223, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.32× Jupiter", period:"4.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,049 °C (1,322 K)",
+     desc:"A very low-density hot Jupiter on a 4.5-day orbit."}
+  ]
+},
+{
+  id:'wasp19', name:"WASP-19", ly:875.2, dir:[0.424, -0.906], habitable:"WASP-19 b",
+  tagline:"A planet with an 18.9-hour year",
+  desc:"A yellow dwarf in Vela, 875 light-years away. Its planet WASP-19 b completes an orbit in only 18.9 hours, racing around the star so closely that tidal forces are heating and distorting it.",
+  stars:[
+    {name:"WASP-19", type:"G8 V · yellow dwarf", color:'#ffe0a0', glow:'#ffc266', size:37, dia:"≈ 1.0 million km", temp:"≈ 5,340 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star with one of the shortest planetary years known — just 18.9 hours."}
+  ],
+  planets:[
+    {name:"WASP-19 b", type:"Ultra-hot Jupiter · 1.15× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.01652, yrs:0.00216, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.41× Jupiter", period:"18.9 hours", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,840 °C (2,113 K)",
+     desc:"An ultra-hot Jupiter with an 18.9-hour year, being tidally distorted by its star."}
+  ]
+},
+{
+  id:'hd37124', name:"HD 37124", ly:103.3, dir:[0.709, -0.706], habitable:"HD 37124 b",
+  tagline:"Three giants on nested orbits",
+  desc:"A Sun-like star in Taurus, 103 light-years away, with three giant planets on 154-, 886- and 1,862-day orbits. Their nearly circular, well-spaced paths make HD 37124 a textbook example of a calm, mature planetary system.",
+  stars:[
+    {name:"HD 37124", type:"G4 V · yellow dwarf", color:'#ffe8b0', glow:'#ffcc70', size:36, dia:"≈ 1.05 million km", temp:"≈ 5,420 °C", orbitR:0, psec:0, phase:0,
+     desc:"A nearby Sun-like star with three giant planets on widely spaced, nearly circular orbits."}
+  ],
+  planets:[
+    {name:"HD 37124 b", type:"Warm gas giant · 0.68× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.53364, yrs:0.42266, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.25× Jupiter", period:"154.4 days (0.4 years)", day:"Unknown", moons:'Unknown', temp:"≈ 93 °C (366 K)",
+     desc:"A warm giant on a 154-day orbit."},
+    {name:"HD 37124 c", type:"Cold gas giant · 0.65× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:252, r:22, au:1.71, yrs:2.42437, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.26× Jupiter", period:"885.5 days (2.4 years)", day:"Unknown", moons:'Unknown', temp:"≈ -68 °C (205 K)",
+     desc:"A giant on a 2.4-year orbit, just inside the habitable zone."},
+    {name:"HD 37124 d", type:"Cold gas giant · 0.7× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:304, r:22, au:2.807, yrs:5.09788, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.25× Jupiter", period:"1862 days (5.1 years)", day:"Unknown", moons:'Unknown', temp:"≈ -113 °C (160 K)",
+     desc:"A cold giant on a five-year orbit, the outermost of three."}
   ]
 }
 ];

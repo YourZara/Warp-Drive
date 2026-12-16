@@ -234,3 +234,19 @@ every 20 minutes.
     `600M ly`) and main.js reuses it instead of duplicating the logic.
   - README tables and help modal synced; tests extended (155/382 + 69/204 =
     586 across 224 destinations; 11 tests passing; all files syntax-clean).
+
+- 2026-12-16T08:55Z — Catalogue wave 10 (604 worlds: record-breaking hot Jupiters & barred spirals):
+  - Added 7 more real systems from NASA Exoplanet Archive values →
+    **162 systems / 391 worlds**: WASP-33 (backwards-orbiting ultra-hot
+    Jupiter, ~2,782 K dayside), KELT-1 (27-M_J planet/brown-dwarf
+    companion), TrES-4 (density below cork), CoRoT-2 (X-ray-bright spotted
+    star), HAT-P-1 (low-density hot Jupiter in a binary), WASP-19
+    (18.9-hour year) and HD 37124 (three well-spaced giants).
+  - Added 3 more sites → **72 sites / 213 features**: the Cat's Paw Nebula
+    (NGC 6334, hundreds of protostars), Messier 15 (collapsed core + Pease
+    1) and NGC 1300 (barred spiral with an inner spiral inside the bar).
+  - NGC 1300 gets a two-armed field + dust lane; M15 joins the dense
+    globular renderer; new Cat's Paw palette.
+  - README tables/help modal and all validation counts synced.
+  - **Grand total: 604 unique worlds/features across 234 destinations**
+    (11 tests passing, all files syntax-clean).
