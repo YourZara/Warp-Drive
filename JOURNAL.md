@@ -256,3 +256,12 @@ every 20 minutes.
     worlds) and **Grand Cartographer** (500 worlds), so progression keeps
     rewarding players across the 604-world catalogue.
   - Help modal now mentions the logbook's nearest-undiscovered jump.
+
+- 2026-12-16T07:26Z — Destination markers: only draw in-front systems:
+  - Removed the edge "bearing arrow" ticks and the screen-rim pinning for
+    destinations behind the camera. Systems/sites whose direction is not in
+    the current view simply aren't marked, so no stray arrows or clamped
+    dots appear for unseen systems.
+  - Markers that sit right on the viewport rim are still nudged inward
+    slightly, but are drawn as plain points/diamonds with a normal distance
+    label (the "off-axis · turn to face it" text is gone).

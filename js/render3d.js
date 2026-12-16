@@ -499,25 +499,20 @@ function drawDestMarkers(now){
     if(!dir) continue;
     const far={x:ship.pos.x+dir.x*5200, y:ship.pos.y+dir.y*5200, z:ship.pos.z+dir.z*5200};
     const pr=project(far);
+    // Only mark destinations that are actually in front of the camera. Anything
+    // behind it (project() === null) or well outside the viewport is skipped, so
+    // no edge markers or bearing arrows appear for unseen systems.
+    if(!pr) continue;
+    if(pr.x<-60 || pr.x>VW+60 || pr.y<-40 || pr.y>VH+40) continue;
     const isTarget=!!(G.manualWarp && G.manualWarp.id===dest.id);
     const prog=isTarget?G.manualWarp.pct:0;
     const targeted=prog>0.01;
     // colour of the destination's main star core
     const core=dest.stars[0].color||dest.stars[0].glow||'#ffffff';
     const rgb=_hexRgb(core);
-    let mx,my,edge=false;
-    if(pr && pr.x>-60 && pr.x<VW+60 && pr.y>-40 && pr.y<VH+40){
-      mx=pr.x; my=pr.y;
-      if(mx<54||mx>VW-54||my<64||my>VH-54){ edge=true; mx=clamp(mx,54,VW-54); my=clamp(my,64,VH-54); }
-    } else {
-      // behind the camera (or far off-axis): bearing indicator at the screen edge
-      const rel=V3.sub(far,G.cam.pos);
-      const bx=V3.dot(rel,G.cam.right), by=-V3.dot(rel,G.cam.up);
-      const bl=Math.hypot(bx,by)||1;
-      const rr=Math.min(VW,VH)/2-58;
-      mx=VW/2 + bx/bl*rr;
-      my=VH/2 + by/bl*rr;
-      edge=true;
+    let mx=pr.x, my=pr.y, edge=false;
+    if(mx<54||mx>VW-54||my<64||my>VH-54){
+      edge=true; mx=clamp(mx,54,VW-54); my=clamp(my,64,VH-54);
     }
     // Distant systems render as a tiny point in their main star's colour.
     // As manual warp closes in, the target swells and clarifies into a real star.
@@ -560,16 +555,6 @@ function drawDestMarkers(now){
       ctx.lineWidth=1.5;
       ctx.beginPath(); ctx.arc(mx,my,ringR,0,TAU); ctx.stroke();
     }
-    // small edge bearing tick
-    if(edge){
-      const ang=Math.atan2(my-VH/2, mx-VW/2);
-      ctx.save();
-      ctx.translate(mx,my); ctx.rotate(ang);
-      ctx.fillStyle=core;
-      ctx.beginPath();
-      ctx.moveTo(rr2+8,0); ctx.lineTo(rr2+1,-4.5); ctx.lineTo(rr2+1,4.5); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
     ctx.restore();
     // labels: only when toggled on — except the destination being warped toward, always labelled
     if(G.destNames || targeted){
@@ -584,7 +569,7 @@ function drawDestMarkers(now){
       ctx.fillText(nm, mx, my-lyOff);
       ctx.font='600 10px system-ui, sans-serif';
       ctx.fillStyle='rgba(200,212,245,.85)';
-      ctx.fillText(targeted?`warp ${Math.round(prog*100)}% · ≈${remTxt} to go`:(edge?'off-axis · turn to face it':lyTxt), mx, my+Math.max(14,rr2+13));
+      ctx.fillText(targeted?`warp ${Math.round(prog*100)}% · ≈${remTxt} to go`:lyTxt, mx, my+Math.max(14,rr2+13));
     }
   }
   ctx.restore();
