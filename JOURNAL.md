@@ -182,3 +182,25 @@ every 20 minutes.
   - README systems/sites tables regenerated and distance-sorted; all counts,
     help modal and validation tests synced (127/303 + 55/162 = 465; 11 tests
     passing, `git diff --check` clean).
+
+- 2026-12-16T07:55Z — Catalogue wave 8 (542 worlds: resonances, super-puffs & edge-on galaxies):
+  - Added 19 more real systems from NASA Exoplanet Archive composite values →
+    **146 systems / 353 worlds**: GJ 887 (4), GJ 1061 (3), GJ 367 (3, iron
+    world with a 7.7-hour year), GJ 486, GJ 414 A (sub-Neptune + giant +
+    white-dwarf companion), TOI-178 (6-planet 3:2:4:6 resonance), TOI-1452
+    (possible ocean world), K2-72 (4), K2-155 (3), Kepler-51 (4 super-puffs),
+    Kepler-79 (resonant quartet), Kepler-107 (4, one denser than Mercury),
+    Kepler-1544 (habitable-zone super-Earth), HAT-P-11 (tilted hot Neptune +
+    distant giant), WASP-39 (photochemistry), WASP-69 (helium tail),
+    KELT-20 (ultra-hot Jupiter), LHS 1678 (3 tiny planets) and LTT 3780.
+  - Added 9 more sites → **64 sites / 189 features**: Messier 22, PSR
+    B1919+21 (the first pulsar ever discovered), Cocoon, Pacman, Monkey
+    Head and Seagull nebulae, plus the Southern Pinwheel (M83), Crocodile
+    Eye (M94) and Needle (NGC 4565) galaxies.
+  - New nebula palettes (Cocoon, Pacman, Monkey Head, Seagull); M22 joins
+    the dense 950-star globular field; M83/M94 render two-armed spirals;
+    M83 and NGC 4565 get dark dust lanes.
+  - README tables regenerated and distance-sorted; tests extended for
+    resonant chains, super-puffs, tiny planets and wave-8 scenery.
+  - **Grand total: 542 unique worlds/features across 210 destinations**
+    (11 tests passing, all `node --check` clean).

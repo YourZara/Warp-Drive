@@ -48,8 +48,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 127, 'expected 127 star systems');
-  assert.equal(SITES.length, 55, 'expected 55 major galactic sites');
+  assert.equal(SYSTEMS.length, 146, 'expected 146 star systems');
+  assert.equal(SITES.length, 64, 'expected 64 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -62,13 +62,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    303,
-    'expected 303 worlds across star systems'
+    353,
+    'expected 353 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    162,
-    'expected 162 features across major sites'
+    189,
+    'expected 189 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -139,6 +139,30 @@ test('catalogue and ship data are internally consistent', () => {
     'HD 191939 should keep its six planets');
   assert.equal(SYSTEMS.find(s => s.id === 'kepler296').planets.length, 5,
     'Kepler-296 should keep its five planets');
+
+  // wave 8: resonant chains, super-puffs, tiny planets and new sites
+  assert.equal(SYSTEMS.find(s => s.id === 'toi178').planets.length, 6,
+    'TOI-178 should keep its six-planet resonant chain');
+  assert.equal(SYSTEMS.find(s => s.id === 'kepler51').planets.length, 4,
+    'Kepler-51 should keep its four super-puffs');
+  assert.equal(SYSTEMS.find(s => s.id === 'kepler79').planets.length, 4,
+    'Kepler-79 should keep its resonant quartet');
+  assert.equal(SYSTEMS.find(s => s.id === 'gj887').planets.length, 4,
+    'GJ 887 should keep its four planets');
+  assert.ok(SYSTEMS.find(s => s.id === 'kepler51').planets.some(p => p.feature === 'jupiter'),
+    'Kepler-51 super-puffs should render as gas giants');
+  assert.ok(SITES.find(s => s.id === 'psr1919').stars.some(s => s.pulsar),
+    'PSR B1919+21 should host a pulsar star');
+  for (const id of ['m22', 'psr1919', 'cocoon', 'pacman', 'monkeyhead', 'seagull',
+    'm83', 'm94', 'ngc4565']) {
+    assert.ok(SITES.find(s => s.id === id), `missing wave-8 site ${id}`);
+  }
+  assert.ok(SITES.find(s => s.id === 'm22').clusterStars.length > 500,
+    'M22 should render a dense globular cluster field');
+  assert.ok(SITES.find(s => s.id === 'm83').galaxyParticles.length === 1500,
+    'M83 should render a 1,500-particle spiral galaxy');
+  assert.ok(SITES.find(s => s.id === 'ngc4565').dustParticles.length > 100,
+    'NGC 4565 should render its dark dust lane');
 
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);

@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js — Stellar catalogue: 127 star systems, their stars
+   data.js — Stellar catalogue: 146 star systems, their stars
    and planets. Real systems / real exoplanets where known
    (candidates are labelled as candidates).
    Sizes & orbital distances are compressed for flyability —
@@ -2210,6 +2210,368 @@ const SYSTEMS = [
   ],
   planets:[
     {name:"HAT-P-70 b", type:"Ultra-hot inflated Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:240, r:21, au:0.0474, yrs:0.0075, spin:1.0, tilt:0.12, bands:true, dia:'≈ 1.87× Jupiter', period:'2.74 days', day:'Unknown', moons:'Unknown', temp:'≈ 2,289 °C (2,562 K)', desc:"A deeply inflated gas giant nearly twice Jupiter’s width on a 2.7-day orbit around a hot A-type star."}
+  ]
+}
+,
+{
+  id:'gj887', name:"GJ 887", ly:10.7, dir:[0.989, 0.149], habitable:"GJ 887 c",
+  tagline:"Four planets around one of the Sun's nearest neighbours",
+  desc:"A nearby red dwarf in Piscis Austrinus with a compact system of four planets discovered by radial velocity. Two of them are super-Earths, and the outermost may sit near the habitable zone.",
+  stars:[
+    {name:"GJ 887", type:"M1 V · red dwarf", color:'#ff7a52', glow:'#e64f26', size:24, dia:"≈ 0.47 million km", temp:"≈ 3,415 °C", orbitR:0, psec:0, phase:0,
+     desc:"A bright, quiet red dwarf just 10.7 light-years away in Piscis Austrinus, one of the closest stars with a known planetary system."}
+  ],
+  planets:[
+    {name:"GJ 887 e", type:"Warm rocky world · 1.5× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:200, r:5.9, au:0.0417, yrs:0.01211, spin:1.4, tilt:0.35,
+     dia:"≈ 14,271 km", period:"4.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 271 °C (544 K)",
+     desc:"A scorched super-Earth skimming just above the star's chromosphere in under five days."},
+    {name:"GJ 887 b", type:"Warm Neptune · 3.9× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:9.3, au:0.0683, yrs:0.02536, spin:1.4, tilt:0.35,
+     dia:"≈ 22,936 km", period:"9.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 153 °C (426 K)",
+     desc:"A rocky super-Earth on a nine-day orbit — one of the nearest known planets of its kind."},
+    {name:"GJ 887 c", type:"Temperate sub-Neptune · 6.5× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:304, r:10.2, au:0.121, yrs:0.05964, spin:1.4, tilt:0.35,
+     dia:"≈ 30,963 km", period:"21.8 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 47 °C (320 K)",
+     desc:"A warm super-Earth near the inner edge of the habitable zone."},
+    {name:"GJ 887 d", type:"Temperate sub-Neptune · 6.1× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:356, r:10.0, au:0.212, yrs:0.139, spin:1.4, tilt:0.35,
+     dia:"≈ 29,816 km", period:"50.8 days", day:"Unknown", moons:'Unknown', temp:"≈ -32 °C (241 K)",
+     desc:"A 50-day super-Earth near the habitable zone of one of the Sun's nearest neighbours."}
+  ]
+},
+{
+  id:'gj1061', name:"GJ 1061", ly:12.0, dir:[0.887, 0.462], habitable:"GJ 1061 c",
+  tagline:"Three rocky planets around a dim red dwarf",
+  desc:"One of the closest planetary systems to the Sun: a tiny M5.5 red dwarf in Horologium with three rocky super-Earths, one of which lies in the optimistic habitable zone.",
+  stars:[
+    {name:"GJ 1061", type:"M5.5 V · dim red dwarf", color:'#ff7555', glow:'#e64522', size:19, dia:"≈ 0.28 million km", temp:"≈ 2,680 °C", orbitR:0, psec:0, phase:0,
+     desc:"A faint, very cool red dwarf 12 light-years away in Horologium, only about a quarter of the Sun's mass."}
+  ],
+  planets:[
+    {name:"GJ 1061 b", type:"Warm rocky world · 1.1× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:200, r:5.8, au:0.021, yrs:0.00878, spin:1.4, tilt:0.35,
+     dia:"≈ 13,252 km", period:"3.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 115 °C (388 K)",
+     desc:"A hot rocky world orbiting its dim red dwarf every 3.2 days."},
+    {name:"GJ 1061 c", type:"Temperate rocky world · 1.8× Earth", color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:252, r:6.0, au:0.0342, yrs:0.01829, spin:1.4, tilt:0.35,
+     dia:"≈ 15,163 km", period:"6.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 31 °C (304 K)",
+     desc:"A warm rocky super-Earth in the star's optimistic habitable zone."},
+    {name:"GJ 1061 d", type:"Temperate rocky world · 1.7× Earth", color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:304, r:5.9, au:0.054, yrs:0.03577, spin:1.4, tilt:0.35,
+     dia:"≈ 14,781 km", period:"13.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ -31 °C (242 K)",
+     desc:"A cold super-Earth on a 13-day orbit near the habitable-zone edge."}
+  ]
+},
+{
+  id:'gj367', name:"GJ 367", ly:30.7, dir:[0.675, 0.738], habitable:"GJ 367 c",
+  tagline:"An iron world with a 7.7-hour year",
+  desc:"A compact red-dwarf system in Vela. GJ 367 b whips around its star in just 7.7 hours and is so dense that it is probably an iron-rich remnant stripped of its mantle; two further planets were found in 2023.",
+  stars:[
+    {name:"GJ 367", type:"M1.0 V · red dwarf", color:'#ff7555', glow:'#e64522', size:21, dia:"≈ 0.36 million km", temp:"≈ 3,250 °C", orbitR:0, psec:0, phase:0,
+     desc:"A red dwarf in Vela, 30.7 light-years away, whose innermost planet is one of the densest small worlds known."}
+  ],
+  planets:[
+    {name:"GJ 367 b", type:"Lava world · 0.5× Earth", color:'#ff8a5a', dark:'#8a3e2e', feature:'lava', orbit:200, r:5.3, au:0.0071, yrs:0.00088, spin:1.4, tilt:0.35,
+     dia:"≈ 9,378 km", period:"7.7 hours", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,056 °C (1,329 K)",
+     desc:"An iron-rich ultra-short-period world — a year lasts just 7.7 hours."},
+    {name:"GJ 367 c", type:"Cold sub-Neptune · 4.1× Earth", color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:252, r:9.4, au:0.0764, yrs:0.03157, spin:1.4, tilt:0.35,
+     dia:"≈ 23,700 km", period:"11.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"Unknown",
+     desc:"A warm super-Earth on an 11.5-day orbit (semi-major axis estimated)."},
+    {name:"GJ 367 d", type:"Cold sub-Neptune · 6× Earth", color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:304, r:10.0, au:0.159, yrs:0.0941, spin:1.4, tilt:0.35,
+     dia:"≈ 29,689 km", period:"34.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"Unknown",
+     desc:"A larger super-Earth further out on a 34-day orbit (semi-major axis estimated)."}
+  ]
+},
+{
+  id:'gj486', name:"GJ 486", ly:26.3, dir:[0.362, 0.932], habitable:"GJ 486 b",
+  tagline:"A hot rocky super-Earth with an atmosphere",
+  desc:"A red dwarf in Virgo whose planet GJ 486 b is a hot, rocky super-Earth. JWST observations hint at water vapour in its atmosphere — surprising for a world that should have been stripped bare by its star.",
+  stars:[
+    {name:"GJ 486", type:"M3.5 V · red dwarf", color:'#ff7555', glow:'#e64522', size:20, dia:"≈ 0.33 million km", temp:"≈ 3,040 °C", orbitR:0, psec:0, phase:0,
+     desc:"A cool red dwarf in Virgo, 26 light-years away, hosting a hot rocky planet with a detected atmosphere."}
+  ],
+  planets:[
+    {name:"GJ 486 b", type:"Hot rocky world · 2.8× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:6.1, au:0.01714, yrs:0.00402, spin:1.4, tilt:0.35,
+     dia:"≈ 16,424 km", period:"1.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 423 °C (696 K)",
+     desc:"A hot rocky super-Earth wrapped in a thin, possibly steam-rich atmosphere."}
+  ]
+},
+{
+  id:'gj414', name:"GJ 414 A", ly:38.8, dir:[0.021, 1.0], habitable:"GJ 414 A b",
+  tagline:"A sub-Neptune and a giant around an orange dwarf",
+  desc:"An orange dwarf in Draco with a wide-separation white dwarf companion. Its two planets span a sub-Neptune on a 51-day orbit and a giant planet that takes more than two years to circle the star.",
+  stars:[
+    {name:"GJ 414 A", type:"K7 V · orange dwarf", color:'#ffb36b', glow:'#ff9a3d', size:30, dia:"≈ 0.72 million km", temp:"≈ 3,850 °C", orbitR:0, psec:0, phase:0,
+     desc:"A quiet orange dwarf in Draco, 38.8 light-years away, with a nearby white-dwarf companion."},
+    {name:"GJ 414 B", type:"DA white dwarf companion", color:'#dfeaff', glow:'#9fc4ff', size:10, dia:"≈ 12,000 km", temp:"≈ 12,000 °C", orbitR:620, psec:4200, phase:2.1,
+     desc:"The burnt-out core of a star that once outshone the orange dwarf, now a dense white-dwarf ember."}
+  ],
+  planets:[
+    {name:"GJ 414 A b", type:"Temperate sub-Neptune · 7.6× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:200, r:10.4, au:0.2324, yrs:0.13908, spin:1.4, tilt:0.35,
+     dia:"≈ 33,511 km", period:"50.8 days", day:"Unknown", moons:'Unknown', temp:"≈ 35 °C (309 K)",
+     desc:"A warm sub-Neptune on a 51-day eccentric orbit."},
+    {name:"GJ 414 A c", type:"Cold gas giant · 0.17× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:252, r:22.0, au:1.4, yrs:2.05292, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.75× Jupiter", period:"749.8 days (2.1 years)", day:"Unknown", moons:'Unknown', temp:"≈ -148 °C (125 K)",
+     desc:"A giant planet on a two-year orbit around a quiet orange dwarf."}
+  ]
+},
+{
+  id:'toi178', name:"TOI-178", ly:204.5, dir:[-0.323, 0.946], habitable:"TOI-178 g",
+  tagline:"Six planets ticking in near-perfect resonance",
+  desc:"A K-type star 205 light-years away in Sculptor. Five of its six planets are locked in a 3:2:4:6 resonance chain, their orbital periods related by simple whole numbers — a cosmic clockwork that has survived for billions of years.",
+  stars:[
+    {name:"TOI-178", type:"K-type · orange dwarf", color:'#ffc98a', glow:'#ffab52', size:34, dia:"≈ 0.86 million km", temp:"≈ 4,040 °C", orbitR:0, psec:0, phase:0,
+     desc:"A quiet orange dwarf in Sculptor whose six planets form one of the most perfect resonant chains known."}
+  ],
+  planets:[
+    {name:"TOI-178 b", type:"Hot rocky world · 1× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:6.0, au:0.02607, yrs:0.00524, spin:1.4, tilt:0.35,
+     dia:"≈ 15,290 km", period:"1.9 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 767 °C (1,040 K)",
+     desc:"The innermost link in a six-planet chain locked in near-perfect resonance."},
+    {name:"TOI-178 c", type:"Warm Neptune · 4.6× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:9.3, au:0.037, yrs:0.00887, spin:1.4, tilt:0.35,
+     dia:"≈ 22,349 km", period:"3.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 600 °C (873 K)",
+     desc:"Part of the 3:2:4:6 resonant chain that makes TOI-178 a cosmic clockwork."},
+    {name:"TOI-178 d", type:"Warm Neptune · 5.2× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:304, r:10.5, au:0.0592, yrs:0.01795, spin:1.4, tilt:0.35,
+     dia:"≈ 34,340 km", period:"6.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 417 °C (690 K)",
+     desc:"A warm sub-Neptune keeping perfect time with its resonant neighbours."},
+    {name:"TOI-178 e", type:"Warm Neptune · 3.5× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:356, r:10.0, au:0.0783, yrs:0.02728, spin:1.4, tilt:0.35,
+     dia:"≈ 29,319 km", period:"10 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 327 °C (600 K)",
+     desc:"A low-density sub-Neptune in the resonant chain, slightly out of step in size but not in rhythm."},
+    {name:"TOI-178 f", type:"Warm Neptune · 5.6× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:408, r:10.1, au:0.1039, yrs:0.04171, spin:1.4, tilt:0.35,
+     dia:"≈ 30,797 km", period:"15.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 248 °C (521 K)",
+     desc:"A warm sub-Neptune whose orbit is locked to its siblings by gravity."},
+    {name:"TOI-178 g", type:"Warm Neptune · 4.4× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:460, r:10.8, au:0.1275, yrs:0.05672, spin:1.4, tilt:0.35,
+     dia:"≈ 37,449 km", period:"20.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 197 °C (470 K)",
+     desc:"The outermost planet in the resonant chain — a slightly larger sub-Neptune."}
+  ]
+},
+{
+  id:'toi1452', name:"TOI-1452", ly:99.5, dir:[-0.628, 0.778], habitable:"TOI-1452 b",
+  tagline:"A super-Earth that may be a global ocean",
+  desc:"A red dwarf in Draco with a temperate super-Earth whose density suggests it could be a genuine ocean world: a rocky core beneath a deep global sea of water, wrapped in a hydrogen-rich atmosphere.",
+  stars:[
+    {name:"TOI-1452", type:"M4 V · red dwarf", color:'#ff7555', glow:'#e64522', size:20, dia:"≈ 0.30 million km", temp:"≈ 2,910 °C", orbitR:0, psec:0, phase:0,
+     desc:"A red dwarf in Draco, about 100 light-years away, in a wide binary with a second red dwarf."}
+  ],
+  planets:[
+    {name:"TOI-1452 b", type:"Temperate rocky world · 4.8× Earth", color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:200, r:6.7, au:0.061, yrs:0.03029, spin:1.4, tilt:0.35,
+     dia:"≈ 21,305 km", period:"11.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 53 °C (326 K)",
+     desc:"A temperate super-Earth thought to be a genuine ocean world, possibly 30% water by mass."}
+  ]
+},
+{
+  id:'k272', name:"K2-72", ly:216.7, dir:[-0.857, 0.516], habitable:"K2-72 e",
+  tagline:"Four small planets, one in the habitable zone",
+  desc:"A red dwarf in Aquarius with four small planets packed inside a fraction of Mercury's orbit. Two sit near the habitable zone, making this one of the more promising small-planet systems found by K2.",
+  stars:[
+    {name:"K2-72", type:"M-type · red dwarf", color:'#ff7555', glow:'#e64522', size:20, dia:"≈ 0.30 million km", temp:"≈ 3,090 °C", orbitR:0, psec:0, phase:0,
+     desc:"A cool red dwarf in Aquarius whose four small planets were found in K2 mission data."}
+  ],
+  planets:[
+    {name:"K2-72 b", type:"Warm rocky world · 1.3× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:200, r:5.8, au:0.04, yrs:0.01527, spin:1.4, tilt:0.35,
+     dia:"≈ 13,761 km", period:"5.6 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 193 °C (466 K)",
+     desc:"A warm rocky world on a 5.6-day orbit."},
+    {name:"K2-72 d", type:"Warm rocky world · 1× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:252, r:5.7, au:0.05, yrs:0.02125, spin:1.4, tilt:0.35,
+     dia:"≈ 12,869 km", period:"7.8 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 144 °C (417 K)",
+     desc:"An Earth-size planet on a 7.8-day orbit."},
+    {name:"K2-72 c", type:"Temperate rocky world · 1.6× Earth", color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:304, r:5.9, au:0.078, yrs:0.04159, spin:1.4, tilt:0.35,
+     dia:"≈ 14,781 km", period:"15.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 61 °C (334 K)",
+     desc:"A warm super-Earth at the inner edge of the habitable zone."},
+    {name:"K2-72 e", type:"Temperate rocky world · 2.2× Earth", color:'#7fb069', dark:'#3c5a37', feature:'earthlike', orbit:356, r:6.1, au:0.106, yrs:0.06614, spin:1.4, tilt:0.35,
+     dia:"≈ 16,437 km", period:"24.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 13 °C (286 K)",
+     desc:"The most temperate of the family — a super-Earth near the middle of the habitable zone."}
+  ]
+},
+{
+  id:'k2155', name:"K2-155", ly:237.4, dir:[-0.982, 0.19], habitable:"K2-155 d",
+  tagline:"Three Neptunes, one in the temperate zone",
+  desc:"An orange dwarf in Taurus with three Neptune-class planets on 6-, 14- and 41-day orbits. The outermost, K2-155 d, receives only a little more heat than Earth and is a promising temperate Neptune.",
+  stars:[
+    {name:"K2-155", type:"K7 V · orange dwarf", color:'#ffb36b', glow:'#ff9a3d', size:28, dia:"≈ 0.64 million km", temp:"≈ 3,980 °C", orbitR:0, psec:0, phase:0,
+     desc:"An orange dwarf in Taurus with three Neptune-size planets, the outermost potentially temperate."}
+  ],
+  planets:[
+    {name:"K2-155 b", type:"Warm Neptune · 3.9× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:200, r:9.3, au:0.0562, yrs:0.01736, spin:1.4, tilt:0.35,
+     dia:"≈ 22,936 km", period:"6.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 435 °C (708 K)",
+     desc:"A hot Neptune on a 6.3-day orbit."},
+    {name:"K2-155 c", type:"Warm Neptune · 7.3× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:10.4, au:0.0946, yrs:0.03792, spin:1.4, tilt:0.35,
+     dia:"≈ 33,129 km", period:"13.8 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 310 °C (583 K)",
+     desc:"A warm Neptune with a puffy, hydrogen-rich envelope."},
+    {name:"K2-155 d", type:"Temperate sub-Neptune · 4.3× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:304, r:9.5, au:0.1937, yrs:0.11148, spin:1.4, tilt:0.35,
+     dia:"≈ 24,210 km", period:"40.7 days", day:"Unknown", moons:'Unknown', temp:"≈ 108 °C (381 K)",
+     desc:"A temperate Neptune candidate on a 41-day orbit — the system's best hope for habitability."}
+  ]
+},
+{
+  id:'kepler51', name:"Kepler-51", ly:2556.5, dir:[-0.987, -0.158], habitable:"Kepler-51 d",
+  tagline:"The super-puff planets with the density of styrofoam",
+  desc:"A Sun-like star in Cygnus, 2,560 light-years away, orbited by three of the least dense planets known. Kepler-51 b, c and d are Jupiter-sized but weigh only a few Earth masses, so tenuous that they may be wrapped in enormous dusty hydrogen envelopes.",
+  stars:[
+    {name:"Kepler-51", type:"G-type · Sun-like star", color:'#ffe0a0', glow:'#ffc266', size:38, dia:"≈ 1.0 million km", temp:"≈ 5,400 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star in Cygnus whose planets are the archetypal \"super-puffs\" — giant worlds with the density of styrofoam."}
+  ],
+  planets:[
+    {name:"Kepler-51 b", type:"Warm gas giant · 0.01× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:20.7, au:0.2514, yrs:0.12362, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.63× Jupiter", period:"45.2 days", day:"Unknown", moons:'Unknown', temp:"≈ 270 °C (543 K)",
+     desc:"A Jupiter-size world with only twice Earth's mass — a true super-puff."},
+    {name:"Kepler-51 c", type:"Warm gas giant · 0.01× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:252, r:22, au:0.384, yrs:0.23357, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.8× Jupiter", period:"85.3 days", day:"Unknown", moons:'Unknown', temp:"≈ 166 °C (439 K)",
+     desc:"A puffy giant so light it would float in a cosmic bathtub."},
+    {name:"Kepler-51 d", type:"Warm gas giant · 0.02× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:304, r:22, au:0.509, yrs:0.35645, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.87× Jupiter", period:"130.2 days (0.4 years)", day:"Unknown", moons:'Unknown', temp:"≈ 108 °C (381 K)",
+     desc:"The largest and puffiest of the three, with a density lower than styrofoam."},
+    {name:"Kepler-51 e", type:"Cold sub-Neptune · 5.4× Earth", color:'#8fb8c9', dark:'#476b7a', feature:'ice', orbit:356, r:9.8, au:0.81, yrs:0.72357, spin:1.4, tilt:0.35,
+     dia:"≈ 27,778 km", period:"264.3 days (0.7 years)", day:"Unknown", moons:'Unknown', temp:"Unknown",
+     desc:"A newly confirmed fourth planet on a 264-day orbit (semi-major axis estimated)."}
+  ]
+},
+{
+  id:'kepler79', name:"Kepler-79", ly:3329.1, dir:[-0.874, -0.487], habitable:"Kepler-79 e",
+  tagline:"A resonant quartet of sub-Neptunes",
+  desc:"A yellow-white star in Cygnus, 3,330 light-years away, with four sub-Neptunes in a 3:2:3:4 resonant chain. Their sizes shrink and grow in step with the rhythm of their orbits.",
+  stars:[
+    {name:"Kepler-79", type:"F-type · yellow-white star", color:'#fff3d8', glow:'#ffd9a0', size:42, dia:"≈ 1.3 million km", temp:"≈ 6,120 °C", orbitR:0, psec:0, phase:0,
+     desc:"A yellow-white star in Cygnus with four sub-Neptunes locked in a resonant chain."}
+  ],
+  planets:[
+    {name:"Kepler-79 b", type:"Hot Neptune · 7.6× Earth", color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:200, r:9.5, au:0.11929, yrs:0.03692, spin:1.4, tilt:0.35,
+     dia:"≈ 44,724 km", period:"13.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 656 °C (929 K)",
+     desc:"A hot sub-Neptune, first in the resonant quartet."},
+    {name:"Kepler-79 c", type:"Warm Neptune · 4.6× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:11.9, au:0.19144, yrs:0.07502, spin:1.4, tilt:0.35,
+     dia:"≈ 47,910 km", period:"27.4 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 461 °C (734 K)",
+     desc:"A warm sub-Neptune keeping a 2:1 rhythm with its inner neighbour."},
+    {name:"Kepler-79 d", type:"Warm gas giant · 0.02× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:304, r:20.8, au:0.2937, yrs:0.14261, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 0.64× Jupiter", period:"52.1 days", day:"Unknown", moons:'Unknown', temp:"≈ 319 °C (592 K)",
+     desc:"The largest of the four — a low-density sub-Neptune with a thick envelope."},
+    {name:"Kepler-79 e", type:"Warm Neptune · 3.8× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:356, r:11.6, au:0.39445, yrs:0.22195, spin:1.4, tilt:0.35,
+     dia:"≈ 44,979 km", period:"81.1 days", day:"Unknown", moons:'Unknown', temp:"≈ 238 °C (511 K)",
+     desc:"The outermost member of the resonant chain, on an 81-day orbit."}
+  ]
+},
+{
+  id:'kepler107', name:"Kepler-107", ly:1715.6, dir:[-0.615, -0.789], habitable:"Kepler-107 e",
+  tagline:"A dense, scorched quartet",
+  desc:"A Sun-like star in Cygnus with four planets packed inside 0.13 AU. Kepler-107 c is anomalously dense for its size — probably the stripped core of a once-larger world that lost its outer layers in a giant impact.",
+  stars:[
+    {name:"Kepler-107", type:"G2 V · Sun-like star", color:'#ffe0a0', glow:'#ffc266', size:37, dia:"≈ 1.0 million km", temp:"≈ 5,580 °C", orbitR:0, psec:0, phase:0,
+     desc:"A Sun-like star in Cygnus with four tightly packed planets, including one of the densest super-Earths known."}
+  ],
+  planets:[
+    {name:"Kepler-107 b", type:"Lava world · 3.8× Earth", color:'#ff8a5a', dark:'#8a3e2e', feature:'lava', orbit:200, r:6.5, au:0.04544, yrs:0.00871, spin:1.4, tilt:0.35,
+     dia:"≈ 19,572 km", period:"3.2 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,319 °C (1,592 K)",
+     desc:"A scorched super-Earth with a year of just 3.2 days."},
+    {name:"Kepler-107 c", type:"Lava world · 10× Earth", color:'#ff8a5a', dark:'#8a3e2e', feature:'lava', orbit:252, r:6.6, au:0.06064, yrs:0.01342, spin:1.4, tilt:0.35,
+     dia:"≈ 20,349 km", period:"4.9 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,105 °C (1,378 K)",
+     desc:"An iron-rich super-Earth denser than Mercury, likely stripped by a giant impact."},
+    {name:"Kepler-107 d", type:"Hot rocky world · 7.7× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:304, r:5.5, au:0.08377, yrs:0.02179, spin:1.4, tilt:0.35,
+     dia:"≈ 10,958 km", period:"8 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 900 °C (1,173 K)",
+     desc:"The smallest planet in the system — a Mars-size world with a surprisingly high mass."},
+    {name:"Kepler-107 e", type:"Hot Neptune · 14.1× Earth", color:'#d9b48a', dark:'#8a6a45', feature:'venus', orbit:356, r:8.6, au:0.12638, yrs:0.04038, spin:1.4, tilt:0.35,
+     dia:"≈ 36,990 km", period:"14.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 682 °C (955 K)",
+     desc:"A hot sub-Neptune on a 15-day orbit, the outermost of the quartet."}
+  ]
+},
+{
+  id:'kepler1544', name:"Kepler-1544", ly:1092.9, dir:[-0.307, -0.952], habitable:"Kepler-1544 b",
+  tagline:"A habitable-zone super-Earth",
+  desc:"An orange dwarf in Cygnus, about 1,090 light-years away. Its single known planet, Kepler-1544 b, is a super-Earth orbiting in the habitable zone, receiving about two-thirds of the light Earth gets from the Sun.",
+  stars:[
+    {name:"Kepler-1544", type:"K-type · orange dwarf", color:'#ffc98a', glow:'#ffab52', size:33, dia:"≈ 0.84 million km", temp:"≈ 4,610 °C", orbitR:0, psec:0, phase:0,
+     desc:"An orange dwarf in Cygnus with a super-Earth in the middle of its habitable zone."}
+  ],
+  planets:[
+    {name:"Kepler-1544 b", type:"Temperate sub-Neptune · 3.8× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:200, r:9.3, au:0.54465, yrs:0.46218, spin:1.4, tilt:0.35,
+     dia:"≈ 22,681 km", period:"168.8 days (0.5 years)", day:"Unknown", moons:'Unknown', temp:"≈ -4 °C (269 K)",
+     desc:"A habitable-zone super-Earth with a 169-day year."}
+  ]
+},
+{
+  id:'hatp11', name:"HAT-P-11", ly:123.2, dir:[0.038, -0.999], habitable:"HAT-P-11 c",
+  tagline:"A tilted hot Neptune and a distant giant",
+  desc:"An orange dwarf in Cygnus with a hot Neptune on a tilted, eccentric orbit — evidence that a distant giant companion has been stirring the system. That companion, HAT-P-11 c, is a massive planet on a nine-year orbit.",
+  stars:[
+    {name:"HAT-P-11", type:"K4 V · orange dwarf", color:'#ffb36b', glow:'#ff9a3d', size:31, dia:"≈ 0.75 million km", temp:"≈ 4,380 °C", orbitR:0, psec:0, phase:0,
+     desc:"An orange dwarf in Cygnus, 123 light-years away, with a misaligned hot Neptune and a distant giant companion."}
+  ],
+  planets:[
+    {name:"HAT-P-11 b", type:"Hot Jupiter · 0.08× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:18.1, au:0.05258, yrs:0.01338, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 55,555 km", period:"4.9 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 565 °C (838 K)",
+     desc:"A hot Neptune on a tilted, eccentric four-day orbit."},
+    {name:"HAT-P-11 c", type:"Cold gas giant · 2.68× Jupiter", color:'#cbb59a', dark:'#7d6750', feature:'jupiter', orbit:252, r:22, au:4.1, yrs:9.20192, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.18× Jupiter", period:"3361 days (9.2 years)", day:"Unknown", moons:'Unknown', temp:"≈ -182 °C (92 K)",
+     desc:"A massive giant planet on a nine-year orbit, the hidden architect of the system's tilt."}
+  ]
+},
+{
+  id:'wasp39', name:"WASP-39", ly:697.9, dir:[0.378, -0.926], habitable:"WASP-39 b",
+  tagline:"A puffy hot Saturn with water and sulphur",
+  desc:"A yellow dwarf in Virgo, 700 light-years away, orbited by one of the most studied exoplanets. JWST found water, carbon dioxide, carbon monoxide and sulphur dioxide in WASP-39 b's puffed-up atmosphere — the first clear detection of photochemistry on another world.",
+  stars:[
+    {name:"WASP-39", type:"G8 V · yellow dwarf", color:'#ffe0a0', glow:'#ffc266', size:36, dia:"≈ 0.95 million km", temp:"≈ 5,210 °C", orbitR:0, psec:0, phase:0,
+     desc:"A yellow dwarf in Virgo whose inflated hot Saturn has one of the best-studied exoplanet atmospheres."}
+  ],
+  planets:[
+    {name:"WASP-39 b", type:"Hot Jupiter · 0.28× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.04828, yrs:0.0111, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.28× Jupiter", period:"4.1 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 893 °C (1,166 K)",
+     desc:"An inflated hot Saturn whose atmosphere is laced with water, CO₂ and photochemical sulphur dioxide."}
+  ]
+},
+{
+  id:'wasp69', name:"WASP-69", ly:162.9, dir:[0.673, -0.74], habitable:"WASP-69 b",
+  tagline:"A hot Jupiter trailing a comet-like tail",
+  desc:"An orange dwarf in Aquarius, 163 light-years away. Its hot Jupiter, WASP-69 b, is losing helium in a vast comet-like tail tens of times longer than the planet itself, caught in the act of evaporating.",
+  stars:[
+    {name:"WASP-69", type:"K-type · orange dwarf", color:'#ffc98a', glow:'#ffab52', size:32, dia:"≈ 0.80 million km", temp:"≈ 4,520 °C", orbitR:0, psec:0, phase:0,
+     desc:"An orange dwarf in Aquarius with a hot Jupiter that is evaporating into space."}
+  ],
+  planets:[
+    {name:"WASP-69 b", type:"Hot Jupiter · 0.26× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.0453, yrs:0.01059, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1× Jupiter", period:"3.9 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 698 °C (971 K)",
+     desc:"A hot Jupiter streaming a comet-like helium tail millions of kilometres long."}
+  ]
+},
+{
+  id:'kelt20', name:"KELT-20", ly:445.0, dir:[0.886, -0.465], habitable:"KELT-20 b",
+  tagline:"An ultra-hot Jupiter around a hot A-star",
+  desc:"A hot, rapidly rotating A-type star in Cygnus, 445 light-years away. Its planet MASCARA-2 b / KELT-20 b is an ultra-hot Jupiter with a dayside near 2,260 K, where iron vapour glows in the atmosphere.",
+  stars:[
+    {name:"KELT-20", type:"A2 V · blue-white star", color:'#dbe8ff', glow:'#9fc4ff', size:46, dia:"≈ 2.4 million km", temp:"≈ 8,450 °C", orbitR:0, psec:0, phase:0,
+     desc:"A hot A-type star in Cygnus whose ultra-hot Jupiter has a dayside hot enough to melt iron."}
+  ],
+  planets:[
+    {name:"KELT-20 b", type:"Ultra-hot Jupiter · 3.38× Jupiter", color:'#d8b48a', dark:'#8a6a45', feature:'jupiter', orbit:200, r:22, au:0.0542, yrs:0.00951, spin:1.4, tilt:0.35, bands:true,
+     dia:"≈ 1.74× Jupiter", period:"3.5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 1,989 °C (2,262 K)",
+     desc:"An ultra-hot Jupiter with a dayside near 2,260 K, hot enough to vaporise iron."}
+  ]
+},
+{
+  id:'lhs1678', name:"LHS 1678", ly:64.8, dir:[0.991, -0.133], habitable:"LHS 1678 d",
+  tagline:"Three tiny planets — two of them Earth-size",
+  desc:"A nearby red dwarf in Caelum with three small planets: a sub-Earth, a Venus-size world and an Earth-size world. All three orbit inside 0.04 AU, making the system a compact laboratory for small rocky planets.",
+  stars:[
+    {name:"LHS 1678", type:"M2.0 V · red dwarf", color:'#ff7a52', glow:'#e64f26', size:21, dia:"≈ 0.35 million km", temp:"≈ 3,220 °C", orbitR:0, psec:0, phase:0,
+     desc:"A red dwarf in Caelum, 65 light-years away, with three of the smallest planets ever measured."}
+  ],
+  planets:[
+    {name:"LHS 1678 b", type:"Hot rocky world · 0.3× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:5.2, au:0.01239, yrs:0.00236, spin:1.4, tilt:0.35,
+     dia:"≈ 8,728 km", period:"20.6 hours", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 557 °C (830 K)",
+     desc:"A tiny sub-Earth with a year of less than a day."},
+    {name:"LHS 1678 c", type:"Warm rocky world · 1.4× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:252, r:5.6, au:0.0327, yrs:0.01011, spin:1.4, tilt:0.35,
+     dia:"≈ 11,990 km", period:"3.7 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 238 °C (511 K)",
+     desc:"A Venus-size planet on a 3.7-day orbit."},
+    {name:"LHS 1678 d", type:"Warm rocky world · 0.9× Earth", color:'#b8a894', dark:'#6b5c4a', feature:'rocky', orbit:304, r:5.7, au:0.04, yrs:0.01359, spin:1.4, tilt:0.35,
+     dia:"≈ 12,500 km", period:"5 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 190 °C (463 K)",
+     desc:"An Earth-size world on a five-day orbit."}
+  ]
+},
+{
+  id:'ltt3780', name:"LTT 3780", ly:71.7, dir:[0.977, 0.215], habitable:"LTT 3780 c",
+  tagline:"A hot super-Earth and a warm sub-Neptune",
+  desc:"A red dwarf in Hydra with two very different planets: a dense, hot super-Earth in a 0.77-day orbit and a warmer sub-Neptune taking 12 days. The pair spans the transition between rocky worlds and mini-Neptunes.",
+  stars:[
+    {name:"LTT 3780", type:"M3.5 V · red dwarf", color:'#ff7555', glow:'#e64522', size:20, dia:"≈ 0.33 million km", temp:"≈ 3,090 °C", orbitR:0, psec:0, phase:0,
+     desc:"A red dwarf in Hydra, 72 light-years away, with a hot super-Earth and a warm sub-Neptune."}
+  ],
+  planets:[
+    {name:"LTT 3780 b", type:"Hot rocky world · 2.5× Earth", color:'#e8c88a', dark:'#9a7a45', feature:'venus', orbit:200, r:6.2, au:0.01195, yrs:0.0021, spin:1.4, tilt:0.35,
+     dia:"≈ 16,883 km", period:"18.4 hours", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 630 °C (903 K)",
+     desc:"A hot super-Earth with an 18-hour year."},
+    {name:"LTT 3780 c", type:"Temperate sub-Neptune · 8× Earth", color:'#6a9fc9', dark:'#33587a', feature:'neptune', orbit:252, r:10.1, au:0.0757, yrs:0.03354, spin:1.4, tilt:0.35,
+     dia:"≈ 30,453 km", period:"12.3 days", day:"Likely tidally locked", moons:'Unknown', temp:"≈ 86 °C (359 K)",
+     desc:"A warm sub-Neptune just inside the habitable zone."}
   ]
 }
 ];
