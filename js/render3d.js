@@ -320,6 +320,22 @@ function drawSiteExtras(now){
     ctx.globalAlpha=1;
   }
 
+  if(sys.dustParticles){
+    // silhouetted dust lane: dark specks laid over the galaxy glow
+    ctx.save();
+    for(let gi=0;gi<sys.dustParticles.length;gi+=G.perf.stride){ const dp=sys.dustParticles[gi];
+      const pr=project({x:dp.x,y:dp.y,z:dp.z});
+      if(!pr || pr.x<-14 || pr.x>VW+14 || pr.y<-14 || pr.y>VH+14) continue;
+      ctx.globalAlpha=clamp(dp.a,0,1);
+      ctx.fillStyle='rgb(34,20,14)';
+      ctx.beginPath();
+      ctx.arc(pr.x,pr.y,clamp(dp.r*pr.s*1.2,0.7,4.2),0,TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha=1;
+  }
+
   if(sys.clusterStars){
     for(let ci=0;ci<sys.clusterStars.length;ci+=G.perf.stride){ const cs=sys.clusterStars[ci];
       const pr=project({x:cs.x,y:cs.y,z:cs.z});

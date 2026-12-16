@@ -879,8 +879,332 @@ const SITES = [
      dia:'≈ 12,000 star clusters', period:'—', day:'—', moons:'—', temp:'Ancient starlight',
      desc:'One of the largest known families of globular clusters — over 12,000 tightly bound swarms of ancient stars orbiting the giant galaxy.'},
   ]
+},
+{
+  id:'cenA', name:"Centaurus A (NGC 5128)", ly:13000000, dir:[-0.35, -0.9], siteKind:'galaxy',
+  elliptical:true, dustLane:true,
+  galAng:3.65, galFrac:0.88, habitable:"Cen A* Event Horizon",
+  tagline:"Virgo’s violent neighbour · dust lane & relativistic jets",
+  desc:"A colossal lenticular galaxy 13 million light-years away in Centaurus, and the nearest active galaxy to Earth. A dark dust lane slices across its glowing ellipsoid while a supermassive black hole at the core fires a jet of plasma thousands of light-years into space.",
+  stars:[
+    {name:"Cen A*", type:"Supermassive black hole · ≈55M M☉", color:'#ffd9a0', glow:'#ff9a3d', size:22, dia:"Event horizon ≈ 330 million km across", temp:"Accretion flow: millions of °C", orbitR:0, psec:0, phase:0, blackHole:true,
+     desc:"The active heart of Centaurus A, a black hole about 55 million times the Sun’s mass, accelerating particles to near light speed."}
+  ],
+  planets:[
+    {name:"Cen A* Event Horizon", type:"Black hole shadow & accretion flow", color:'#ffb36b', dark:'#8a4c1c', feature:'venus', orbit:230, r:14, au:4000, yrs:30, spin:0.4, tilt:0.32,
+     dia:"≈ 330 million km across", period:"—", day:"—", moons:"—", temp:"Relativistic plasma",
+     desc:"The dark shadow of the central black hole, ringed by a hot, turbulent accretion flow."},
+    {name:"Centaurus A Jet", type:"Polar plasma jet · near light speed", color:'#bcd8ff', dark:'#546a94', feature:'ice', orbit:380, r:14, au:40000, yrs:300, spin:0.4, tilt:0.56,
+     dia:"≈ 5,000 ly long", period:"—", day:"—", moons:"—", temp:"Particle jet at near light speed",
+     desc:"A brilliant beam of plasma launched from the black hole’s poles, visible across X-rays and radio waves."},
+    {name:"Centaurus A Dust Lane", type:"Dark band of dust & cold gas", color:'#8a6a5a', dark:'#2a1a14', feature:'rocky', orbit:540, r:12, au:60000, yrs:600, spin:0.4, tilt:0.68,
+     dia:"≈ 30,000 ly long", period:"—", day:"—", moons:"—", temp:"Cold molecular dust",
+     desc:"A thick warped band of dust across the galaxy — the wreckage of a smaller spiral galaxy Centaurus A swallowed long ago."}
+  ]
+},
+{
+  id:'hoags', name:"Hoag's Object", ly:600000000, dir:[0.7, -0.6], siteKind:'galaxy',
+  ringGalaxy:"hoag",
+  galAng:5.75, galFrac:0.95, habitable:"Hoag's Blue Ring",
+  tagline:"A nearly perfect ring of young stars around an ancient core",
+  desc:"A rare ring galaxy about 600 million light-years away in Serpens. A smooth, yellow core of ancient stars sits inside a nearly perfect blue ring of young stars, with a vast dark gap between them — the result of a long-ago collision or gravitational resonance.",
+  stars:[
+    {name:"Hoag's Core", type:"Ancient stellar core · yellow old stars", color:'#ffd98a', glow:'#ffb84d', size:26, dia:"≈ 20,000 ly across", temp:"Billions of years old", orbitR:0, psec:0, phase:0,
+     desc:"The galaxy’s old, yellow heart, made of stars that formed long before the blue ring around it."}
+  ],
+  planets:[
+    {name:"Hoag's Core Light", type:"Old yellow stellar population", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:20000, yrs:200, spin:0.4, tilt:0.32,
+     dia:"≈ 20,000 ly across", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"The smooth, golden core of Hoag’s Object — a relic population of old stars."},
+    {name:"Hoag's Blue Ring", type:"Ring of young blue stars", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:15, au:50000, yrs:500, spin:0.4, tilt:0.55,
+     dia:"≈ 100,000 ly across", period:"—", day:"—", moons:"—", temp:"Hot young stars",
+     desc:"A near-perfect ring of bright blue stars, bursting with new star formation."},
+    {name:"Hoag's Empty Gap", type:"Dark gap between core and ring", color:'#6a5a6a', dark:'#2a222a', feature:'rocky', orbit:540, r:11, au:30000, yrs:300, spin:0.4, tilt:0.68,
+     dia:"≈ 30,000 ly wide", period:"—", day:"—", moons:"—", temp:"Dark space",
+     desc:"The strange, star-poor gap that separates the old core from the young ring."}
+  ]
+},
+{
+  id:'cartwheel', name:"Cartwheel Galaxy", ly:500000000, dir:[-0.8, -0.45], siteKind:'galaxy',
+  ringGalaxy:"cartwheel",
+  galAng:5.05, galFrac:0.98, habitable:"Cartwheel Outer Ring",
+  tagline:"A cosmic bullseye forged by a head-on collision",
+  desc:"A spectacular ring galaxy about 500 million light-years away in Sculptor. A smaller galaxy punched straight through its centre hundreds of millions of years ago, launching a wave of star formation that spread outward as a brilliant blue ring.",
+  stars:[
+    {name:"Cartwheel Core", type:"Collisional galaxy core", color:'#ffe3ae', glow:'#ffb84d', size:25, dia:"≈ 15,000 ly across", temp:"Ancient starlight", orbitR:0, psec:0, phase:0,
+     desc:"The compact leftover core of the galaxy that was struck by an intruder long ago."}
+  ],
+  planets:[
+    {name:"Cartwheel Core Remnant", type:"Compact old stellar core", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:15000, yrs:150, spin:0.4, tilt:0.32,
+     dia:"≈ 15,000 ly across", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"The dense, yellow core left behind after the collision."},
+    {name:"Cartwheel Outer Ring", type:"Bright ring of newborn stars", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:15, au:70000, yrs:700, spin:0.4, tilt:0.54,
+     dia:"≈ 150,000 ly across", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"A vast expanding ring of hot young stars and glowing gas, still racing outward from the impact."},
+    {name:"Cartwheel Spokes", type:"Radial dust & star lanes", color:'#ffb36b', dark:'#8a4c1c', feature:'venus', orbit:540, r:12, au:40000, yrs:400, spin:0.4, tilt:0.66,
+     dia:"Spokes across the ring", period:"—", day:"—", moons:"—", temp:"Dust and young stars",
+     desc:"Dark spokes of dust and star-forming lanes connecting the core to the outer ring."}
+  ]
+},
+{
+  id:'bodes', name:"Bode's Galaxy (M81)", ly:11800000, dir:[0.9, 0.2], siteKind:'galaxy',
+  dustLane:true,
+  galAng:1.18, galFrac:0.98, habitable:"M81 Spiral Arms",
+  tagline:"Grand-design spiral · the brighter twin of the M81 group",
+  desc:"A grand-design spiral galaxy 11.8 million light-years away in Ursa Major. Its sweeping arms, glowing core and pink star-forming knots make it one of the brightest galaxies in Earth’s sky, and it is gravitationally entangled with the Cigar Galaxy.",
+  stars:[
+    {name:"M81 Core", type:"Galactic core · old yellow stars", color:'#ffe3ae', glow:'#ffb84d', size:25, dia:"≈ 10,000 ly across", temp:"Ancient starlight", orbitR:0, psec:0, phase:0,
+     desc:"The bright, compact nucleus of M81, packed with old stars and a central supermassive black hole."}
+  ],
+  planets:[
+    {name:"M81 Core", type:"Old yellow stellar nucleus", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:10000, yrs:100, spin:0.4, tilt:0.32,
+     dia:"≈ 10,000 ly across", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"A brilliant golden nucleus surrounded by tightly wound spiral arms."},
+    {name:"M81 Spiral Arms", type:"Grand-design spiral arms", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:15, au:50000, yrs:500, spin:0.4, tilt:0.55,
+     dia:"≈ 90,000 ly across", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"Two sweeping arms of blue young stars and dark dust, wound tightly around the core."},
+    {name:"M81 H II Regions", type:"Pink star-forming knots", color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:540, r:12, au:30000, yrs:300, spin:0.4, tilt:0.68,
+     dia:"Thousands of nebulae", period:"—", day:"—", moons:"—", temp:"Glowing hydrogen gas",
+     desc:"Bright pink clouds of ionised hydrogen where new stars are being born along the arms."}
+  ]
+},
+{
+  id:'sculptor', name:"Sculptor Galaxy (NGC 253)", ly:11400000, dir:[-0.15, -0.98], siteKind:'galaxy',
+  dustLane:true,
+  galAng:2.05, galFrac:0.93, habitable:"Sculptor Starburst Disk",
+  tagline:"A dusty starburst galaxy · a factory of new suns",
+  desc:"A bright starburst spiral about 11.4 million light-years away in Sculptor. Thick dust lanes obscure its core, where stars are forming hundreds of times faster than in the Milky Way, powered by a burst of gas funneled inward.",
+  stars:[
+    {name:"NGC 253 Core", type:"Starburst galaxy core", color:'#ffd9a0', glow:'#ff9a3d', size:24, dia:"≈ 8,000 ly across", temp:"Hot young stars & dust", orbitR:0, psec:0, phase:0,
+     desc:"A hidden, dust-shrouded nucleus blazing with the light of millions of newborn stars."}
+  ],
+  planets:[
+    {name:"Sculptor Galaxy Core", type:"Dust-shrouded starburst nucleus", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:8000, yrs:80, spin:0.4, tilt:0.32,
+     dia:"≈ 8,000 ly across", period:"—", day:"—", moons:"—", temp:"Intense starburst",
+     desc:"A compact nucleus hidden behind dust but blazing in infrared light."},
+    {name:"Sculptor Starburst Disk", type:"Frantic star-forming disk", color:'#ffb36b', dark:'#8a4c1c', feature:'venus', orbit:380, r:15, au:50000, yrs:500, spin:0.4, tilt:0.55,
+     dia:"≈ 70,000 ly across", period:"—", day:"—", moons:"—", temp:"Newborn stars & hot gas",
+     desc:"A wide disk forming stars at a prodigious rate, lighting up the galaxy from within."},
+    {name:"Sculptor Dust Lanes", type:"Dark dust filaments", color:'#8a6a5a', dark:'#2a1a14', feature:'rocky', orbit:540, r:12, au:30000, yrs:300, spin:0.4, tilt:0.68,
+     dia:"Filaments across the disk", period:"—", day:"—", moons:"—", temp:"Cold molecular dust",
+     desc:"Veins of dust so thick they hide the galaxy’s heart in visible light."}
+  ]
+},
+{
+  id:'blackeye', name:"Black Eye Galaxy (M64)", ly:17000000, dir:[0.3, 0.82], siteKind:'galaxy',
+  dustLane:true,
+  galAng:4.35, galFrac:0.96, habitable:"M64 Dark Dust Band",
+  tagline:"A dark dust band around a bright core · two disks spinning opposite ways",
+  desc:"A striking spiral galaxy 17 million light-years away in Coma Berenices, named for the dark lane of dust across its bright nucleus. Its inner and outer disks rotate in opposite directions — probably the aftermath of a merger.",
+  stars:[
+    {name:"M64 Core", type:"Galaxy core · old stars", color:'#ffe3ae', glow:'#ffb84d', size:24, dia:"≈ 10,000 ly across", temp:"Ancient starlight", orbitR:0, psec:0, phase:0,
+     desc:"The bright nucleus of the Black Eye Galaxy, partly hidden behind its famous dust band."}
+  ],
+  planets:[
+    {name:"M64 Core", type:"Bright old stellar nucleus", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:10000, yrs:100, spin:0.4, tilt:0.32,
+     dia:"≈ 10,000 ly across", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"A luminous core peeking out from behind the dark dust lane."},
+    {name:"M64 Dark Dust Band", type:"Dark lane across the core", color:'#6a5a6a', dark:'#2a222a', feature:'rocky', orbit:380, r:15, au:20000, yrs:200, spin:0.4, tilt:0.55,
+     dia:"≈ 20,000 ly long", period:"—", day:"—", moons:"—", temp:"Cold dust",
+     desc:"A dramatic band of dust that gives the galaxy its black-eye appearance."},
+    {name:"M64 Counter-Rotating Disk", type:"Outer disk spinning backwards", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:540, r:12, au:50000, yrs:500, spin:0.4, tilt:0.68,
+     dia:"≈ 50,000 ly across", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"A vast outer disk rotating opposite to the gas inside it — the fingerprint of a galactic merger."}
+  ]
+},
+{
+  id:'trifid', name:"Trifid Nebula (M20)", ly:4100, dir:[0.75, 0.5], siteKind:'nebula',
+  galAng:0.72, galFrac:0.58, habitable:"Trifid Emission Lobes",
+  tagline:"Three-lobed nursery · red emission, blue reflection & dark dust",
+  desc:"A complex star-forming region 4,100 light-years away in Sagittarius. A pink emission nebula, a blue reflection nebula and dark lanes of dust divide the cloud into three lobes, while a hot young central star carves a cavity through it.",
+  stars:[
+    {name:"HD 164492", type:"O-type star · ionising the nebula", color:'#dfeaff', glow:'#9fc4ff', size:30, dia:"≈ 6 million km", temp:"≈ 30,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"A hot, massive multiple star whose ultraviolet light makes the Trifid’s hydrogen glow."}
+  ],
+  planets:[
+    {name:"Trifid Emission Lobes", type:"Pink hydrogen emission clouds", color:'#ff8aa8', dark:'#7a2e4a', feature:'venus', orbit:235, r:16, au:1.0, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:"≈ 20 ly across", period:"—", day:"—", moons:"—", temp:"≈ 10,000 K ionised gas",
+     desc:"Glowing red-pink lobes of hydrogen, ionised by the embedded young stars."},
+    {name:"Trifid Reflection Nebula", type:"Blue starlight-scattered dust", color:'#8fb8e8', dark:'#476b8a', feature:'ice', orbit:365, r:13, au:2.0, yrs:1.0, spin:0.4, tilt:0.5,
+     dia:"≈ 5 ly across", period:"—", day:"—", moons:"—", temp:"Starlit dust",
+     desc:"A blue haze of dust reflecting the light of nearby young stars."},
+    {name:"Trifid Dark Lanes", type:"Dark dust dividing the nebula", color:'#5a4a4a', dark:'#221a1a', feature:'rocky', orbit:505, r:11, au:3.0, yrs:1.6, spin:0.4, tilt:0.68,
+     dia:"Three dark lanes", period:"—", day:"—", moons:"—", temp:"Cold molecular dust",
+     desc:"Dense dust lanes that split the glowing cloud into its three famous lobes."}
+  ]
+},
+{
+  id:'swanneb', name:"Omega Nebula (M17)", ly:5500, dir:[0.35, 0.88], siteKind:'nebula',
+  galAng:0.48, galFrac:0.63, habitable:"Swan Nebula Body",
+  tagline:"The Swan Nebula · one of the Milky Way’s brightest stellar nurseries",
+  desc:"A brilliant star-forming region 5,500 light-years away in Sagittarius, also called the Swan or Horseshoe Nebula. A glowing bar of gas curls into a swan-like shape around a young cluster of massive stars hidden within the cloud.",
+  stars:[
+    {name:"NGC 6618 Cluster", type:"Young open cluster · 35 hot stars", color:'#dfeaff', glow:'#8fb8ff', size:29, dia:"≈ 15 ly across", temp:"≈ 30,000 °C (hottest members)", orbitR:0, psec:0, phase:0,
+     desc:"A hidden cluster of young, massive stars whose radiation lights up the Omega Nebula."}
+  ],
+  planets:[
+    {name:"Swan Nebula Body", type:"Bright bar of glowing gas", color:'#ff8a6b', dark:'#7a3e2e', feature:'venus', orbit:235, r:16, au:10, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 15 ly across", period:"—", day:"—", moons:"—", temp:"≈ 10,000 K ionised gas",
+     desc:"The brilliant central bar of the nebula, glowing red with hydrogen emission."},
+    {name:"Swan Nebula Hook", type:"Curved northern arm", color:'#ffb36b', dark:'#8a5a2e', feature:'ice', orbit:365, r:13, au:15, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"≈ 10 ly long", period:"—", day:"—", moons:"—", temp:"Ionised gas",
+     desc:"The curved “neck” of the Swan, wrapping around the central star cluster."},
+    {name:"M17 Star-Forming Core", type:"Embedded protostars & pillars", color:'#ff9ec4', dark:'#7a3e55', feature:'venus', orbit:505, r:11, au:8, yrs:0.8, spin:0.4, tilt:0.68,
+     dia:"Dense molecular core", period:"—", day:"—", moons:"—", temp:"Hot young stars",
+     desc:"A dense, dusty core where protostars are still forming inside the glowing cloud."}
+  ]
+},
+{
+  id:'flame', name:"Flame Nebula (NGC 2024)", ly:1400, dir:[-0.62, 0.72], siteKind:'nebula',
+  galAng:6.0, galFrac:0.49, habitable:"Flame Nebula Glow",
+  tagline:"A glowing orange flame beside Alnitak",
+  desc:"An emission nebula about 1,400 light-years away in Orion, glowing orange-red beside the bright blue supergiant Alnitak. Dark dust lanes thread through it, and a hidden cluster of young stars lights the cloud from within.",
+  stars:[
+    {name:"Alnitak", type:"O9.7 Iab · blue supergiant", color:'#cfe0ff', glow:'#8fb8ff', size:42, dia:"≈ 20 million km", temp:"≈ 29,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"The eastern star of Orion’s Belt, a hot blue supergiant whose ultraviolet light helps energise the Flame Nebula."}
+  ],
+  planets:[
+    {name:"Flame Nebula Glow", type:"Orange-red emission cloud", color:'#ff9a5a', dark:'#8a4a2e', feature:'venus', orbit:235, r:16, au:5, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:"≈ 30 ly across", period:"—", day:"—", moons:"—", temp:"Ionised hydrogen",
+     desc:"A warm orange glow of ionised gas, flickering like a cosmic flame."},
+    {name:"Alnitak’s Shadow", type:"Dark dust silhouette", color:'#6a5a5a', dark:'#2a2222', feature:'rocky', orbit:365, r:13, au:6, yrs:0.8, spin:0.4, tilt:0.5,
+     dia:"Dark dust lanes", period:"—", day:"—", moons:"—", temp:"Cold dust",
+     desc:"A dark curtain of dust thrown into silhouette by the brilliant star beside it."},
+    {name:"NGC 2024 Filaments", type:"Young stellar filaments", color:'#ff8aa8', dark:'#7a2e4a', feature:'ice', orbit:505, r:11, au:4, yrs:0.4, spin:0.4, tilt:0.68,
+     dia:"Filamentary nursery", period:"—", day:"—", moons:"—", temp:"Embedded young stars",
+     desc:"Threads of gas and newborn stars hidden inside the glowing flame."}
+  ]
+},
+{
+  id:'iris', name:"Iris Nebula (NGC 7023)", ly:1300, dir:[-0.9, -0.2], siteKind:'nebula',
+  galAng:1.72, galFrac:0.45, habitable:"Iris Blue Reflection Cloud",
+  tagline:"A blue iris of dust lit by a young star",
+  desc:"A reflection nebula about 1,300 light-years away in Cepheus. A young, hot star called HD 200775 illuminates a flower-shaped cloud of dust, painting it deep blue, while dark filaments frame the glowing petals.",
+  stars:[
+    {name:"HD 200775", type:"Young B-type star", color:'#cfe0ff', glow:'#8fb8ff', size:36, dia:"≈ 4 million km", temp:"≈ 17,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"A young, hot star still embedded in the cloud that formed it, lighting the Iris Nebula from inside."}
+  ],
+  planets:[
+    {name:"Iris Blue Reflection Cloud", type:"Blue starlit dust petals", color:'#8fb8e8', dark:'#476b8a', feature:'ice', orbit:235, r:16, au:2, yrs:0.5, spin:0.5, tilt:0.35,
+     dia:"≈ 6 ly across", period:"—", day:"—", moons:"—", temp:"Starlit dust",
+     desc:"A flower-shaped cloud of dust reflecting the blue light of HD 200775."},
+    {name:"Iris Dark Dust Filaments", type:"Dark filaments framing the petals", color:'#5a4a5a', dark:'#221a22', feature:'rocky', orbit:365, r:13, au:3, yrs:0.8, spin:0.4, tilt:0.5,
+     dia:"≈ 4 ly long", period:"—", day:"—", moons:"—", temp:"Cold dust",
+     desc:"Wispy dark strands of dust that outline the nebula’s glowing petals."},
+    {name:"Iris Central Cavity", type:"Hollowed-out inner cloud", color:'#bcd8e8', dark:'#546a7a', feature:'venus', orbit:505, r:11, au:1, yrs:0.3, spin:0.4, tilt:0.68,
+     dia:"≈ 1 ly across", period:"—", day:"—", moons:"—", temp:"Hot ionised gas",
+     desc:"A cavity carved out of the cloud by the young star’s wind and radiation."}
+  ]
+},
+{
+  id:'pelican', name:"Pelican Nebula (IC 5070)", ly:1800, dir:[0.62, 0.22], siteKind:'nebula',
+  galAng:0.02, galFrac:0.55, habitable:"Pelican Nebula Body",
+  tagline:"A stellar nursery shaped like a pelican, beside the North America Nebula",
+  desc:"A large emission nebula about 1,800 light-years away in Cygnus, separated from the North America Nebula by a dark dust lane. Its glowing gas and dark silhouettes form the shape of a pelican, with a long neck stretching across the sky.",
+  stars:[
+    {name:"Pelican Ionising Star", type:"Hot young star · embedded in the nebula", color:'#dfeaff', glow:'#8fb8ff', size:28, dia:"≈ 5 million km", temp:"≈ 25,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"A hot young star whose radiation lights the Pelican’s glowing gas."}
+  ],
+  planets:[
+    {name:"Pelican Nebula Body", type:"Broad glowing emission cloud", color:'#ff8a8a', dark:'#7a3e3e', feature:'venus', orbit:235, r:16, au:10, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 30 ly across", period:"—", day:"—", moons:"—", temp:"Ionised hydrogen",
+     desc:"A broad red cloud of hydrogen, shaped by winds and radiation."},
+    {name:"Pelican Long Neck", type:"Curved dark dust silhouette", color:'#6a5a5a', dark:'#2a2222', feature:'rocky', orbit:365, r:13, au:15, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"≈ 20 ly long", period:"—", day:"—", moons:"—", temp:"Cold dust",
+     desc:"A long neck of dark dust outlined by glowing gas — the pelican’s most recognizable feature."},
+    {name:"Pelican Dark Dust Lane", type:"Dust lane dividing the nebulae", color:'#5a4a4a', dark:'#221a1a', feature:'ice', orbit:505, r:11, au:20, yrs:1.8, spin:0.4, tilt:0.68,
+     dia:"Molecular cloud", period:"—", day:"—", moons:"—", temp:"Cold molecular gas",
+     desc:"The dark channel that separates the Pelican from its larger neighbour, the North America Nebula."}
+  ]
+},
+{
+  id:'wizard', name:"Wizard Nebula (NGC 7380)", ly:7200, dir:[-0.25, -0.85], siteKind:'nebula',
+  galAng:4.62, galFrac:0.64, habitable:"Wizard Nebula Cloak",
+  tagline:"A sorcerer-shaped cloud around a young star cluster",
+  desc:"An emission nebula about 7,200 light-years away in Cepheus, wrapped around the young open cluster NGC 7380. Its glowing gas and dark dust form a wizard-like silhouette, with a hot binary star providing the illumination.",
+  stars:[
+    {name:"DH Cephei", type:"Massive O-type binary · cluster core", color:'#dfeaff', glow:'#8fb8ff', size:34, dia:"≈ 12 million km", temp:"≈ 35,000 °C", orbitR:0, psec:0, phase:0,
+     desc:"A massive double star at the heart of NGC 7380, blasting ultraviolet light through the surrounding cloud."}
+  ],
+  planets:[
+    {name:"Wizard Nebula Cloak", type:"Teal & pink glowing gas", color:'#7fe8d0', dark:'#2e7a70', feature:'ice', orbit:235, r:16, au:10, yrs:1.0, spin:0.5, tilt:0.35,
+     dia:"≈ 25 ly across", period:"—", day:"—", moons:"—", temp:"Ionised gas",
+     desc:"A swirling cloak of glowing gas, coloured by ionised oxygen and hydrogen."},
+    {name:"Wizard Central Cavity", type:"Wind-blown hollow", color:'#ffb36b', dark:'#8a5a2e', feature:'venus', orbit:365, r:13, au:15, yrs:1.4, spin:0.4, tilt:0.5,
+     dia:"≈ 8 ly across", period:"—", day:"—", moons:"—", temp:"Hot plasma",
+     desc:"A cavity blown clear by the winds of the young cluster stars."},
+    {name:"NGC 7380 Cluster", type:"Young open star cluster", color:'#bcd4ff', dark:'#546a94', feature:'neptune', orbit:505, r:11, au:12, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"≈ 20 ly across", period:"—", day:"—", moons:"—", temp:"Young hot stars",
+     desc:"A cluster of young stars still wrapped in the nebula that gave them birth."}
+  ]
+},
+{
+  id:'m13', name:"Hercules Cluster (M13)", ly:22200, dir:[0.9, -0.1], siteKind:'cluster',
+  galAng:2.18, galFrac:0.3, habitable:"M13 Central Cusp",
+  tagline:"The Great Globular Cluster · 300,000 ancient suns",
+  desc:"The brightest globular cluster in the northern sky, about 22,200 light-years away in Hercules. Around 300,000 old stars are packed into a ball 145 light-years across; in 1974 the Arecibo radio telescope beamed a message toward it.",
+  stars:[
+    {name:"M13 Core", type:"Globular cluster core · 300,000 stars", color:'#ffd9a0', glow:'#ffbe55', size:34, dia:"Core ≈ 0.5 ly of stars", temp:"Mixed ancient suns", orbitR:0, psec:0, phase:0,
+     desc:"The blazing heart of M13, where stars are packed hundreds of times more densely than in the Sun’s neighbourhood."},
+    {name:"M13 Red Giant", type:"Ancient red giant member", color:'#ffb36b', glow:'#ff9a3d', size:13, dia:"≈ 100 million km", temp:"≈ 3,500 °C", orbitR:190, psec:1500, phase:1.3,
+     desc:"A swollen old red giant near the end of its life, one of many in the cluster."}
+  ],
+  planets:[
+    {name:"M13 Central Cusp", type:"Densest star field", color:'#ffe3ae', dark:'#9a7a45', feature:'neptune', orbit:230, r:14, au:0.005, yrs:0.4, spin:0.4, tilt:0.32,
+     dia:"Stars a light-week apart", period:"—", day:"—", moons:"—", temp:"Ancient starlight",
+     desc:"The crowded centre of M13, where the combined light of 300,000 suns blurs into one golden glow."},
+    {name:"M13 Blue Stragglers", type:"Young-looking blue stars", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:380, r:13, au:0.008, yrs:0.8, spin:0.4, tilt:0.55,
+     dia:"Blue straggler population", period:"—", day:"—", moons:"—", temp:"Hot blue stars",
+     desc:"Stars that appear younger than the cluster itself — likely the products of stellar collisions and mergers."},
+    {name:"M13 Tidal Halo", type:"Outer halo & tidal tails", color:'#b8c4d8', dark:'#68788f', feature:'rocky', orbit:540, r:11, au:0.012, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"Stars streaming outward", period:"—", day:"—", moons:"—", temp:"Old halo stars",
+     desc:"A sparse outer halo of stars slowly being stripped away by the Milky Way’s gravity."}
+  ]
+},
+{
+  id:'doublecl', name:"Double Cluster", ly:7500, dir:[0.35, -0.75], siteKind:'cluster',
+  galAng:1.95, galFrac:0.43, habitable:"h Persei Star Swarm",
+  tagline:"Twin open clusters · h and χ Persei",
+  desc:"Two brilliant open clusters about 7,500 light-years away in Perseus, visible to the naked eye as a single fuzzy patch. h Persei and χ Persei are both young, hot clusters born together and still sweeping through the Perseus OB1 association.",
+  stars:[
+    {name:"h Persei Core", type:"Young open cluster · NGC 869", color:'#dfeaff', glow:'#9fc4ff', size:28, dia:"≈ 15 ly across", temp:"≈ 12 million years old", orbitR:0, psec:0, phase:0,
+     desc:"The denser of the twin clusters, packed with hot blue stars and a few red supergiants."},
+    {name:"Chi Persei Core", type:"Young open cluster · NGC 884", color:'#d3e4ff', glow:'#8fb8ff', size:26, dia:"≈ 15 ly across", temp:"≈ 14 million years old", orbitR:200, psec:1800, phase:1.2,
+     desc:"The second twin, a similarly young cluster drifting alongside h Persei."}
+  ],
+  planets:[
+    {name:"h Persei Star Swarm", type:"Dense young cluster core", color:'#bcd4ff', dark:'#546a94', feature:'ice', orbit:230, r:14, au:0.008, yrs:0.4, spin:0.4, tilt:0.32,
+     dia:"Thousands of hot stars", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"The brilliant core of h Persei, full of freshly formed blue stars."},
+    {name:"Chi Persei Star Swarm", type:"Twin cluster core", color:'#cfe0ff', dark:'#5d6f88', feature:'ice', orbit:380, r:13, au:0.012, yrs:0.8, spin:0.4, tilt:0.55,
+     dia:"Thousands of hot stars", period:"—", day:"—", moons:"—", temp:"Young blue stars",
+     desc:"χ Persei’s own swarm of young stars, glowing through the Milky Way’s dust."},
+    {name:"Inter-Cluster Bridge", type:"Faint stellar bridge", color:'#b8c4d8', dark:'#68788f', feature:'rocky', orbit:540, r:11, au:0.02, yrs:1.2, spin:0.4, tilt:0.68,
+     dia:"≈ 100 ly span", period:"—", day:"—", moons:"—", temp:"Sparse stellar bridge",
+     desc:"A faint scattering of stars between the twins — evidence that they were born from the same cloud."}
+  ]
+},
+{
+  id:'geminga', name:"Geminga Pulsar", ly:815, dir:[-0.72, 0.48], siteKind:'pulsar',
+  galAng:1.12, galFrac:0.36, habitable:"Geminga Pulsar Wind Nebula",
+  tagline:"The Geminga pulsar · a nearby neutron star with a gamma-ray trail",
+  desc:"A neutron star only about 815 light-years away in Gemini and one of the closest known pulsars. Geminga spins once every 237 milliseconds, sweeping the sky with gamma rays and leaving a long comet-like trail as it races through interstellar space.",
+  stars:[
+    {name:"Geminga", type:"Neutron star · 237 ms period", color:'#cfe8ff', glow:'#8fc4ff', size:14, dia:"≈ 20 km", temp:"≈ 1 million °C", orbitR:0, psec:0, phase:0, pulsar:true,
+     desc:"A city-sized neutron star spinning more than four times a second, the crushed core of a star that exploded long ago."}
+  ],
+  planets:[
+    {name:"Geminga Pulsar Wind Nebula", type:"Particle-wind bubble", color:'#7fb8c9', dark:'#33587a', feature:'neptune', orbit:230, r:14, au:0.01, yrs:0.3, spin:0.4, tilt:0.32,
+     dia:"≈ 1 ly across", period:"—", day:"—", moons:"—", temp:"Relativistic plasma",
+     desc:"A faint bubble of particles blown outward by the pulsar’s intense wind."},
+    {name:"Geminga Bow Shock", type:"Shock front where the pulsar meets the interstellar medium", color:'#ff9a8a', dark:'#8a3e3a', feature:'venus', orbit:380, r:13, au:0.2, yrs:0.6, spin:0.4, tilt:0.55,
+     dia:"Parabolic shock arc", period:"—", day:"—", moons:"—", temp:"Shock-heated gas",
+     desc:"A curved bow shock where Geminga plows through the Milky Way’s gas at hundreds of kilometres per second."},
+    {name:"Geminga Gamma-Ray Trail", type:"Long high-energy trail", color:'#b8a8ff', dark:'#5d4c8c', feature:'ice', orbit:540, r:11, au:0.5, yrs:1.0, spin:0.4, tilt:0.68,
+     dia:"≈ 5 ly long", period:"—", day:"—", moons:"—", temp:"Gamma-ray glow",
+     desc:"A comet-like trail of high-energy emission stretching behind the speeding pulsar."}
+  ]
 }
-
 ];
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
@@ -941,6 +1265,12 @@ SITES.forEach(sys=>{
     if(sys.id==='boomerang') pal=['110,190,255','230,240,255','255,170,120','140,210,255'];
     if(sys.id==='california') pal=['255,120,90','255,160,140','255,90,120','200,100,120'];
     if(sys.id==='bubble') pal=['90,220,230','120,190,255','255,140,130','255,180,120'];
+    if(sys.id==='trifid') pal=['255,120,170','110,180,255','255,160,120','180,120,255'];
+    if(sys.id==='swanneb') pal=['255,140,90','255,180,120','110,200,230','220,110,80'];
+    if(sys.id==='flame') pal=['255,140,60','255,100,50','200,80,40','255,180,110'];
+    if(sys.id==='iris') pal=['120,180,255','180,220,255','90,140,220','230,240,255'];
+    if(sys.id==='pelican') pal=['255,100,110','255,150,120','110,170,240','220,90,120'];
+    if(sys.id==='wizard') pal=['80,220,210','255,130,180','120,170,255','255,190,120'];
     sys.gasClouds=[];
     for(let i=0;i<30;i++){
       const th=R()*TAU, rad=70+Math.pow(R(),0.7)*(sys.siteKind==='pulsar'?380:500);
@@ -976,11 +1306,65 @@ SITES.forEach(sys=>{
   if(sys.siteKind==='galaxy'){
     // spiral galaxy field: tilted disk of stars, blue young arms, warm core,
     // pink star-forming knots — a whole galaxy in miniature
-    // (elliptical galaxies instead get a smooth, golden ellipsoid swarm)
-    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel'].includes(sys.id) ? 2 : 1;
+    // (elliptical galaxies get a smooth golden ellipsoid swarm; ring galaxies
+    //  get an old core, a wide young-star ring and — for the Cartwheel — spokes)
+    const arms = ['andromeda','whirlpool','triangulum','sombra','pinwheel','bodes','blackeye'].includes(sys.id) ? 2 : 1;
     const diskTilt = 0.62;
     sys.galaxyParticles=[];
-    if(sys.elliptical){
+    if(sys.ringGalaxy){
+      for(let i=0;i<1500;i++){
+        const kind=R();
+        let x,y,z,tint;
+        if(kind<0.28){ // old golden core
+          const u=R()*2-1, th=R()*TAU, sq=Math.sqrt(1-u*u);
+          const rad=72*Math.pow(R(),1.5);
+          x=sq*Math.cos(th)*rad;
+          const dz=sq*Math.sin(th)*rad;
+          const dy=u*rad*0.55;
+          y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
+          z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
+          tint=R()<0.7?'#ffe3ae':'#fff3dc';
+        } else if(kind<0.92){ // bright young ring
+          const th=R()*TAU;
+          const ringR=sys.ringGalaxy==='hoag'?370:335;
+          const rad=ringR+(R()-0.5)*(sys.ringGalaxy==='hoag'?46:64);
+          const dx=Math.cos(th)*rad;
+          const dz=Math.sin(th)*rad;
+          const dy=(R()-0.5)*(10+rad*0.04);
+          y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
+          z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
+          x=dx;
+          const r2=R();
+          tint=r2<0.10?'#ff9ec4':(r2<0.56?'#bcd4ff':(r2<0.86?'#e6f0ff':'#ffe0a8'));
+        } else { // faint halo / gap stars
+          const th=R()*TAU;
+          const rad=120+R()*420;
+          x=Math.cos(th)*rad;
+          const dz=Math.sin(th)*rad;
+          const dy=(R()-0.5)*22;
+          y=dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt);
+          z=dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt);
+          tint='#8fa8c8';
+        }
+        sys.galaxyParticles.push({x,y,z,r:0.8+R()*1.8,a:0.30+R()*0.55,tw:R()*TAU,tint});
+      }
+      if(sys.ringGalaxy==='cartwheel'){
+        for(let i=0;i<220;i++){ // radial spokes of dust & newborn stars
+          const spoke=(i%10)/10*TAU+(R()-0.5)*0.14;
+          const rad=70+R()*260;
+          const dx=Math.cos(spoke)*rad;
+          const dz=Math.sin(spoke)*rad;
+          const dy=(R()-0.5)*8;
+          sys.galaxyParticles.push({
+            x:dx,
+            y:dz*Math.sin(diskTilt)+dy*Math.cos(diskTilt),
+            z:dz*Math.cos(diskTilt)-dy*Math.sin(diskTilt),
+            r:0.8+R()*1.6,a:0.25+R()*0.5,tw:R()*TAU,
+            tint:R()<0.55?'#ffb36b':'#ffd9a0'
+          });
+        }
+      }
+    } else if(sys.elliptical){
       for(let i=0;i<1500;i++){
         const u=R()*2-1, th=R()*TAU, sq=Math.sqrt(1-u*u);
         const rad=560*Math.pow(R(),1.42);
@@ -1022,8 +1406,24 @@ SITES.forEach(sys=>{
       }
     }
   }
+  if(sys.dustLane){
+    // dark, tilted band of dust across the galaxy — drawn as silhouetted specks
+    sys.dustParticles=[];
+    for(let i=0;i<320;i++){
+      const t=R()*2-1;
+      const dx=t*470;
+      const dz=(R()-0.5)*(52*(1-Math.abs(t)*0.35));
+      const dy=(R()-0.5)*10;
+      sys.dustParticles.push({
+        x:dx,
+        y:dz*Math.sin(0.62)+dy*Math.cos(0.62),
+        z:dz*Math.cos(0.62)-dy*Math.sin(0.62),
+        r:1.1+R()*3.2,a:0.18+R()*0.36
+      });
+    }
+  }
   if(sys.siteKind==='cluster'){
-    const dense = sys.id==='omega' || sys.id==='tucanae';
+    const dense = sys.id==='omega' || sys.id==='tucanae' || sys.id==='m13';
     sys.clusterStars=[];
     const count = dense?950:260;
     const maxR = dense?540:430;

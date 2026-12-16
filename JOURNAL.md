@@ -155,3 +155,30 @@ every 20 minutes.
     logbook gains Star systems / Major sites filters; README, help modal and
     tests synced (11 passing).
   - **Grand total: 349 unique worlds/features.**
+
+- 2026-12-16T07:35Z — Catalogue wave 7 (465 worlds: rings, dust lanes, active galaxy):
+  - Added 27 more real systems from NASA Exoplanet Archive values →
+    **127 systems / 303 worlds**: GJ 15 A, YZ Ceti, GJ 1002, GJ 3323,
+    HD 20794 (82 Eridani, 4 worlds), GJ 625, GJ 514, HD 192310, HD 260655,
+    Ross 508, HD 69830 (3 Neptunes + asteroid belt), 47 Ursae Majoris,
+    GJ 676 A, 14 Herculis, GJ 3998, GJ 3293, TOI-270, HD 10180, K2-3,
+    HD 191939 (6 worlds), WASP-189, WASP-18, Kepler-296, HAT-P-70, HAT-P-7,
+    Kepler-1625 (candidate exomoon) and Kepler-223 (3:2:4:6 resonance).
+  - Added 15 more sites → **55 sites / 162 features**: Centaurus A, Hoag's
+    Object, Cartwheel Galaxy, Bode's Galaxy, Sculptor Galaxy, Black Eye
+    Galaxy, Trifid Nebula, Omega (Swan) Nebula, Flame Nebula, Iris Nebula,
+    Pelican Nebula, Wizard Nebula, Hercules Cluster (M13), Double Cluster
+    and the Geminga Pulsar.
+  - New `ringGalaxy` generator: Hoag's Object renders an old golden core
+    inside a 1,500-particle young blue ring; the Cartwheel adds 220 radial
+    spokes for its bullseye shape.
+  - New `dustLane` generator draws 320 dark silhouette particles across
+    Centaurus A, Bode's, Sculptor and Black Eye; Centaurus A also gets a
+    black-hole accretion disk and relativistic jets.
+  - Nebula palettes for Trifid, Swan, Flame, Iris, Pelican and Wizard; M13
+    uses the dense 950-star globular cluster field.
+  - 3 new achievements (28 total): Cosmic Bullseye, Ancient Swarms and
+    Stellar Ghost.
+  - README systems/sites tables regenerated and distance-sorted; all counts,
+    help modal and validation tests synced (127/303 + 55/162 = 465; 11 tests
+    passing, `git diff --check` clean).

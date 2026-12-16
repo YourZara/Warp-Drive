@@ -171,7 +171,13 @@ const ACHIEVEMENTS=[
   {id:'chart40', icon:'🧭', name:'Atlas Maker', desc:'Fully chart 40 destinations',
    check:()=>allDestinations().filter(isSystemCharted).length>=40},
   {id:'deep_sky', icon:'🔭', name:'Deep-Sky Surveyor', desc:'Visit 20 major galactic sites',
-   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind; }).length>=20}
+   check:()=>[...G.visited].filter(id=>{ const d=allDestinations().find(x=>x.id===id); return d && d.siteKind; }).length>=20},
+  {id:'ring_galaxy', icon:'💍', name:'Cosmic Bullseye', desc:'Visit a ring galaxy',
+   check:()=>[...G.visited].some(id=>{ const d=allDestinations().find(x=>x.id===id); return d && (d.ringGalaxy || id==='hoags' || id==='cartwheel'); })},
+  {id:'globular_three', icon:'🔮', name:'Ancient Swarms', desc:'Visit 3 globular clusters',
+   check:()=>['omega','tucanae','m13'].filter(id=>G.visited.has(id)).length>=3},
+  {id:'supernova_ghost', icon:'💥', name:'Stellar Ghost', desc:'Visit a supernova remnant or pulsar wind nebula',
+   check:()=>[...G.visited].some(id=>['crab','vela','casa','tycho','veil','geminga'].includes(id))}
 ];
 let _achTimer=null;
 function achievementDesc(a){ return typeof a.desc==='function'?a.desc():a.desc; }

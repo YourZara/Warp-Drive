@@ -48,8 +48,8 @@ test('catalogue and ship data are internally consistent', () => {
   const ctx = loadContext();
   const { SYSTEMS, SITES, SHIP_MODELS, SHIP_ORDER } = ctx;
 
-  assert.equal(SYSTEMS.length, 100, 'expected 100 star systems');
-  assert.equal(SITES.length, 40, 'expected 40 major galactic sites');
+  assert.equal(SYSTEMS.length, 127, 'expected 127 star systems');
+  assert.equal(SITES.length, 55, 'expected 55 major galactic sites');
 
   const all = [...SYSTEMS, ...SITES];
   const ids = all.map(s => s.id);
@@ -62,13 +62,13 @@ test('catalogue and ship data are internally consistent', () => {
 
   assert.equal(
     SYSTEMS.reduce((n, s) => n + s.planets.length, 0),
-    232,
-    'expected 232 worlds across star systems'
+    303,
+    'expected 303 worlds across star systems'
   );
   assert.equal(
     SITES.reduce((n, s) => n + s.planets.length, 0),
-    117,
-    'expected 117 features across major sites'
+    162,
+    'expected 162 features across major sites'
   );
 
   const requiredPlanetFields = [
@@ -107,6 +107,38 @@ test('catalogue and ship data are internally consistent', () => {
     'M87 should render a 1,500-particle elliptical galaxy');
   assert.ok(m87.stars.some(s => s.blackHole) && m87.diskParticles.length > 500,
     'M87* should render a black hole with an accretion disk');
+
+  // wave 7: active galaxy, ring galaxies, dust lanes and a nearby pulsar
+  const cenA = SITES.find(s => s.id === 'cenA');
+  assert.ok(cenA && cenA.stars.some(s => s.blackHole) && cenA.diskParticles.length > 500,
+    'Centaurus A should render a black hole with an accretion disk');
+  assert.ok(cenA.galaxyParticles.length === 1500 && cenA.dustParticles.length > 100,
+    'Centaurus A should render an elliptical galaxy with a dust lane');
+  for (const id of ['hoags', 'cartwheel']) {
+    const ring = SITES.find(s => s.id === id);
+    assert.ok(ring && ring.ringGalaxy, `${id}: should be flagged as a ring galaxy`);
+    assert.ok(ring.galaxyParticles.length >= 1500, `${id}: ring galaxy particles missing`);
+  }
+  assert.ok(SITES.find(s => s.id === 'cartwheel').galaxyParticles.length > 1500,
+    'Cartwheel should add radial spokes to its ring');
+  for (const id of ['bodes', 'blackeye', 'sculptor']) {
+    assert.ok(SITES.find(s => s.id === id).dustParticles.length > 100, `${id}: dust lane particles missing`);
+  }
+  const geminga = SITES.find(s => s.id === 'geminga');
+  assert.ok(geminga && geminga.stars.some(s => s.pulsar),
+    'Geminga should host a pulsar star for lighthouse-beam rendering');
+  assert.ok(SITES.find(s => s.id === 'm13').clusterStars.length > 500,
+    'M13 should render a dense globular cluster star field');
+
+  // wave 7 star systems: belts and planet counts
+  assert.ok(SYSTEMS.find(s => s.id === 'hd69830').asteroids.length > 100,
+    'HD 69830 should render its asteroid belt');
+  assert.equal(SYSTEMS.find(s => s.id === 'hd10180').planets.length, 6,
+    'HD 10180 should keep its six planets');
+  assert.equal(SYSTEMS.find(s => s.id === 'hd191939').planets.length, 6,
+    'HD 191939 should keep its six planets');
+  assert.equal(SYSTEMS.find(s => s.id === 'kepler296').planets.length, 5,
+    'Kepler-296 should keep its five planets');
 
   for (const sys of all) {
     assert.ok(sys.stars.length > 0, `${sys.id}: must have at least one star`);
