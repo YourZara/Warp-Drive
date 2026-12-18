@@ -38,11 +38,14 @@ Warp-Drive/
     ├── render3d.js   ← perspective 3D engine: lit planets, rings, ship mesh,
     │                   accretion disk, nebula gas, cluster fields, pulsar beams,
     │                   galaxy fields, planetary nebulae, lava worlds
-    ├── input.js      ← keyboard flight, orbital camera, click-select
+    ├── input.js      ← keyboard + touch flight (joystick, pinch-zoom), click-select
     ├── ui.js         ← HUD, inspector, mission log, galaxy maps, minimap,
-    │                   discovery logbook, achievements
+    │                   discovery logbook, achievements, mobile cockpit
     └── main.js       ← game loop, flight physics, autopilot, interstellar warp
 ```
+
+PWA support lives next to the source files: `manifest.webmanifest` plus the
+`icon.svg` / `icon-192.png` / `icon-512.png` / `apple-touch-icon.png` set.
 
 > Classic scripts share one global scope, so **load order matters** (it matches
 > the order above): `sites.js` uses `TAU` from `state.js` and the seeded helpers
@@ -361,6 +364,38 @@ both map views.
 
 Touch: drag to orbit the camera, use the on-screen **WARP** button, and the
 panel buttons.
+
+## 📱 On a phone or tablet
+
+The game ships with a full **touch cockpit** that appears automatically on
+phones and tablets — the desktop keyboard layout is untouched.
+
+| Touch control | Action |
+|---|---|
+| **Left joystick** | Analogue fly / reverse + strafe (push further = faster) |
+| **▲ / ▼ buttons** | Climb / dive out of the orbital plane |
+| **Hold 🌀 WARP** | Spool the drive to your max warp — release to coast down |
+| **Hold 🛑 Brake** | Stop quickly (also works with SPACE on desktop) |
+| **🎯 Course** | Set / cancel autopilot to the selected world |
+| **📷 Cam** | Cycle ship ↔ body ↔ overview cameras |
+| **◉ Info** | Slide up the inspector for the selected world |
+| **📋 Mission** | Slide up the system mission + worlds list |
+| **🌌 Map** | Full-screen galaxy map with a destination picker |
+| **Drag / pinch** | Orbit the camera / pinch to zoom |
+| **Tap a world** | Scan & inspect it — the info sheet opens automatically |
+
+- **Bottom sheets** replace the desktop side panels: tap the scrim or **✕** to
+  dismiss, and the world list stays reachable while the sheet is open.
+- **Galaxy map**: the canvas renders at phone resolution, distant labels are
+  trimmed, and the *Jump straight to a destination* dropdown lists all 234
+  systems and major sites, so tiny markers are never a problem.
+- **Settings → Display** adds **Fullscreen**, **Lock landscape** (Android/Chrome,
+  needs fullscreen) and **Keep screen awake** (Screen Wake Lock). A first-run
+  briefing explains the controls; reopen it from **Settings → 📱 Touch controls**.
+- **Add to home screen** works as a PWA (`manifest.webmanifest`, standalone,
+  dark theme) with safe-area padding for notches and the home indicator.
+- Rendering adapts automatically: capped DPR, a lighter starfield, and the same
+  frame-rate quality governor as desktop keep phones smooth and cool.
 
 ## ✨ What's real 3D here
 

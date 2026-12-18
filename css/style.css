@@ -3,10 +3,14 @@
   --panel:rgba(8,12,26,.80); --border:rgba(255,255,255,.13);
   --text:#eef1ff; --muted:#98a2c8; --accent:#38bdf8;
 }
-html,body{height:100%;overflow:hidden;background:#02020a;color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#02020a;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%}
 #scene{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
+button,select,input{font-family:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.act, .xBtn, .qBtn, .mapbtns button, .maprow button, .focusrow button{touch-action:manipulation}
 .glass{background:var(--panel);border:1px solid var(--border);border-radius:16px;
   backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 18px 44px rgba(0,0,0,.5)}
 button{font-family:inherit}
@@ -209,7 +213,8 @@ button.act:active{transform:scale(.97)}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
   background:rgba(2,3,10,.72);backdrop-filter:blur(6px)}
 .modal.open{display:flex}
-#galaxyCard{width:min(1080px,95vw);max-height:93vh;display:grid;grid-template-columns:1fr 298px;overflow:hidden}
+#galaxyCard{position:relative;width:min(1080px,95vw);max-height:93vh;display:grid;grid-template-columns:1fr 298px;overflow:hidden}
+#btnGalCloseX{display:none}
 #galLeft{padding:14px 14px 10px;min-width:0}
 #galLeft h2{font-size:16px;font-weight:900;letter-spacing:.04em}
 #galLeft .sub{font-size:11.5px;color:var(--muted);margin:2px 0 10px}
@@ -310,4 +315,278 @@ button.act:active{transform:scale(.97)}
 #btnGalRandom{width:100%;margin-bottom:8px;font-size:12px}
 @media (max-width:700px){
   .logWorlds{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   MOBILE / TOUCH LAYER
+   Desktop keeps the classic keyboard + mouse cockpit; phones
+   and tablets get joystick flight, bottom sheets, bigger tap
+   targets, safe-area padding and a mobile-first galaxy picker.
+   ============================================================ */
+
+/* elements that only appear in the touch cockpit */
+#touchPad,#sheetScrim{display:none}
+#btnHangarTop{display:none}
+.sheetClose{display:none}
+.mobileOnly{display:none}
+#mobileMini{display:none}
+#galPickWrap{display:none}
+#touchHelpTable{display:none}
+.helpHead{font-size:13px!important;color:#7dd3fc!important;letter-spacing:.08em;text-transform:uppercase}
+
+/* touch tutorial card (replaces the old "use a laptop" warning) */
+.mwList{list-style:none;text-align:left;margin:0 0 16px;display:flex;flex-direction:column;gap:9px}
+.mwList li{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 11px}
+.mwList li>span{font-size:19px;line-height:1.2;flex:none}
+.mwList div{font-size:12.5px;line-height:1.5;color:#c3caf0}
+.mwList b{color:#fff}
+.mwBtns{display:flex;flex-direction:column;gap:8px}
+#btnMobileHelp{padding:11px 22px;border-radius:12px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);color:#dbe1ff;font-weight:800;font-size:14px;cursor:pointer}
+#btnMobileHelp:active{background:rgba(255,255,255,.16)}
+
+html.touch{
+  --safeT:env(safe-area-inset-top,0px);
+  --safeB:env(safe-area-inset-bottom,0px);
+  --safeL:env(safe-area-inset-left,0px);
+  --safeR:env(safe-area-inset-right,0px);
+}
+html.touch body{overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+html.touch #keysHint,
+html.touch #mapBox{display:none!important}
+html.touch .kbHint{display:none}
+
+/* ---------- compact HUD ---------- */
+html.touch #hud{
+  top:calc(var(--safeT) + 8px);left:calc(var(--safeL) + 8px);right:calc(var(--safeR) + 8px);
+  width:auto;padding:9px 12px;z-index:44;
+}
+html.touch #hud .kicker{display:none}
+html.touch #sysName{font-size:17px;margin:0 0 2px}
+html.touch #hud .ship{display:none}
+html.touch #btnGalaxyTop{display:none}
+html.touch .hudRow{margin-top:6px;gap:6px}
+html.touch .hudRow button{padding:9px 8px;font-size:12.5px;min-height:42px;border-radius:11px}
+html.touch #btnHangarTop{display:block}
+html.touch .stats{grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+html.touch .stat{padding:5px 8px;border-radius:9px}
+html.touch .stat .lab{font-size:8px;letter-spacing:.1em}
+html.touch .stat .val{font-size:12.5px}
+html.touch .stat .val small{font-size:9px}
+html.touch .stat:nth-child(3),html.touch .stat:nth-child(4){display:none}
+html.touch #mobileMini{display:flex;justify-content:space-between;gap:10px;margin-top:6px;
+  font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.touch #mobileMini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.touch #mNearVal{color:#7dd3fc}
+
+/* ---------- touch flight pad ---------- */
+html.touch #touchPad{display:block;position:fixed;inset:0;z-index:47;pointer-events:none}
+html.touch #stickBase{
+  position:fixed;left:calc(var(--safeL) + 14px);bottom:calc(var(--safeB) + 124px);
+  width:122px;height:122px;border-radius:50%;pointer-events:auto;touch-action:none;
+  background:radial-gradient(circle at 50% 45%,rgba(56,189,248,.10),rgba(8,12,26,.52) 68%);
+  border:1.5px solid rgba(148,163,255,.34);box-shadow:0 8px 26px rgba(0,0,0,.42),inset 0 0 22px rgba(56,189,248,.08);
+  user-select:none;-webkit-user-select:none;
+}
+html.touch #stickBase.active{border-color:rgba(125,211,252,.85);box-shadow:0 0 22px rgba(56,189,248,.35)}
+html.touch #stickKnob{
+  position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at 38% 32%,#e0f2fe,#38bdf8 58%,#4f46e5);
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 16px rgba(56,189,248,.35);
+}
+html.touch #stickKnob::after{content:'';position:absolute;inset:17px;border-radius:50%;
+  background:rgba(255,255,255,.55);box-shadow:inset 0 0 6px rgba(0,0,0,.25)}
+html.touch #stickLabel{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);
+  font-size:8px;letter-spacing:.2em;font-weight:800;color:rgba(190,205,240,.55);pointer-events:none}
+html.touch #vertPad{
+  position:fixed;left:calc(var(--safeL) + 146px);bottom:calc(var(--safeB) + 124px);
+  display:flex;flex-direction:column;gap:8px;pointer-events:auto;
+}
+html.touch .tBtn{
+  width:58px;height:58px;border-radius:17px;padding:0;cursor:pointer;touch-action:none;
+  color:#e0e7ff;border:1px solid rgba(148,163,255,.4);
+  background:linear-gradient(160deg,rgba(30,41,82,.82),rgba(12,18,42,.82));
+  backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.4);
+  font-weight:900;font-size:19px;line-height:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;
+}
+html.touch #vertPad .tBtn{width:52px;height:52px;font-size:17px;border-radius:15px}
+html.touch .tBtn small{font-size:8.5px;font-weight:800;letter-spacing:.05em;color:#aab6df}
+html.touch .tBtn:active,html.touch .tBtn.held,html.touch .tBtn.on{
+  background:linear-gradient(160deg,#38bdf8,#818cf8);color:#04121f;border-color:transparent;
+}
+html.touch .tBtn.on small{color:#04121f}
+html.touch #touchActions{
+  position:fixed;right:calc(var(--safeR) + 12px);bottom:calc(var(--safeB) + 124px);
+  display:grid;grid-template-columns:repeat(2,58px);gap:8px;pointer-events:auto;z-index:47;
+}
+
+/* ---------- warp bar ---------- */
+html.touch #warpBox{
+  left:calc(var(--safeL) + 8px);right:calc(var(--safeR) + 8px);
+  bottom:calc(var(--safeB) + 8px);transform:none;width:auto;max-width:none;
+  padding:8px 12px 9px;z-index:46;border-radius:18px;
+}
+html.touch #warpHint{display:none}
+html.touch #warpVal{font-size:17px}
+html.touch #warpTrack{height:8px;margin-top:5px}
+html.touch #btnWarpTouch{margin-top:6px;padding:13px 10px;min-height:48px;font-size:14px;letter-spacing:.1em}
+html.touch #btnShipModel{display:none}
+
+/* ---------- bottom sheets (mission & inspector) ---------- */
+html.touch #sheetScrim{display:none;position:fixed;inset:0;z-index:56;pointer-events:auto;
+  background:rgba(2,3,10,.58);backdrop-filter:blur(2px)}
+html.touch #sheetScrim.show{display:block}
+html.touch #mission,html.touch #info{
+  display:block!important;position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;
+  max-height:min(74dvh,560px);padding:16px 16px calc(20px + var(--safeB));
+  border-radius:22px 22px 0 0;z-index:58;
+  transform:translateY(112%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
+  overflow:auto;overscroll-behavior:contain;
+}
+html.touch #mission.showMobile,html.touch #info.showMobile{transform:translateY(0);visibility:visible}
+html.touch #mission h3{padding-right:42px}
+html.touch .sheetClose{
+  display:flex;align-items:center;justify-content:center;position:absolute;top:10px;right:11px;
+  width:38px;height:38px;border-radius:50%;z-index:2;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);color:#e2e8f0;
+  font-size:15px;cursor:pointer;
+}
+html.touch .sheetClose:active{background:rgba(255,255,255,.2)}
+html.touch #info{max-height:min(78dvh,620px)}
+html.touch #infoName{font-size:23px}
+html.touch #infoDesc{font-size:13px;line-height:1.6}
+html.touch .grid{gap:6px}
+html.touch .grid .cell{padding:8px 10px}
+html.touch .btnrow button{min-height:46px;font-size:13.5px}
+html.touch #mission .plist{padding:10px 10px;font-size:13px;border-radius:11px}
+html.touch #planetList,html.touch #starList{grid-template-columns:1fr 1fr;gap:6px}
+html.touch #sysSelect{padding:11px 10px;font-size:16px}
+html.touch #progWrap{height:8px}
+html.touch #missionNote{font-size:12px}
+
+/* ---------- travel bar ---------- */
+html.touch #travelWrap{top:calc(var(--safeT) + 174px);bottom:auto;width:calc(100vw - var(--safeL) - var(--safeR) - 16px)}
+html.touch #travelText{font-size:11.5px}
+html.touch #btnAbortTravel{min-height:38px;padding:6px 10px}
+
+/* ---------- galaxy / help / logbook / settings / hangar ---------- */
+html.touch .modal{background:rgba(2,3,10,.92)}
+html.touch #galaxyCard{
+  width:100vw;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;
+  padding-top:var(--safeT);padding-bottom:var(--safeB);
+}
+html.touch #btnGalCloseX{display:flex;align-items:center;justify-content:center;
+  position:absolute;top:calc(var(--safeT) + 8px);right:10px;z-index:5;width:42px;height:42px;font-size:17px}
+html.touch #galLeft{padding:10px 12px 6px;flex:none}
+html.touch #galLeft h2{font-size:15px;padding-right:48px}
+html.touch .galViewBtns{margin:7px 0}
+html.touch .galViewBtns button{padding:9px 12px;font-size:12.5px;min-height:42px}
+html.touch #galHint{font-size:10.5px;line-height:1.45}
+html.touch #galaxyCanvas{max-height:36dvh;width:100%;height:auto;border-radius:10px}
+html.touch #galPickWrap{display:block;margin-top:8px}
+html.touch #galPick{width:100%;background:rgba(8,12,28,.8);color:#fff;border:1px solid rgba(148,163,255,.4);
+  border-radius:11px;padding:12px 10px;font-size:16px;font-weight:700;outline:none}
+html.touch #galPick option{background:#0b1020}
+html.touch #galRight{
+  border-left:none;border-top:1px solid var(--border);padding:12px 14px calc(16px + var(--safeB));
+  flex:1;overflow:auto;overscroll-behavior:contain;
+}
+html.touch #galName{font-size:21px}
+html.touch #galDesc{font-size:12.5px}
+html.touch .gchip{font-size:12px;padding:5px 10px}
+html.touch #btnGalWarp{min-height:50px;font-size:15px}
+html.touch #btnGalClose{min-height:46px}
+html.touch #btnGalRandom{min-height:44px}
+html.touch .logbookPanel,html.touch .settingsPanel,html.touch .shipPanel,html.touch #helpCard{
+  width:100vw;height:100dvh;max-height:100dvh;border-radius:0;
+  padding:calc(14px + var(--safeT)) 14px calc(20px + var(--safeB));
+  overscroll-behavior:contain;
+}
+html.touch .shipPanel .xBtn,html.touch .settingsPanel .xBtn,html.touch .logbookPanel .xBtn{width:44px;height:44px;font-size:18px}
+html.touch #logSearch{padding:12px;font-size:16px}
+html.touch .logTools{gap:7px}
+html.touch #logFilters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+html.touch #logFilters::-webkit-scrollbar{display:none}
+html.touch #logFilters .qBtn{flex:none;min-height:40px;padding:9px 13px}
+html.touch .logNearest{min-height:42px;width:100%}
+html.touch .logWorlds{grid-template-columns:1fr;gap:6px}
+html.touch .logWorld{padding:10px 11px}
+html.touch .logWorld .lwName{font-size:13px}
+html.touch .logWorld .lwType{font-size:11px}
+html.touch .logSys .logWarp{min-height:36px;padding:7px 12px}
+html.touch .achGrid{grid-template-columns:1fr}
+html.touch .ach{padding:11px 12px}
+html.touch .logStats{grid-template-columns:1fr 1fr;gap:6px}
+html.touch #helpCard h2{font-size:19px;padding-right:36px}
+html.touch #helpCard table{font-size:13.5px}
+html.touch #helpCard td{padding:9px 4px}
+html.touch #helpCard td:first-child{width:118px}
+html.touch #keyHelpTable{display:none}
+html.touch #touchHelpTable{display:table}
+html.touch #btnHelpClose{min-height:50px;font-size:14px}
+html.touch #shipCards{grid-template-columns:1fr}
+html.touch .shipCard{padding:14px}
+html.touch .scRow{gap:10px}
+html.touch .scLab{width:100%}
+html.touch #shipNameIn{padding:12px;font-size:16px}
+html.touch .scRow.btnRow button{min-height:46px}
+html.touch .warpPresets button{min-height:48px}
+html.touch #warpMaxIn{padding:12px;font-size:16px}
+html.touch #btnWarpMaxApply{min-height:46px}
+html.touch .setNow{line-height:1.5}
+html.touch .mobileOnly{display:flex}
+
+/* toast above the HUD but never off-screen */
+html.touch #toast{
+  top:calc(var(--safeT) + 158px);font-size:12.5px;white-space:normal;text-align:center;
+  max-width:calc(100vw - 20px);line-height:1.4;
+}
+
+/* portrait phones: trim secondary HUD readouts */
+@media (max-height:680px){
+  html.touch .stats{display:none}
+  html.touch #hud{padding:7px 10px}
+  html.touch #sysName{font-size:15.5px}
+  html.touch .hudRow button{min-height:38px;font-size:12px}
+  html.touch #travelWrap{top:calc(var(--safeT) + 124px)}
+  html.touch #toast{top:calc(var(--safeT) + 126px)}
+}
+
+/* landscape phones: keep the cockpit compact and out of the view */
+@media (max-height:540px) and (orientation:landscape){
+  html.touch #hud{max-width:330px;padding:6px 10px}
+  html.touch #sysName{font-size:14.5px}
+  html.touch #mobileMini{display:none}
+  html.touch .stats{display:none}
+  html.touch #stickBase{width:96px;height:96px;bottom:calc(var(--safeB) + 96px);left:calc(var(--safeL) + 12px)}
+  html.touch #stickKnob{width:44px;height:44px}
+  html.touch #stickLabel{bottom:5px;font-size:7px}
+  html.touch #vertPad{left:calc(var(--safeL) + 116px);bottom:calc(var(--safeB) + 96px);gap:6px}
+  html.touch #vertPad .tBtn{width:44px;height:44px;font-size:15px;border-radius:12px}
+  html.touch #touchActions{right:calc(var(--safeR) + 10px);bottom:calc(var(--safeB) + 96px);gap:6px;grid-template-columns:repeat(2,48px)}
+  html.touch .tBtn{width:48px;height:48px;border-radius:13px;font-size:16px}
+  html.touch .tBtn small{font-size:7.5px}
+  html.touch #warpBox{padding:5px 10px 6px}
+  html.touch #warpRow{display:none}
+  html.touch #warpTrack{margin-top:0}
+  html.touch #btnWarpTouch{margin-top:4px;padding:8px;min-height:36px;font-size:12.5px}
+  html.touch #travelWrap{top:calc(var(--safeT) + 90px)}
+  html.touch #toast{top:calc(var(--safeT) + 8px);max-width:60vw;left:auto;right:10px;transform:translateY(-16px)}
+  html.touch #toast.show{transform:translateY(0)}
+}
+
+/* tutorial card must scroll on short screens */
+html.touch .mwCard{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+
+/* very narrow phones: shrink the action pad so it never crowds the stick */
+@media (max-width:350px){
+  html.touch #stickBase{width:108px;height:108px}
+  html.touch #stickKnob{width:48px;height:48px}
+  html.touch #vertPad{left:calc(var(--safeL) + 128px)}
+  html.touch #touchActions{grid-template-columns:repeat(2,50px);gap:6px}
+  html.touch .tBtn{width:50px;height:50px;font-size:16px;border-radius:14px}
+  html.touch .tBtn small{font-size:7.5px}
 }

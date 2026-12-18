@@ -4,15 +4,33 @@
    ============================================================ */
 const canvas=document.getElementById('scene');
 const ctx=canvas.getContext('2d');
-const DPR=Math.min(window.devicePixelRatio||1,1.75); // capped pixel ratio — keeps GPU load sane on hi-DPI screens
+
+/* Touch cockpit detection: phones, tablets and small touch screens get
+   joystick flight + bottom sheets; desktops keep the keyboard cockpit. */
+const IS_TOUCH_UI=(()=>{
+  try{
+    const coarse=!!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    const small=Math.min(window.screen.width||9999, window.screen.height||9999)<1200;
+    const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+    const multiTouch=(navigator.maxTouchPoints||0)>1;
+    return (coarse && small) || ua || (multiTouch && small && !window.matchMedia('(pointer:fine)').matches);
+  }catch(e){ return false; }
+})();
+setTouchUI(IS_TOUCH_UI);
+
+// Capped pixel ratio — keeps GPU load sane on hi-DPI screens (lower on phones).
+const DPR=Math.min(window.devicePixelRatio||1, IS_TOUCH_UI?1.5:1.75);
+// start the adaptive quality governor conservatively on touch hardware
+if(IS_TOUCH_UI && G.perfQuality==='auto') G.perf.stride=2;
 
 function resizeCanvas(){
-  canvas.width=window.innerWidth*DPR;
-  canvas.height=window.innerHeight*DPR;
+  canvas.width=Math.round(window.innerWidth*DPR);
+  canvas.height=Math.round(window.innerHeight*DPR);
   canvas.style.width=window.innerWidth+'px';
   canvas.style.height=window.innerHeight+'px';
 }
 addEventListener('resize', resizeCanvas);
+addEventListener('orientationchange', ()=>setTimeout(resizeCanvas,260));
 resizeCanvas();
 
 /* ---------- interstellar travel ---------- */
@@ -26,15 +44,18 @@ function startInterstellarWarp(id){
   G.autopilot=null;
   G.manualWarp=null;
   if(typeof syncCourseBtn==='function') syncCourseBtn();
+  if(typeof closeMobileSheets==='function') closeMobileSheets();
   toggleGalaxy(false);
   updateWarpTouchLabel();
   toast(`🌀 Interstellar warp engaged — setting course for ${to.name} (${fmtLy(to.ly)})`, 3600);
+  haptic([12,40,24]);
   AudioEngine.pluck(392); setTimeout(()=>AudioEngine.pluck(587),180);
 }
 function abortTravel(){
   if(G.mode!=='travel') return;
   G.mode='system'; G.travel=null; G.manualWarp=null; G.ship.warp=1;
   updateWarpTouchLabel(); updateTravelBar();
+  haptic(10);
   toast('✖ Warp aborted — holding position in this system');
 }
 function updateTravel(dt){
@@ -50,6 +71,7 @@ function updateTravel(dt){
     loadSystem(id);
     G.ship.warp=1;
     toast(`🌟 Arrival: ${name} — ${fmtLy(ly)} from Sol. Welcome, Captain!`, 4500);
+    haptic([20,50,20]);
     AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
     updateWarpTouchLabel(); updateTravelBar();
     scheduleAchievementCheck(1900);
@@ -128,6 +150,7 @@ function manualWarpArrive(dest){
     G.ship.vel=V3.scale(V3.norm(G.ship.heading),140); // carry momentum into the new system
     if(fl){ fl.style.transition='opacity .6s ease-out'; fl.style.opacity=0; }
     toast(`🌟 Arrived at ${dest.name} — ${dest.ly} ly covered by manual warp in ${elapsed}s (peak WF ${peakTxt})`,5200);
+    haptic([20,40,20]);
     AudioEngine.pluck(523); setTimeout(()=>AudioEngine.pluck(659),140); setTimeout(()=>AudioEngine.pluck(784),300);
     scheduleAchievementCheck(1900);
   },240);
@@ -159,6 +182,7 @@ function updateFlight(dt){
         const nm=tp.name;
         autopilotOff();
         toast(`🛰 Arrived at ${nm} — welcome to orbit!`);
+        haptic(18);
         AudioEngine.pluck(880);
       } else {
         // intercept course: aim where the planet will be
@@ -268,6 +292,7 @@ function checkDiscovery(){
       G.discovered.add(planetId(p));
       saveProgress();
       const localN=refreshMission();
+      haptic([18,40,18]);
       AudioEngine.pluck(659); setTimeout(()=>AudioEngine.pluck(880),130);
       if(localN===sys.planets.length){
         toast(`🏆 ${sys.name} fully charted! All ${localN} worlds scanned. Warp somewhere new — press M`,5500);
@@ -382,7 +407,7 @@ function initUI(){
         if(Math.hypot(p.x-x,p.y-y)<26){ best=hp; bd=0; }
       }
     }
-    if(best && bd<30){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); drawGalaxy(performance.now()); }
+    if(best && bd<(isTouchUI()?46:30)){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); haptic(8); drawGalaxy(performance.now()); }
   });
 
   // ⚙ Settings menu: custom max warp, destination names, sound, quality, help, data reset
@@ -605,13 +630,16 @@ function loop(now){
 loadShipCfg();
 loadSettings();
 initUI();
+if(IS_TOUCH_UI && typeof initMobileUI==='function') initMobileUI();
 const startId=(G.savedSystem && allDestinations().some(d=>d.id===G.savedSystem)) ? G.savedSystem : 'sol';
 loadSystem(startId);
 setFocusMode('ship', true);
 updateWarpTouchLabel();
 updateTravelBar();
 updateHUD();
-setTimeout(()=>toast('👋 Welcome to the 3D stellar neighbourhood, Captain. Drag to orbit the camera — hold SHIFT to warp. Press M for the galaxy map!',4800),700);
+setTimeout(()=>toast(IS_TOUCH_UI
+  ? '👋 Welcome aboard, Captain! Drag to orbit · FLY stick to move · ▲▼ to climb/dive · hold WARP to travel · Map opens the galaxy'
+  : '👋 Welcome to the 3D stellar neighbourhood, Captain. Drag to orbit the camera — hold SHIFT to warp. Press M for the galaxy map!',4800),700);
 
 // pause audio when the tab is hidden (saves CPU/battery; rAF stalls on its own)
 document.addEventListener('visibilitychange',()=>{
@@ -620,17 +648,33 @@ document.addEventListener('visibilitychange',()=>{
   else if(AudioEngine.on) AudioEngine.ctx.resume();
 });
 
-// mobile/tablet warning — the game is designed for a laptop with keyboard & mouse
-(function(){
-  const coarse=!!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const small=Math.min(window.screen.width||9999, window.screen.height||9999)<900;
-  const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
-  if((coarse&&small)||ua){
-    const w=$('mobileWarn');
-    if(w) w.classList.add('show');
+/* ---------- screen wake lock (touch gameplay) ---------- */
+let _wakeLock=null;
+async function syncWakeLock(){
+  if(!IS_TOUCH_UI || !G.keepAwake){
+    if(_wakeLock){ try{ await _wakeLock.release(); }catch(e){} _wakeLock=null; }
+    return;
   }
-  const ok=$('btnMobileOk');
-  if(ok) ok.onclick=()=>{ const w=$('mobileWarn'); if(w) w.classList.remove('show'); };
+  if(_wakeLock || !('wakeLock' in navigator) || document.visibilityState!=='visible') return;
+  try{
+    _wakeLock=await navigator.wakeLock.request('screen');
+    _wakeLock.addEventListener('release',()=>{ _wakeLock=null; });
+  }catch(e){ _wakeLock=null; }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible') syncWakeLock();
+});
+// first user gesture — lets the wake lock request succeed on mobile browsers
+window.addEventListener('pointerdown',()=>syncWakeLock(),{once:true});
+
+// touch first-run briefing (replaces the old "use a laptop" wall)
+(function(){
+  if(!IS_TOUCH_UI) return;
+  let seen=false;
+  try{ seen=localStorage.getItem('sol3d-touch-tip-v1')==='1'; }catch(e){}
+  const w=$('mobileWarn');
+  if(w && !seen) w.classList.add('show');
+  syncWakeLock();
 })();
 
 requestAnimationFrame(loop);

@@ -33,7 +33,8 @@ function loadContext() {
       ' this.isSystemCharted=isSystemCharted; this.discoveredInSystem=discoveredInSystem;' +
       ' this.buildSaveObject=buildSaveObject; this.validateSaveObject=validateSaveObject;' +
       ' this.applySaveToLocalStorage=applySaveToLocalStorage;' +
-      ' this.loadProgress=loadProgress; this.loadMeta=loadMeta; this.loadShipCfg=loadShipCfg; this.loadSettings=loadSettings;',
+      ' this.loadProgress=loadProgress; this.loadMeta=loadMeta; this.loadShipCfg=loadShipCfg; this.loadSettings=loadSettings;' +
+      ' this.isTouchUI=isTouchUI; this.setTouchUI=setTouchUI;',
     ctx
   );
   vm.runInContext(read('js/sites.js') + '\nthis.SITES=SITES;', ctx);
@@ -456,4 +457,82 @@ test('loadSystem clears stale manual warp state', () => {
   assert.equal(ctx.G.manualWarp, null);
   assert.equal(ctx.G.mode, 'system');
   assert.equal(ctx.G.travel, null);
+});
+
+test('touch-cockpit flag toggles without a DOM and defaults off', () => {
+  const ctx = loadContext();
+  assert.equal(ctx.isTouchUI(), false, 'desktop boot must not enable the touch UI');
+  ctx.setTouchUI(true);
+  assert.equal(ctx.isTouchUI(), true);
+  ctx.setTouchUI(false);
+  assert.equal(ctx.isTouchUI(), false);
+  ctx.setTouchUI(0);
+  assert.equal(ctx.isTouchUI(), false, 'falsy values must not enable the touch UI');
+});
+
+test('keep-screen-awake setting survives export, import and malformed input', () => {
+  const ctx = loadContext();
+  const { G, buildSaveObject, applySaveToLocalStorage } = ctx;
+  ctx.loadSystem('sol');
+
+  // enabled by default for touch players
+  assert.equal(G.keepAwake, true);
+
+  G.keepAwake = false;
+  const save = buildSaveObject();
+  assert.equal(save.settings.keepAwake, false);
+  assert.equal(applySaveToLocalStorage(save), true);
+  assert.equal(JSON.parse(ctx._store.get('sol3d-settings-v1')).keepAwake, false);
+  ctx.loadSettings();
+  assert.equal(G.keepAwake, false);
+
+  // saves created before this setting existed keep the default (on)
+  G.keepAwake = true;
+  ctx._store.set('sol3d-settings-v1', JSON.stringify({ warpMax: 12, quality: 'high' }));
+  ctx.loadSettings();
+  assert.equal(G.keepAwake, true);
+
+  // garbage values are ignored rather than silently disabling the lock
+  ctx._store.set('sol3d-settings-v1', JSON.stringify({ keepAwake: 'sometimes' }));
+  ctx.loadSettings();
+  assert.equal(G.keepAwake, true);
+});
+
+test('PWA manifest and touch assets are present and consistent', () => {
+  const html = read('index.html');
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+
+  assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
+  assert.match(html, /name="viewport"[^>]*viewport-fit=cover/);
+  assert.match(html, /name="theme-color"/);
+  assert.match(html, /rel="apple-touch-icon"/);
+
+  assert.equal(manifest.start_url, './index.html');
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.theme_color, '#02020a');
+  assert.ok(manifest.name && manifest.short_name, 'manifest needs name and short_name');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'manifest needs icons');
+
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest icon missing: ${icon.src}`);
+  }
+  const has192 = manifest.icons.some(i => i.sizes === '192x192' && i.type === 'image/png');
+  const has512 = manifest.icons.some(i => i.sizes === '512x512' && i.type === 'image/png');
+  const hasMaskable = manifest.icons.some(i => i.purpose === 'maskable');
+  assert.ok(has192 && has512, 'manifest needs 192px and 512px PNG icons');
+  assert.ok(hasMaskable, 'manifest needs a maskable icon for Android home screens');
+
+  // the touch cockpit must expose real DOM controls, not just hidden hooks
+  for (const id of ['stickBase', 'stickKnob', 'btnThrustUp', 'btnThrustDown', 'btnTouchBrake',
+    'btnTouchCourse', 'btnTouchCam', 'btnTouchInfo', 'btnTouchMission', 'btnTouchMap',
+    'galPick', 'btnMissionClose', 'btnInfoClose', 'sheetScrim']) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing touch control #${id}`);
+  }
+
+  // mobile CSS must actually lift the old desktop-only hide rules
+  const css = read('css/style.css');
+  assert.match(css, /html\.touch #mission[^{]*\{[^}]*display:block!important/);
+  assert.match(css, /html\.touch #info[^{]*\{[^}]*display:block!important/);
+  assert.match(css, /html\.touch #galPickWrap\{display:block/);
+  assert.match(css, /safe-area-inset-bottom/);
 });

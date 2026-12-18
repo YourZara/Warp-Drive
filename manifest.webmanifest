@@ -1,0 +1,20 @@
+{
+  "name": "Stellar Voyage 3D — Warp-Drive Universe Simulator",
+  "short_name": "Stellar Voyage",
+  "description": "Pilot the warp-drive starship SSV Aurora through 162 real star systems and 72 major galactic sites in true 3D — with a full touch cockpit on phones and tablets.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#02020a",
+  "theme_color": "#02020a",
+  "categories": ["games", "education", "simulation"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

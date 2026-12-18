@@ -19,6 +19,14 @@ const V3 = {
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TAU=Math.PI*2;
 
+/* ---------- touch-cockpit flag (set at boot by main.js) ---------- */
+let TOUCH_UI=false;
+function isTouchUI(){ return TOUCH_UI; }
+function setTouchUI(v){
+  TOUCH_UI=!!v;
+  try{ document.documentElement.classList.toggle('touch', TOUCH_UI); }catch(e){}
+}
+
 /* ---------- global state ---------- */
 const G = {
   systemId:'sol',
@@ -64,6 +72,7 @@ const G = {
   engineColor:'#7dd3fc',        // engine glow colour
   shipLights:true,              // nav lights + lit windows layer
   shipTrail:true,               // warp trail ribbon
+  keepAwake:true,               // Screen Wake Lock on touch devices (⚙ Settings)
   savedSystem:null,             // last destination id from meta (restored at boot)
 };
 
@@ -172,7 +181,7 @@ function buildSaveObject(){
     version:1,
     exportedAt:new Date().toISOString(),
     discovered:[...G.discovered],
-    settings:{ warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality },
+    settings:{ warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality, keepAwake:G.keepAwake },
     ship:{ model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
            name:G.shipName, lights:G.shipLights, trail:G.shipTrail },
     meta:{ visited:[...G.visited], achievements:[...G.achievements], stats:{...G.stats}, current:G.systemId }
@@ -208,6 +217,7 @@ function applySaveToLocalStorage(d){
     if(d.settings) localStorage.setItem('sol3d-settings-v1', JSON.stringify({
       warpMax:clamp(+d.settings.warpMax||9.9,2,100000),
       destNames:!!d.settings.destNames,
+      keepAwake:d.settings.keepAwake==null?true:!!d.settings.keepAwake,
       quality:['auto','high','med','lite'].includes(d.settings.quality)?d.settings.quality:'auto' }));
     if(d.meta){
       const meta={};
@@ -257,7 +267,8 @@ function loadShipCfg(){
 /* ---------- settings persistence (⚙ menu: warp max, names, quality) ---------- */
 function saveSettings(){
   try{ localStorage.setItem('sol3d-settings-v1', JSON.stringify({
-    warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality })); }catch(e){}
+    warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality,
+    keepAwake:G.keepAwake })); }catch(e){}
 }
 function loadSettings(){
   try{
@@ -266,6 +277,7 @@ function loadSettings(){
     const wm=Number(d.warpMax);
     if(Number.isFinite(wm)) G.warpMax=clamp(wm,2,100000);
     if(d.destNames!=null) G.destNames=!!d.destNames;
+    if(d.keepAwake!=null) G.keepAwake=!!d.keepAwake;
     if(['auto','high','med','lite'].includes(d.quality)) G.perfQuality=d.quality;
   }catch(e){}
 }

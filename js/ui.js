@@ -38,17 +38,29 @@ function selectBody(b, silent){
     `<div class="cell"><div class="lab">${l}</div><div class="v">${v}</div></div>`).join('');
   document.querySelectorAll('.plist').forEach(el=>el.classList.toggle('sel', el.dataset.name===b.name));
   syncCourseBtn();
-  if(!silent && b.kind==='planet' && !isDiscovered(b)){
-    // gentle hint only
-  }
+  // On touch, tapping a world slides up the inspector instead of hiding it.
+  if(!silent && isTouchUI()) openMobileSheet('info');
 }
 function syncCourseBtn(){
   const btn=$('btnCourse'); if(!btn) return;
+  const mbtn=$('btnTouchCourse');
+  const setMobile=(on,label)=>{
+    if(!mbtn) return;
+    mbtn.innerHTML=(on?'✖':'🎯')+`<small>${label}</small>`;
+    mbtn.classList.toggle('on',on);
+  };
   if(!G.selected || G.selected.kind!=='planet'){
-    btn.textContent='🎯 Set course'; btn.classList.remove('on'); return;
+    btn.textContent='🎯 Set course'; btn.classList.remove('on');
+    setMobile(false,'Course');
+    return;
   }
-  if(G.autopilot===G.selected){ btn.textContent='✖ Cancel course'; btn.classList.add('on'); }
-  else { btn.textContent='🎯 Set course'; btn.classList.remove('on'); }
+  if(G.autopilot===G.selected){
+    btn.textContent='✖ Cancel course'; btn.classList.add('on');
+    setMobile(true,'Cancel');
+  } else {
+    btn.textContent='🎯 Set course'; btn.classList.remove('on');
+    setMobile(false,'Course');
+  }
 }
 function toggleAutopilot(p){
   if(!p || p.kind!=='planet'){ toast('🎯 Select a planet first, then set course'); return; }
@@ -202,6 +214,7 @@ function checkAchievements(silent){
     if(!silent){
       const names=unlocked.map(a=>`${a.icon} ${a.name}`).join(' · ');
       toast(unlocked.length===1?`🏆 Achievement unlocked: ${names}`:`🏆 ${unlocked.length} achievements unlocked: ${names}`, 5200);
+      haptic([25,45,25]);
       try{ AudioEngine.pluck(988); setTimeout(()=>AudioEngine.pluck(1175),120); }catch(e){}
     }
     const lb=$('logbookModal');
@@ -217,13 +230,17 @@ function closePanels(exceptId){
     if(id===exceptId) return;
     const el=$(id); if(el) el.classList.remove('open');
   });
+  // never leave a bottom sheet floating over a full-screen panel
+  if(typeof closeMobileSheets==='function') closeMobileSheets();
 }
 function openLogbook(){
   // keep only one full-screen panel in front at a time
   closePanels('logbookModal');
   renderLogbook();
   const m=$('logbookModal'); if(m) m.classList.add('open');
-  const si=$('logSearch'); if(si) setTimeout(()=>si.focus(), 40);
+  const si=$('logSearch');
+  // don't pop the on-screen keyboard every time the logbook opens on a phone
+  if(si && !isTouchUI()) setTimeout(()=>si.focus(), 40);
 }
 function closeLogbook(){ const m=$('logbookModal'); if(m) m.classList.remove('open'); }
 function toggleLogbook(force){
@@ -374,6 +391,10 @@ function updateHUD(){
 
   const near=nearestBody();
   if(near.body) $('nearestVal').textContent=`${near.body.name} · ${fmtDist(near.dist, near.body)}`;
+  const miniNear=$('mNearVal');
+  if(miniNear) miniNear.textContent=near.body?`⌖ ${near.body.name} · ${fmtDist(near.dist, near.body)}`:'⌖ —';
+  const miniClock=$('mClockVal');
+  if(miniClock) miniClock.textContent='🕐 Yr '+G.simYears.toFixed(1)+(G.timeDilation<0.98?` · ⏳×${G.timeDilation.toFixed(2)}`:'');
 
   const b=G.selected;
   if(b){
@@ -658,6 +679,9 @@ function drawGalaxyStructure(g, w, h, now){
   }
   labelQueue.sort((a,b)=>b.pri-a.pri);
   for(const {sys,p,force} of labelQueue){
+    // Phones: only label the local neighbourhood + whatever is selected.
+    // Every marker stays tappable and the destination picker lists them all.
+    if(isTouchUI() && !force && !(sys.ly<=60)) continue;
     if(!force && !sys.siteKind && sys.id!=='sol' && !(sys.ly<=50)) continue;
     const nm=galShortName(sys);
     g.font=(sys.id===galSelectedId?'800':'600')+' 11px system-ui';
@@ -752,6 +776,7 @@ function drawGalaxy(now){
   }
   labels.sort((a,b)=>b.pri-a.pri);
   for(const {sys,p,rad,force} of labels){
+    if(isTouchUI() && !force && !(sys.ly<=60)) continue;
     const nm=galShortName(sys);
     g.font=(sys.id===galSelectedId?'800':'600')+' 12px system-ui';
     if(!galLabelFits(g,labelBoxes,p.x,p.y-rad-3,nm,force)) continue;
@@ -767,6 +792,8 @@ function drawGalaxy(now){
 function selectGalaxySystem(id){
   galSelectedId=id;
   const sys=getSystem(id);
+  const pick=$('galPick');
+  if(pick && pick.value!==id && [...pick.options].some(o=>o.value===id)) pick.value=id;
   $('galName').textContent=sys.name;
   $('galKick').style.color=sys.stars[0].color;
   $('galKick').textContent = sys.siteKind ? '★ MAJOR SITE' : 'DESTINATION SYSTEM';
@@ -941,7 +968,160 @@ function syncSettingsUI(){
     qr.innerHTML=modes.map(m=>`<button class="qBtn${G.perfQuality===m[0]?' sel':''}" data-q="${m[0]}">${m[1]}</button>`).join('');
     qr.querySelectorAll('.qBtn').forEach(b=>b.onclick=()=>{ G.perfQuality=b.dataset.q; saveSettings(); syncSettingsUI(); AudioEngine.pluck(700); });
   }
+  const fl=$('btnFullscreen');
+  if(fl){
+    const on=!!document.fullscreenElement;
+    fl.textContent=on?'⛶ Exit fullscreen':'⛶ Fullscreen';
+    fl.classList.toggle('on',on);
+  }
+  const wl=$('btnWakeLock');
+  if(wl){
+    wl.textContent='💡 Keep screen awake: '+(G.keepAwake?'ON':'OFF');
+    wl.classList.toggle('on',!!G.keepAwake);
+  }
 }
+
+/* ============================================================
+   MOBILE COCKPIT — joystick, action pad, bottom sheets, galaxy
+   destination picker, fullscreen / rotation lock / wake lock.
+   ============================================================ */
+const MOBILE_SHEETS=['mission','info'];
+function closeMobileSheets(){
+  MOBILE_SHEETS.forEach(id=>{
+    const el=$(id); if(el) el.classList.remove('showMobile');
+  });
+  const sc=$('sheetScrim'); if(sc) sc.classList.remove('show');
+}
+function openMobileSheet(id){
+  const el=$(id); if(!el) return;
+  MOBILE_SHEETS.forEach(x=>{
+    const e=$(x); if(e && x!==id) e.classList.remove('showMobile');
+  });
+  el.classList.add('showMobile');
+  const sc=$('sheetScrim'); if(sc) sc.classList.add('show');
+  haptic(8);
+}
+function toggleMobileSheet(id){
+  const el=$(id);
+  if(el && el.classList.contains('showMobile')) closeMobileSheets();
+  else openMobileSheet(id);
+}
+function showTouchTips(){
+  const w=$('mobileWarn'); if(!w) return;
+  w.classList.add('show');
+}
+function hideTouchTips(){
+  const w=$('mobileWarn'); if(w) w.classList.remove('show');
+  try{ localStorage.setItem('sol3d-touch-tip-v1','1'); }catch(e){}
+}
+function toggleFullscreen(){
+  const el=document.documentElement;
+  if(!document.fullscreenElement){
+    try{
+      const p=el.requestFullscreen && el.requestFullscreen({navigationUI:'hide'});
+      if(p && p.catch) p.catch(()=>toast('⛶ Fullscreen is not available in this browser'));
+      haptic(10);
+    }catch(e){ toast('⛶ Fullscreen is not available in this browser'); }
+  } else {
+    try{ const p=document.exitFullscreen && document.exitFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+  }
+}
+function lockLandscape(){
+  if(!document.fullscreenElement) toggleFullscreen();
+  setTimeout(()=>{
+    const so=(typeof screen!=='undefined')?screen.orientation:null;
+    if(so && so.lock){
+      so.lock('landscape').then(()=>toast('🔁 Landscape locked')).catch(()=>toast('🔁 Rotation lock is not available here'));
+    } else {
+      toast('🔁 Rotation lock is not available here');
+    }
+  }, 420);
+}
+function initMobileUI(){
+  initTouchStick($('stickBase'), $('stickKnob'));
+  initTouchFlight($('btnThrustUp'), $('btnThrustDown'), $('btnTouchBrake'));
+
+  const course=$('btnTouchCourse');
+  if(course) course.onclick=()=>{ toggleAutopilot(G.selected&&G.selected.kind==='planet'?G.selected:null); haptic(10); };
+  const cam=$('btnTouchCam');
+  if(cam) cam.onclick=()=>{ cycleFocus(); haptic(8); };
+  const info=$('btnTouchInfo');
+  if(info) info.onclick=()=>{ openMobileSheet('info'); haptic(8); };
+  const mission=$('btnTouchMission');
+  if(mission) mission.onclick=()=>{ toggleMobileSheet('mission'); haptic(8); };
+  const map=$('btnTouchMap');
+  if(map) map.onclick=()=>{ toggleGalaxy(true); haptic(8); };
+  const galX=$('btnGalCloseX');
+  if(galX) galX.onclick=()=>toggleGalaxy(false);
+  const hangar=$('btnHangarTop');
+  if(hangar) hangar.onclick=()=>{ openHangar(); AudioEngine.pluck(587); };
+
+  const mc=$('btnMissionClose'); if(mc) mc.onclick=()=>closeMobileSheets();
+  const ic=$('btnInfoClose'); if(ic) ic.onclick=()=>closeMobileSheets();
+  const scrim=$('sheetScrim'); if(scrim) scrim.onclick=()=>closeMobileSheets();
+
+  // tutorial / help
+  const ok=$('btnMobileOk');
+  if(ok) ok.onclick=()=>{ hideTouchTips(); if(typeof syncWakeLock==='function') syncWakeLock(); AudioEngine.pluck(660); };
+  const mh=$('btnMobileHelp');
+  if(mh) mh.onclick=()=>{ hideTouchTips(); toggleHelp(true); };
+
+  // display helpers
+  const fs=$('btnFullscreen'); if(fs) fs.onclick=()=>toggleFullscreen();
+  const ls=$('btnLandscape'); if(ls) ls.onclick=()=>lockLandscape();
+  const wl=$('btnWakeLock');
+  if(wl) wl.onclick=()=>{
+    G.keepAwake=!G.keepAwake; saveSettings(); syncSettingsUI();
+    if(typeof syncWakeLock==='function') syncWakeLock();
+    haptic(10);
+  };
+  const tips=$('btnTouchTips');
+  if(tips) tips.onclick=()=>{ closeSettings(); showTouchTips(); };
+
+  // mobile canvas: draw the galaxy map at (roughly) CSS resolution so its
+  // labels and markers stay legible on a phone instead of shrinking 920→360.
+  const gc=$('galaxyCanvas');
+  if(gc && isTouchUI()){
+    const fit=()=>{
+      const w=clamp(Math.round(window.innerWidth),340,760);
+      if(gc.width!==w){ gc.width=w; gc.height=Math.round(w*560/920); }
+      const m=$('galaxyModal');
+      if(m && m.classList.contains('open')) drawGalaxy(performance.now());
+    };
+    fit();
+    addEventListener('resize', fit);
+  }
+
+  // mobile-first destination picker inside the galaxy map
+  const pick=$('galPick');
+  if(pick && !pick.options.length){
+    const add=(label,list)=>{
+      if(!list || !list.length) return;
+      const og=document.createElement('optgroup'); og.label=label;
+      list.forEach(s=>{
+        const o=document.createElement('option');
+        o.value=s.id;
+        o.textContent=`${s.siteKind?'★ ':''}${s.name}${s.ly===0?' · home':' · '+fmtLy(s.ly)}`;
+        og.appendChild(o);
+      });
+      pick.appendChild(og);
+    };
+    add('Star systems',SYSTEMS);
+    add('Major galactic sites',typeof SITES!=='undefined'?SITES:[]);
+    pick.value=G.systemId;
+    pick.onchange=()=>{
+      if(!pick.value) return;
+      galSelectedId=pick.value;
+      selectGalaxySystem(pick.value);
+      drawGalaxy(performance.now());
+      AudioEngine.pluck(740);
+      haptic(8);
+    };
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(typeof syncSettingsUI==='function') syncSettingsUI();
+});
 
 /* ---------- travel overlay ---------- */
 function updateTravelBar(){

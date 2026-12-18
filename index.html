@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#02020a" />
+<meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Stellar Voyage" />
+<meta name="format-detection" content="telephone=no" />
 <title>Stellar Voyage 3D — Warp-Drive Universe Simulator</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -18,7 +29,8 @@
   <button id="btnGalaxyTop">🌌 Galaxy Map — warp to another star system (M)</button>
   <div class="hudRow">
     <button id="btnSettings">⚙ Settings</button>
-    <button id="btnLogbook">🗂 Logbook (B)</button>
+    <button id="btnLogbook">🗂 Logbook <small class="kbHint">(B)</small></button>
+    <button id="btnHangarTop">🚀 Hangar</button>
   </div>
   <div class="stats">
     <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
@@ -26,10 +38,12 @@
     <div class="stat"><div class="lab">Nearest body</div><div class="val" id="nearestVal" style="font-size:12.5px;padding-top:3px">—</div></div>
     <div class="stat"><div class="lab">Mission clock</div><div class="val" id="clockVal" style="font-size:12.5px;padding-top:3px">Year 0.0</div></div>
   </div>
+  <div id="mobileMini"><span id="mNearVal">⌖ —</span><span id="mClockVal">🕐 Yr 0.0</span></div>
 </div>
 
 <!-- ===== Mission (left) ===== -->
 <div id="mission" class="glass">
+  <button class="sheetClose" id="btnMissionClose" aria-label="Close mission panel">✕</button>
   <h3><span id="missionTitle" style="color:var(--muted)">Mission</span> <span id="progText">0/8</span></h3>
   <div id="progWrap"><div id="prog"></div></div>
   <div id="missionNote"></div>
@@ -43,6 +57,7 @@
 
 <!-- ===== Inspector (right) ===== -->
 <div id="info" class="glass">
+  <button class="sheetClose" id="btnInfoClose" aria-label="Close inspector">✕</button>
   <div id="infoKick" style="color:#7dd3fc">NOW VIEWING</div>
   <div id="infoName">Earth</div>
   <div id="infoType">Terrestrial planet</div>
@@ -65,6 +80,27 @@
   <div id="warpHint">Drag to orbit camera · <b>W</b> fly where you look · <b>A/D</b> strafe · <b>E/Q</b> up/down · hold <b>SHIFT</b> warp · <b>SPACE</b> brake · <b>F</b> autopilot · <b>M</b> galaxy map · aim your warp at a coloured star to fly there manually</div>
   <button id="btnWarpTouch">🌀 HOLD TO ENGAGE WARP</button>
   <button id="btnShipModel">🚀 Ship: BC-304 Odyssey</button>
+</div>
+
+<!-- ===== Touch flight controls (phones & tablets) ===== -->
+<div id="sheetScrim" aria-hidden="true"></div>
+<div id="touchPad" aria-hidden="true">
+  <div id="stickBase" role="application" aria-label="Flight joystick — drag to fly and strafe">
+    <div id="stickKnob"></div>
+    <span id="stickLabel">FLY</span>
+  </div>
+  <div id="vertPad">
+    <button class="tBtn" id="btnThrustUp" aria-label="Climb">▲<small>UP</small></button>
+    <button class="tBtn" id="btnThrustDown" aria-label="Dive">▼<small>DN</small></button>
+  </div>
+  <div id="touchActions">
+    <button class="tBtn actBtn" id="btnTouchBrake" aria-label="Brake">🛑<small>Brake</small></button>
+    <button class="tBtn actBtn" id="btnTouchCourse" aria-label="Set or cancel course">🎯<small>Course</small></button>
+    <button class="tBtn actBtn" id="btnTouchCam" aria-label="Cycle camera">📷<small>Cam</small></button>
+    <button class="tBtn actBtn" id="btnTouchInfo" aria-label="Inspect the selected world">◉<small>Info</small></button>
+    <button class="tBtn actBtn" id="btnTouchMission" aria-label="Open the mission panel">📋<small>Mission</small></button>
+    <button class="tBtn actBtn" id="btnTouchMap" aria-label="Open the galaxy map">🌌<small>Map</small></button>
+  </div>
 </div>
 
 <!-- ===== Minimap (bottom right) ===== -->
@@ -112,6 +148,7 @@
 <!-- ===== Galaxy map modal ===== -->
 <div class="modal" id="galaxyModal" role="dialog" aria-modal="true" aria-labelledby="galaxyTitle">
   <div class="glass" id="galaxyCard">
+    <button class="xBtn" id="btnGalCloseX" aria-label="Close galaxy map">✕</button>
     <div id="galLeft">
       <h2 id="galaxyTitle">🌌 Stellar Neighbourhood &amp; Galaxy</h2>
       <div class="galViewBtns">
@@ -120,6 +157,10 @@
       </div>
       <div class="sub" id="galHint">Charted destinations</div>
       <canvas id="galaxyCanvas" width="920" height="560" aria-label="Galaxy map — select a destination"></canvas>
+      <div id="galPickWrap">
+        <div class="subLab">Jump straight to a destination</div>
+        <select id="galPick" aria-label="Choose a warp destination"></select>
+      </div>
     </div>
     <div id="galRight">
       <div id="galKick" style="color:#7dd3fc">DESTINATION</div>
@@ -141,7 +182,18 @@
     <h2 id="helpTitle">🚀 How to fly — Stellar Voyage 3D</h2>
     <p>You pilot the warp-drive ship <b>SSV Aurora</b> through <b>162 real star systems</b> and <b>72 major galactic sites</b> — 604 worlds &amp; features — in true 3D.
        Fly to each world to scan and discover it, track your progress in the <b>Discovery Logbook</b>, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
-    <table>
+    <table id="touchHelpTable">
+      <tr><td colspan="2" class="helpHead">📱 Touch controls</td></tr>
+      <tr><td>Left joystick</td><td>Fly forward / back and strafe left / right</td></tr>
+      <tr><td><b class="key">▲</b> / <b class="key">▼</b></td><td>Climb / dive out of the orbital plane</td></tr>
+      <tr><td>Hold <b class="key">WARP</b></td><td>Spool the warp drive — release to coast down</td></tr>
+      <tr><td><b class="key">🛑</b> Brake</td><td>Hold to stop quickly</td></tr>
+      <tr><td>Drag / pinch</td><td>Orbit the camera / zoom in and out</td></tr>
+      <tr><td>Tap a world</td><td>Scan &amp; inspect it (info sheet slides up)</td></tr>
+      <tr><td><b class="key">🎯</b> Course</td><td>Autopilot to the selected world</td></tr>
+      <tr><td><b class="key">📋</b> / <b class="key">🌌</b></td><td>Mission panel / galaxy map with a destination picker</td></tr>
+    </table>
+    <table id="keyHelpTable">
       <tr><td>Drag mouse</td><td>Orbit the 3D camera around your ship / target</td></tr>
       <tr><td>Mouse wheel</td><td>Zoom the camera in and out</td></tr>
       <tr><td><b class="key">W</b> / <b class="key">S</b></td><td>Fly forward (where you look) / reverse</td></tr>
@@ -223,13 +275,16 @@
     <div class="setSec">
       <div class="setTitle">🎨 Display &amp; performance</div>
       <div class="scRow btnRow"><button id="setNames"></button><button id="setSound"></button></div>
+      <div class="scRow btnRow mobileOnly"><button id="btnFullscreen">⛶ Fullscreen</button><button id="btnLandscape">🔁 Lock landscape</button></div>
+      <div class="scRow btnRow mobileOnly"><button id="btnWakeLock">💡 Keep screen awake: ON</button></div>
       <div class="scRow"><span class="scLab">Quality</span><div id="qualityRow" class="qRow"></div></div>
       <p class="setHint">Auto adapts scenery density to your frame rate; High/Balanced/Lite lock it. Destination names label every coloured point in the sky (off = clean sky).</p>
     </div>
 
     <div class="setSec">
       <div class="setTitle">❓ Help &amp; data</div>
-      <div class="scRow btnRow"><button id="btnSetHelp">How to play</button><button id="btnSetReset">Reset saved data</button></div>
+      <div class="scRow btnRow"><button id="btnSetHelp">How to play</button><button id="btnTouchTips" class="mobileOnly">📱 Touch controls</button></div>
+      <div class="scRow btnRow"><button id="btnSetReset">Reset saved data</button></div>
       <div class="scRow btnRow"><button id="btnExportSave">💾 Export save</button><button id="btnImportSave">📂 Import save</button></div>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
       <p class="setHint">Reset clears discovered worlds, achievements, ship customisation and these settings. Export/Import saves your logbook, visited systems, ship and settings as a JSON file.</p>
@@ -261,11 +316,19 @@
 
 <div id="mobileWarn" role="dialog" aria-modal="true" aria-labelledby="mobileWarnTitle">
   <div class="mwCard">
-    <div class="mwIcon">💻</div>
-    <h2 id="mobileWarnTitle">Best experienced on a laptop</h2>
-    <p><b>Stellar Voyage</b> is built for a laptop/desktop with a keyboard &amp; mouse — drag to look around, fly the ship with <b>WASD</b>, hold <b>SHIFT</b> for warp.</p>
-    <p>You're on a mobile device, so controls will be cramped. Please open this page on a laptop for the full warp-drive experience.</p>
-    <button id="btnMobileOk">Continue anyway</button>
+    <div class="mwIcon">🛰️</div>
+    <h2 id="mobileWarnTitle">Touch controls online</h2>
+    <p>You're cleared for launch, Captain. <b>Stellar Voyage</b> is fully playable on touch — here is your quick cockpit briefing.</p>
+    <ul class="mwList">
+      <li><span>🕹️</span><div><b>Left joystick</b> fly &amp; strafe · <b>▲▼</b> climb and dive</div></li>
+      <li><span>🌀</span><div><b>Hold WARP</b> at the bottom to spool the drive</div></li>
+      <li><span>👆</span><div><b>Drag</b> to look · <b>pinch</b> to zoom · <b>tap a world</b> to scan &amp; inspect</div></li>
+      <li><span>📋</span><div><b>Mission · Map · Info</b> buttons open the panels as bottom sheets</div></li>
+    </ul>
+    <div class="mwBtns">
+      <button id="btnMobileOk">▶ Start flying</button>
+      <button id="btnMobileHelp">? Full controls</button>
+    </div>
   </div>
 </div>
 

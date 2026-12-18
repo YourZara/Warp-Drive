@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Stellar Voyage — ringed planet and starship">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="72%">
+      <stop offset="0" stop-color="#0b1533"/>
+      <stop offset="1" stop-color="#02020a"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="38%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#bae6fd"/>
+      <stop offset="0.42" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#3730a3"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="0.5" stop-color="#d6be91"/>
+      <stop offset="1" stop-color="#8a7146"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="#ffffff">
+    <circle cx="78" cy="96" r="1.7" opacity=".8"/>
+    <circle cx="430" cy="72" r="1.4" opacity=".65"/>
+    <circle cx="118" cy="404" r="1.5" opacity=".7"/>
+    <circle cx="392" cy="420" r="1.8" opacity=".75"/>
+    <circle cx="452" cy="170" r="1.2" opacity=".55"/>
+    <circle cx="62" cy="260" r="1.1" opacity=".5"/>
+    <circle cx="330" cy="104" r="1" opacity=".6"/>
+    <circle cx="210" cy="70" r="1.2" opacity=".55"/>
+    <circle cx="470" cy="300" r="1" opacity=".5"/>
+    <circle cx="150" cy="150" r="1" opacity=".45"/>
+  </g>
+  <g transform="rotate(-22 256 279)">
+    <ellipse cx="256" cy="279" rx="185" ry="47" fill="none" stroke="url(#ring)" stroke-width="17" opacity=".92"/>
+    <ellipse cx="256" cy="279" rx="152" ry="35" fill="none" stroke="#e9d5a3" stroke-width="5" opacity=".65"/>
+  </g>
+  <circle cx="256" cy="279" r="110" fill="url(#planet)"/>
+  <circle cx="256" cy="279" r="110" fill="none" stroke="#7dd3fc" stroke-width="4" opacity=".55" filter="url(#glow)"/>
+  <path d="M188 250c34-14 74-18 128-8" stroke="#e0f2fe" stroke-width="7" fill="none" opacity=".28" stroke-linecap="round"/>
+  <path d="M196 316c40 12 86 10 122-6" stroke="#1e1b4b" stroke-width="9" fill="none" opacity=".28" stroke-linecap="round"/>
+  <g filter="url(#glow)">
+    <path d="M386 124l-30 3 12 9-4 15z" fill="#fde68a"/>
+    <path d="M360 133l-40 40" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+  </g>
+</svg>

@@ -9,10 +9,20 @@ let VW = window.innerWidth, VH = window.innerHeight;
 addEventListener('resize', ()=>{ VW=window.innerWidth; VH=window.innerHeight; });
 
 /* ---------- starfield shell (directions on a sphere) ---------- */
+// Phones and tablets render a lighter sky shell by default; the adaptive
+// quality governor in main.js can thin it further at runtime.
+const LOW_POWER_DEVICE=(()=>{
+  try{
+    return !!(matchMedia && matchMedia('(pointer:coarse)').matches) ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+  }catch(e){ return false; }
+})();
+const SKY_STAR_COUNT=LOW_POWER_DEVICE?900:1500;
+const SKY_BAND_COUNT=LOW_POWER_DEVICE?420:700;
 const skyStars=[];
 (function(){
   // generic stars
-  for(let i=0;i<1500;i++){
+  for(let i=0;i<SKY_STAR_COUNT;i++){
     const u=Math.random()*2-1, th=Math.random()*TAU, s=Math.sqrt(1-u*u);
     skyStars.push({x:s*Math.cos(th), y:u, z:s*Math.sin(th),
       r:Math.random()*1.5+0.5, a:Math.random()*0.7+0.2, tw:Math.random()*TAU,
@@ -22,7 +32,7 @@ const skyStars=[];
   const n=V3.norm({x:0.35,y:1,z:0.22});
   const u=V3.norm(V3.cross(n,{x:1,y:0,z:0}));
   const v=V3.cross(n,u);
-  for(let i=0;i<700;i++){
+  for(let i=0;i<SKY_BAND_COUNT;i++){
     const th=Math.random()*TAU;
     const off=((Math.random()+Math.random()-1)*0.16);
     let d=V3.add(V3.add(V3.scale(u,Math.cos(th)), V3.scale(v,Math.sin(th))), V3.scale(n,off));
@@ -35,7 +45,7 @@ const skyStars=[];
 
 /* interstellar warp tunnel streaks */
 const tunnel=[];
-for(let i=0;i<240;i++) tunnel.push({ang:Math.random()*TAU, rad:Math.random()*900, speed:0.5+Math.random()*1.4, len:0.5+Math.random()});
+for(let i=0;i<(LOW_POWER_DEVICE?160:240);i++) tunnel.push({ang:Math.random()*TAU, rad:Math.random()*900, speed:0.5+Math.random()*1.4, len:0.5+Math.random()});
 
 /* ---------- colour helpers ---------- */
 function shadeColor(hex, amt){ // amt -1..1
@@ -559,7 +569,7 @@ function drawDestMarkers(now){
     // labels: only when toggled on — except the destination being warped toward, always labelled
     if(G.destNames || targeted){
       const nm=dest.name.split('—')[0].trim();
-      ctx.font='700 11.5px system-ui, sans-serif';
+      ctx.font=`700 ${isTouchUI()?12.5:11.5}px system-ui, sans-serif`;
       const lyTxt=dest.ly===0?'home':fmtLy(dest.ly);
       const remTxt=fmtLy(manualWarpRemainingLy(dest.ly, prog));
       const lyOff=Math.max(16,rr2+12);
@@ -1030,7 +1040,7 @@ function render(now){
     const show = G.selected===b || G.autopilot===b || rec.r>3.2 || dShip<650 || (b.kind==='star'&&cam.dist<4200);
     if(!show) continue;
     const discovered = b.kind==='planet' && isDiscovered(b);
-    ctx.font='700 11px system-ui, sans-serif';
+    ctx.font=`700 ${isTouchUI()?12.5:11}px system-ui, sans-serif`;
     const ly=rec.y-rec.r-9;
     ctx.fillStyle='rgba(0,0,0,.55)';
     ctx.fillText(b.name, rec.x+1, ly+1);
@@ -1044,7 +1054,7 @@ function render(now){
   }
   if(shipCentre){
     const shipLabel=G.shipName||'SSV Aurora';
-    ctx.font='800 11px system-ui, sans-serif';
+    ctx.font=`800 ${isTouchUI()?12.5:11}px system-ui, sans-serif`;
     ctx.fillStyle='rgba(0,0,0,.55)';
     ctx.fillText(shipLabel, shipCentre.x+1, shipCentre.y-22);
     ctx.fillStyle= ship.warp>1.5?'#7dd3fc':'#fde68a';

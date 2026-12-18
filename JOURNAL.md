@@ -3,6 +3,47 @@
 This journal is intentionally tracked in Git (not gitignored) so progress is
 saved with every push.
 
+## Session 2026-12-16 — `Mobile` branch: touch cockpit & PWA
+
+### Goal
+Make Stellar Voyage genuinely playable on phones and tablets without changing
+the desktop experience: analogue touch flight, bottom-sheet panels, a
+phone-first galaxy picker, safe-area/fullscreen/wake-lock support and an
+installable PWA.
+
+### What changed
+- **Touch detection** (`setTouchUI`/`isTouchUI`, `html.touch`) gated at boot
+  from coarse-pointer + small-screen + mobile UA, so desktops keep the classic
+  cockpit and a touch laptop still works with mouse/keyboard.
+- **Flight**: virtual joystick with dead-zone and analogue thrust
+  (forward/back + strafe), ▲/▼ climb & dive holds, hold-to-brake, all merged
+  into `readThrustVector()` / `isBraking()` with the keyboard controls.
+- **Camera**: one finger orbits; two fingers pinch-zoom; taps get a larger
+  hit radius on touch; 9px drag dead-zone avoids accidental orbits.
+- **Cockpit HUD**: compact top bar with Settings / Logbook / Hangar, a
+  mini nearest-body + mission-clock readout, and a six-button action pad
+  (Brake, Course, Cam, Info, Mission, Map).
+- **Panels**: mission and inspector became scrollable bottom sheets with ✕
+  buttons and a scrim; selecting a world slides up the inspector.
+- **Galaxy map**: full-screen mobile layout, canvas rendered at phone
+  resolution, labels limited to the local neighbourhood + selection, tap hit
+  radius widened, and a search-by-dropdown listing all 234 destinations.
+- **Modals**: logbook, settings, hangar and help are full-screen on touch with
+  single-column world/achievement lists, 16px inputs (no iOS zoom) and
+  landscape/safe-area rules; the old "use a laptop" wall was replaced with a
+  first-run touch tutorial that can be reopened from Settings.
+- **Display**: Fullscreen, Lock landscape and Keep screen awake settings;
+  wake lock re-acquired on visibility change and first gesture; haptics on
+  scan/discovery/arrival/warp/course.
+- **Performance**: DPR capped at 1.5 on touch, lighter sky shell and warp
+  tunnel, conservative quality stride on mobile.
+- **PWA**: `manifest.webmanifest` + SVG/192/512/apple-touch icons, theme
+  colour, `viewport-fit=cover`, safe-area insets, 100dvh.
+- **Tests**: 3 new tests (touch flag, wake-lock persistence, manifest/touch
+  assets/CSS) — 14 passing; Playwright phone portrait/landscape and desktop
+  smoke runs with zero console errors.
+
+
 ## Session 2026-12-15
 
 ### Goal
