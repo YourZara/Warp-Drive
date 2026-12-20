@@ -11,25 +11,53 @@ addEventListener('resize', ()=>{ VW=window.innerWidth; VH=window.innerHeight; })
 /* ---------- starfield shell (directions on a sphere) ---------- */
 const skyStars=[];
 (function(){
-  // generic stars
-  for(let i=0;i<1500;i++){
+  // distant dim stars (background layer)
+  for(let i=0;i<900;i++){
     const u=Math.random()*2-1, th=Math.random()*TAU, s=Math.sqrt(1-u*u);
     skyStars.push({x:s*Math.cos(th), y:u, z:s*Math.sin(th),
-      r:Math.random()*1.5+0.5, a:Math.random()*0.7+0.2, tw:Math.random()*TAU,
-      tint:Math.random()<0.12?'#ffd9a0':(Math.random()<0.2?'#a8c8ff':'#ffffff')});
+      r:Math.random()*0.9+0.3, a:Math.random()*0.35+0.1, tw:Math.random()*TAU,
+      layer:0,
+      tint:Math.random()<0.08?'#ffd9a0':(Math.random()<0.15?'#a8c8ff':'#dbe6ff')});
   }
-  // milky-way band: points concentrated near a tilted great circle
+  // bright foreground stars
+  for(let i=0;i<400;i++){
+    const u=Math.random()*2-1, th=Math.random()*TAU, s=Math.sqrt(1-u*u);
+    skyStars.push({x:s*Math.cos(th), y:u, z:s*Math.sin(th),
+      r:Math.random()*1.8+0.7, a:Math.random()*0.7+0.25, tw:Math.random()*TAU,
+      layer:1,
+      tint:Math.random()<0.12?'#ffd9a0':(Math.random()<0.22?'#b8d4ff':'#ffffff')});
+  }
+  // rare colorful giants
+  for(let i=0;i<60;i++){
+    const u=Math.random()*2-1, th=Math.random()*TAU, s=Math.sqrt(1-u*u);
+    skyStars.push({x:s*Math.cos(th), y:u, z:s*Math.sin(th),
+      r:Math.random()*2.2+1.2, a:Math.random()*0.5+0.3, tw:Math.random()*TAU,
+      layer:2,
+      tint:Math.random()<0.35?'#ffb36b':(Math.random()<0.5?'#a8e6ff':'#ff8fab')});
+  }
+  // milky-way band: dense points concentrated near a tilted great circle
   const n=V3.norm({x:0.35,y:1,z:0.22});
   const u=V3.norm(V3.cross(n,{x:1,y:0,z:0}));
   const v=V3.cross(n,u);
-  for(let i=0;i<700;i++){
+  for(let i=0;i>0-1400;i--){
     const th=Math.random()*TAU;
-    const off=((Math.random()+Math.random()-1)*0.16);
+    const off=((Math.random()+Math.random()-1)*0.14);
     let d=V3.add(V3.add(V3.scale(u,Math.cos(th)), V3.scale(v,Math.sin(th))), V3.scale(n,off));
     d=V3.norm(d);
-    skyStars.push({x:d.x,y:d.y,z:d.z, r:Math.random()*1.1+0.4,
-      a:Math.random()*0.5+0.12, tw:Math.random()*TAU,
-      tint:Math.random()<0.25?'#cfe0ff':'#ffffff'});
+    skyStars.push({x:d.x,y:d.y,z:d.z, r:Math.random()*1.0+0.35,
+      a:Math.random()*0.45+0.08, tw:Math.random()*TAU,
+      layer:1,
+      tint:Math.random()<0.30?'#cfe0ff':'#e8eefc'});
+  }
+  // galactic core direction glow points (toward Sagittarius A* region)
+  for(let i=0;i<200;i++){
+    const th=Math.random()*TAU;
+    const dmag=0.85+Math.random()*0.25;
+    const d=V3.norm({x:Math.cos(th)*dmag, y:(Math.random()-0.5)*0.25, z:Math.sin(th)*dmag});
+    skyStars.push({x:d.x,y:d.y,z:d.z, r:Math.random()*1.3+0.5,
+      a:Math.random()*0.6+0.2, tw:Math.random()*TAU,
+      layer:2,
+      tint:'#ffd9a0'});
   }
 })();
 
@@ -100,25 +128,35 @@ function drawPlanetSphere(p, pr, now){
 
   // base terminator gradient (light side -> dark side)
   const g=ctx.createLinearGradient(pr.x+lx*rPx, pr.y+ly*rPx, pr.x-lx*rPx*1.15, pr.y-ly*rPx*1.15);
-  g.addColorStop(0, shadeColor(p.color,0.5));
-  g.addColorStop(0.42, p.color);
+  g.addColorStop(0, shadeColor(p.color,0.45));
+  g.addColorStop(0.40, p.color);
+  g.addColorStop(0.62, shadeColor(p.color,-0.25));
   g.addColorStop(1, p.dark);
   ctx.fillStyle=g; ctx.fillRect(pr.x-rPx, pr.y-rPx, rPx*2, rPx*2);
+
+  // specular highlight on the star-facing limb
+  const spec=ctx.createRadialGradient(pr.x+lx*rPx*0.25, pr.y+ly*rPx*0.25, rPx*0.02, pr.x+lx*rPx*0.25, pr.y+ly*rPx*0.25, rPx*0.55);
+  spec.addColorStop(0,'rgba(255,255,255,.55)');
+  spec.addColorStop(0.45,'rgba(255,255,255,0)');
+  spec.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=spec; ctx.fillRect(pr.x-rPx,pr.y-rPx,rPx*2,rPx*2);
 
   // surface features in the planet's tilted frame
   ctx.save();
   ctx.translate(pr.x,pr.y); ctx.rotate(p.tilt||0);
   const big = rPx>7;
   if(p.bands){
-    const bands=['rgba(255,255,255,.20)','rgba(0,0,0,.13)','rgba(255,240,210,.16)','rgba(0,0,0,.10)','rgba(255,255,255,.12)','rgba(0,0,0,.15)'];
+    const bands=['rgba(255,255,255,.22)','rgba(0,0,0,.16)','rgba(255,240,210,.18)','rgba(0,0,0,.12)','rgba(255,255,255,.14)','rgba(0,0,0,.18)'];
     const bh=(rPx*2)/bands.length;
     bands.forEach((c,i)=>{ ctx.fillStyle=c; ctx.fillRect(-rPx*1.05, -rPx+bh*i, rPx*2.1, bh); });
     if(p.name==='Jupiter'){
       const sx=Math.sin(p.rot*0.7)*rPx*0.45;
-      ctx.fillStyle='#d95f43';
+      ctx.fillStyle='#c95a3d';
       ctx.beginPath(); ctx.ellipse(sx, rPx*0.32, rPx*0.30, rPx*0.16, 0, 0, TAU); ctx.fill();
       ctx.fillStyle='#e8836a';
       ctx.beginPath(); ctx.ellipse(sx, rPx*0.32, rPx*0.17, rPx*0.08, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle='#d4a876';
+      ctx.beginPath(); ctx.ellipse(sx+3, rPx*0.28, rPx*0.12, rPx*0.06, 0, 0, TAU); ctx.fill();
     }
   }
   if(big){
@@ -130,67 +168,96 @@ function drawPlanetSphere(p, pr, now){
       const sy=spot.lat*rPx;
       const sr=spot.size*rPx*(0.7+0.3*cosL);
       if(p.feature==='earth'){
-        ctx.fillStyle='rgba(56,168,92,.88)';
+        ctx.fillStyle='rgba(44,158,82,.90)';
         ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
         ctx.beginPath(); ctx.arc(sx+sr*0.7,sy+sr*0.3,sr*0.55,0,TAU); ctx.fill();
+        ctx.fillStyle='rgba(235,235,240,.5)';
+        ctx.beginPath(); ctx.arc(sx+sr*0.2,sy-sr*0.2,sr*0.42,0,TAU); ctx.fill();
       } else if(p.feature==='earthlike'){
-        ctx.fillStyle=spot.dark?'rgba(46,110,70,.55)':'rgba(190,170,120,.4)';
+        ctx.fillStyle=spot.dark?'rgba(46,110,70,.55)':'rgba(190,170,120,.42)';
         ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
       } else if(p.feature==='venus'){
-        ctx.strokeStyle='rgba(255,240,200,.4)'; ctx.lineWidth=Math.max(1,sr*0.4);
-        ctx.beginPath(); ctx.arc(0,sy,rPx*0.85,0.4,2.4); ctx.stroke();
+        ctx.strokeStyle='rgba(255,240,200,.45)'; ctx.lineWidth=Math.max(1,sr*0.4);
+        ctx.beginPath(); ctx.arc(0,sy,rPx*0.88,0.4,2.4); ctx.stroke();
+        ctx.strokeStyle='rgba(255,220,160,.25)'; ctx.lineWidth=Math.max(0.6,sr*0.25);
+        ctx.beginPath(); ctx.arc(0,sy*0.5,rPx*0.7,0.2,2.6); ctx.stroke();
       } else if(p.feature==='neptune'||p.feature==='ice'){
-        ctx.fillStyle=spot.dark?'rgba(8,16,70,.45)':'rgba(255,255,255,.5)';
+        ctx.fillStyle=spot.dark?'rgba(10,20,90,.5)':'rgba(235,245,255,.55)';
         ctx.beginPath(); ctx.ellipse(sx,sy,sr*1.4,sr*0.5,0.3,0,TAU); ctx.fill();
       } else if(p.feature==='lava'){
-        // glowing magma pools and dark cooled crust plates
-        ctx.fillStyle=spot.dark?'rgba(60,14,4,.55)':'rgba(255,196,84,.72)';
-        ctx.shadowColor='#ff7a1a'; ctx.shadowBlur=big?8:0;
+        ctx.fillStyle=spot.dark?'rgba(70,16,4,.6)':'rgba(255,200,90,.78)';
+        ctx.shadowColor='#ff8a2a'; ctx.shadowBlur=big?10:0;
         ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
         ctx.shadowBlur=0;
         if(!spot.dark){
-          ctx.fillStyle='rgba(255,244,200,.75)';
-          ctx.beginPath(); ctx.arc(sx-sr*0.15,sy-sr*0.15,sr*0.34,0,TAU); ctx.fill();
+          ctx.fillStyle='rgba(255,248,220,.8)';
+          ctx.beginPath(); ctx.arc(sx-sr*0.15,sy-sr*0.15,sr*0.36,0,TAU); ctx.fill();
         }
       } else { // rocky / mercury / mars craters & patches
-        ctx.fillStyle=spot.dark?'rgba(0,0,0,.20)':'rgba(255,255,255,.13)';
+        ctx.fillStyle=spot.dark?'rgba(0,0,0,.22)':'rgba(255,255,255,.15)';
         ctx.beginPath(); ctx.arc(sx,sy,sr,0,TAU); ctx.fill();
         if(p.feature==='mercury'||p.feature==='rocky'){
-          ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.lineWidth=Math.max(0.7,sr*0.16);
+          ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=Math.max(0.7,sr*0.16);
           ctx.beginPath(); ctx.arc(sx,sy,sr,Math.PI*1.1,Math.PI*1.8); ctx.stroke();
         }
       }
     }
     if(p.feature==='earth'||p.feature==='earthlike'){
-      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.fillStyle='rgba(255,255,255,.92)';
       ctx.beginPath(); ctx.ellipse(0,-rPx*0.9,rPx*0.4,rPx*0.17,0,0,TAU); ctx.fill();
       ctx.beginPath(); ctx.ellipse(0,rPx*0.92,rPx*0.33,rPx*0.14,0,0,TAU); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.ellipse(rPx*0.35,-rPx*0.45,rPx*0.28,rPx*0.12,0,0,TAU); ctx.fill();
     }
     if(p.feature==='mars'){
-      ctx.fillStyle='rgba(255,255,255,.85)';
+      ctx.fillStyle='rgba(255,255,255,.88)';
       ctx.beginPath(); ctx.ellipse(0,-rPx*0.93,rPx*0.3,rPx*0.13,0,0,TAU); ctx.fill();
     }
     if(p.feature==='earth'){
-      ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=Math.max(0.8,rPx*0.07);
+      ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=Math.max(0.8,rPx*0.07);
       for(let i=-1;i<2;i++){ ctx.beginPath(); ctx.arc(0,i*rPx*0.38,rPx*0.9,0.5,2.1); ctx.stroke(); }
     }
   }
   ctx.restore(); // tilt frame
 
-  // night-side shading
+  // night-side shading + city lights for discovered Earth-like worlds
+  const discovered = p.systemId && isDiscovered(p);
   const sh=ctx.createLinearGradient(pr.x+lx*rPx*0.9, pr.y+ly*rPx*0.9, pr.x-lx*rPx*0.35, pr.y-ly*rPx*0.35);
-  sh.addColorStop(0.52,'rgba(0,0,8,0)');
-  sh.addColorStop(1,'rgba(0,0,10,.5)');
+  sh.addColorStop(0.48,'rgba(0,0,8,0)');
+  sh.addColorStop(1,'rgba(0,0,12,.55)');
   ctx.fillStyle=sh; ctx.fillRect(pr.x-rPx,pr.y-rPx,rPx*2,rPx*2);
-  ctx.restore();
+
+  // city lights on the night side of discovered habitable worlds
+  if(discovered && (p.feature==='earth'||p.feature==='earthlike')){
+    ctx.save();
+    ctx.translate(pr.x,pr.y); ctx.rotate(p.tilt||0);
+    for(const spot of p.spots){
+      const lon=spot.lon+p.rot;
+      const cosL=Math.cos(lon);
+      if(cosL>=-0.05) continue; // only night side
+      const sx=Math.sin(lon)*rPx*0.92;
+      const sy=spot.lat*rPx;
+      const sr=spot.size*rPx*(0.6+0.4*Math.abs(cosL));
+      ctx.fillStyle=`rgba(255,220,140,${0.4+Math.random()*0.3})`;
+      ctx.beginPath(); ctx.arc(sx,sy,sr*0.7,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // subsurface scattering on terminator
+  const ss=ctx.createRadialGradient(pr.x,pr.y,rPx*0.55,pr.x,pr.y,rPx*1.0);
+  ss.addColorStop(0,'rgba(0,0,0,0)');
+  ss.addColorStop(0.55,'rgba(0,0,0,0)');
+  ss.addColorStop(1,'rgba(180,220,255,.12)');
+  ctx.fillStyle=ss; ctx.beginPath(); ctx.arc(pr.x,pr.y,rPx*1.0,0,TAU); ctx.fill();
 
   // atmosphere rim
   ctx.save();
-  const rim=ctx.createRadialGradient(pr.x,pr.y,rPx*0.82,pr.x,pr.y,rPx*1.06);
+  const rim=ctx.createRadialGradient(pr.x,pr.y,rPx*0.85,pr.x,pr.y,rPx*1.12);
   rim.addColorStop(0,'rgba(0,0,0,0)');
-  rim.addColorStop(1, shadeColor(p.color,0.15).replace('rgb','rgba').replace(')',',0.28)'));
+  rim.addColorStop(1, shadeColor(p.color,0.2).replace('rgb','rgba').replace(')',',0.32)'));
   ctx.fillStyle=rim;
-  ctx.beginPath(); ctx.arc(pr.x,pr.y,rPx*1.06,0,TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rPx*1.12,0,TAU); ctx.fill();
   ctx.restore();
 }
 
@@ -230,52 +297,82 @@ function drawStarBody(s, pr, now){
   const rPx=Math.max(pr.r,2);
   const pulse=1+Math.sin(now*0.002+s.phase*3)*0.02;
   const R=rPx*pulse;
+  const tempCol = s.color||'#ffffff';
+
   if(s.blackHole){
-    // ambient glow from the infalling disk
-    const halo=ctx.createRadialGradient(pr.x,pr.y,R*0.6,pr.x,pr.y,R*3.4);
-    halo.addColorStop(0,'rgba(255,150,60,.30)');
-    halo.addColorStop(0.5,'rgba(255,100,30,.10)');
+    // accretion glow ambient — hotter inner, cooler outer
+    const halo=ctx.createRadialGradient(pr.x,pr.y,R*0.4,pr.x,pr.y,R*4.2);
+    halo.addColorStop(0,'rgba(255,180,90,.35)');
+    halo.addColorStop(0.25,'rgba(255,120,40,.18)');
+    halo.addColorStop(0.55,'rgba(255,70,20,.08)');
     halo.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=halo;
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*3.4,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*4.2,0,TAU); ctx.fill();
     // the event horizon: a perfect black disc
-    ctx.fillStyle='#000000';
+    ctx.fillStyle='#020205';
     ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
-    // photon ring
-    ctx.strokeStyle='#ffd9a0'; ctx.lineWidth=Math.max(1.5,R*0.14);
-    ctx.shadowColor='#ff9a3d'; ctx.shadowBlur=18;
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.08,0,TAU); ctx.stroke();
+    // inner photon ring — bright blue-white
+    ctx.strokeStyle='rgba(200,230,255,.9)'; ctx.lineWidth=Math.max(1.5,R*0.12);
+    ctx.shadowColor='#6fa8ff'; ctx.shadowBlur=20;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.06,0,TAU); ctx.stroke();
     ctx.shadowBlur=0;
-    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=Math.max(0.8,R*0.05);
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.18,0,TAU); ctx.stroke();
+    // outer lensed ring — amber/orange
+    ctx.strokeStyle='rgba(255,170,80,.65)'; ctx.lineWidth=Math.max(0.8,R*0.06);
+    ctx.shadowColor='#ff9a3d'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.22,0,TAU); ctx.stroke();
+    ctx.shadowBlur=0;
     return;
   }
   if(s.pulsar){
-    // neutron star: tiny brilliant core with a tight blue-white halo
-    const halo=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*5.5);
-    halo.addColorStop(0,'rgba(255,255,255,.95)');
-    halo.addColorStop(0.12,'rgba(190,230,255,.75)');
-    halo.addColorStop(0.35,'rgba(120,180,255,.25)');
-    halo.addColorStop(1,'rgba(80,140,255,0)');
+    // neutron star: tiny brilliant core with tight blue-white halo and rotation beam hint
+    const halo=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*6);
+    halo.addColorStop(0,'rgba(255,255,255,.98)');
+    halo.addColorStop(0.15,'rgba(200,235,255,.8)');
+    halo.addColorStop(0.4,'rgba(140,200,255,.35)');
+    halo.addColorStop(1,'rgba(90,150,255,0)');
     ctx.fillStyle=halo;
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*5.5,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,R*6,0,TAU); ctx.fill();
     ctx.fillStyle='#ffffff';
-    ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(1.6,R*0.62),0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(1.8,R*0.65),0,TAU); ctx.fill();
     return;
   }
-  const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,R*4.4);
-  g.addColorStop(0, s.color);
-  g.addColorStop(0.16, s.glow+'cc');
-  g.addColorStop(0.38, s.glow+'55');
+
+  // Determine star color temperature for corona tint
+  let coronaCol = s.glow||tempCol;
+  // Main sequence / giant stars get a coronal aura scaled by size
+  const coronaR = R*(2.6 + Math.log10(Math.max(rPx/8,1))*1.2);
+  const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,coronaR);
+  g.addColorStop(0, tempCol);
+  g.addColorStop(0.14, coronaCol+'aa');
+  g.addColorStop(0.32, coronaCol+'44');
+  g.addColorStop(0.55, coronaCol+'11');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle=g;
-  ctx.beginPath(); ctx.arc(pr.x,pr.y,R*4.4,0,TAU); ctx.fill();
-  const sg=ctx.createRadialGradient(pr.x-R*0.3,pr.y-R*0.3,R*0.1,pr.x,pr.y,R);
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,coronaR,0,TAU); ctx.fill();
+
+  // occasional solar flare / prominence on the limb
+  if(s.flarePhase===undefined) s.flarePhase=Math.random()*TAU;
+  s.flarePhase += 0.015*(1+s.phase);
+  const flareAmp = Math.sin(s.flarePhase)*0.5+0.5;
+  if(flareAmp>0.82 && R>4){
+    const fx = pr.x + Math.cos(now*0.003+s.phase)*R*0.9;
+    const fy = pr.y + Math.sin(now*0.003+s.phase)*R*0.9;
+    const fg=ctx.createRadialGradient(fx,fy,0,fx,fy,R*0.7);
+    fg.addColorStop(0,'rgba(255,240,180,.9)');
+    fg.addColorStop(0.5,'rgba(255,180,80,.35)');
+    fg.addColorStop(1,'rgba(255,120,40,0)');
+    ctx.fillStyle=fg;
+    ctx.beginPath(); ctx.arc(fx,fy,R*0.7,0,TAU); ctx.fill();
+  }
+
+  // stellar disk with limb darkening
+  const sg=ctx.createRadialGradient(pr.x-R*0.25,pr.y-R*0.25,R*0.08,pr.x,pr.y,R);
   sg.addColorStop(0,'#ffffff');
-  sg.addColorStop(0.35,s.color);
-  sg.addColorStop(1,shadeColor(s.color,-0.35));
+  sg.addColorStop(0.30, tempCol);
+  sg.addColorStop(0.72, shadeColor(tempCol,-0.25));
+  sg.addColorStop(1, shadeColor(tempCol,-0.5));
   ctx.fillStyle=sg;
-  ctx.shadowColor=s.glow; ctx.shadowBlur=26;
+  ctx.shadowColor=s.glow||tempCol; ctx.shadowBlur=R>2?24:14;
   ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
   ctx.shadowBlur=0;
 }
@@ -290,15 +387,33 @@ function drawSiteExtras(now){
   if(sys.gasClouds){
     ctx.save();
     ctx.globalCompositeOperation='lighter';
+    // first pass: soft outer glow layers
+    for(let gi=0;gi<sys.gasClouds.length;gi+=G.perf.stride){ const c=sys.gasClouds[gi];
+      const pr=project({x:c.x,y:c.y,z:c.z});
+      if(!pr || pr.x<-400 || pr.x>VW+400 || pr.y<-400 || pr.y>VH+400) continue;
+      const rr=clamp(c.r*pr.s*1.6, 20, 520);
+      const g=ctx.createRadialGradient(pr.x,pr.y,rr*0.35,pr.x,pr.y,rr);
+      g.addColorStop(0,`rgba(${c.col},${c.a*0.35})`);
+      g.addColorStop(0.55,`rgba(${c.col},${c.a*0.12})`);
+      g.addColorStop(1,`rgba(${c.col},0)`);
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.fill();
+    }
+    // second pass: denser cores with slight elongation (filament hint)
     for(let gi=0;gi<sys.gasClouds.length;gi+=G.perf.stride){ const c=sys.gasClouds[gi];
       const pr=project({x:c.x,y:c.y,z:c.z});
       if(!pr || pr.x<-360 || pr.x>VW+360 || pr.y<-360 || pr.y>VH+360) continue;
       const rr=clamp(c.r*pr.s, 10, 340);
-      const g=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,rr);
+      ctx.save();
+      ctx.translate(pr.x,pr.y);
+      ctx.rotate(c.rot||(gi*0.13));
+      const g=ctx.createRadialGradient(0,0,rr*0.25,0,0,rr);
       g.addColorStop(0,`rgba(${c.col},${c.a})`);
+      g.addColorStop(0.45,`rgba(${c.col},${c.a*0.4})`);
       g.addColorStop(1,`rgba(${c.col},0)`);
       ctx.fillStyle=g;
-      ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,0,rr*1.15,rr*0.75,0,0,TAU); ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }
