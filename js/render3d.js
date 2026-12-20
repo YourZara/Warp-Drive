@@ -226,6 +226,7 @@ function drawPlanetSphere(p, pr, now){
   sh.addColorStop(0.48,'rgba(0,0,8,0)');
   sh.addColorStop(1,'rgba(0,0,12,.55)');
   ctx.fillStyle=sh; ctx.fillRect(pr.x-rPx,pr.y-rPx,rPx*2,rPx*2);
+  ctx.restore(); // release the clip set at the top of drawPlanetSphere
 
   // city lights on the night side of discovered habitable worlds
   if(discovered && (p.feature==='earth'||p.feature==='earthlike')){
