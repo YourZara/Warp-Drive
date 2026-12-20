@@ -2934,4 +2934,11 @@ SYSTEMS.forEach(sys=>{
         y:(_rand(holder)-0.5)*8, shade:0.45+_rand(holder)*0.55});
     }
   }
+
+  // REAL galaxy position (continuous space, used for travel): effDist = 5000*ly^0.6
+  // Sol sits at (0,0,0); every other system/site is placed at its true
+  // light-year distance in its sky direction so the ship can fly between them.
+  const eff = 5000*Math.pow(Math.max(sys.ly,0.5),0.6);
+  const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
+  sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
 });

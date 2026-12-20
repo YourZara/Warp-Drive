@@ -709,6 +709,49 @@ function drawGalaxy(now){
     g.strokeStyle='rgba(125,211,252,.13)';
     g.beginPath(); g.moveTo(cp.x,cp.y); g.lineTo(p.x,p.y); g.stroke();
   }
+  // ---- live ship position in galaxy space (projected onto log-scaled map) ----
+  const sp=G.ship.galaxyPos;
+  let shipMapX=null, shipMapY=null;
+  if(sp){
+    const r=Math.hypot(sp.x, sp.z);
+    if(r>0.001){
+      const lyEq=Math.pow(r/5000, 1/0.6);
+      const gm=15+34*Math.log10(1+lyEq);
+      const dx=sp.x/r, dz=sp.z/r;
+      shipMapX=cx+dx*gm*scale; shipMapY=cy+dz*gm*scale;
+    } else {
+      shipMapX=cx; shipMapY=cy;
+    }
+  }
+  if(shipMapX!=null){
+    // route line from current system to ship (when travelling)
+    if(G.mode==='travel' && G.travel){
+      const dest=getSystem(G.travel.toId);
+      const dp=dest?dest.galaxyPos:null;
+      if(dp){
+        const dr=Math.hypot(dp.x, dp.z);
+        let dmx=null, dmy=null;
+        if(dr>0.001){
+          const dly=Math.pow(dr/5000, 1/0.6);
+          const dgm=15+34*Math.log10(1+dly);
+          dmx=cx+(dp.x/dr)*dgm*scale; dmy=cy+(dp.z/dr)*dgm*scale;
+        } else { dmx=cx; dmy=cy; }
+        g.strokeStyle='rgba(251,191,36,.5)'; g.setLineDash([5,5]); g.lineWidth=1.4;
+        g.beginPath(); g.moveTo(shipMapX, shipMapY); g.lineTo(dmx, dmy); g.stroke(); g.setLineDash([]);
+      }
+    }
+    // ship dot
+    g.save();
+    g.translate(shipMapX, shipMapY);
+    g.rotate(now*0.002);
+    g.fillStyle='#7dd3fc';
+    g.beginPath(); g.moveTo(0,-7); g.lineTo(5,3); g.lineTo(2,1); g.lineTo(-2,1); g.lineTo(-5,3); g.closePath(); g.fill();
+    g.strokeStyle='#ffffff'; g.lineWidth=1.2;
+    g.beginPath(); g.arc(0,0,9,0,TAU); g.stroke();
+    g.restore();
+    g.fillStyle='#7dd3fc'; g.font='700 11px system-ui'; g.textAlign='center';
+    g.fillText('YOUR SHIP', shipMapX, shipMapY-14);
+  }
   // systems & major sites (markers first, then cooperative labels)
   const dests=allDestinations(), labels=[], labelBoxes=[];
   for(const sys of dests){
@@ -947,16 +990,34 @@ function syncSettingsUI(){
 function updateTravelBar(){
   const wrap=$('travelWrap'); if(!wrap) return;
   if(G.mode==='travel' && G.travel){
+    const dest=getSystem(G.travel.toId);
+    const dp=dest?dest.galaxyPos:null;
+    const sp=G.ship.galaxyPos;
+    let pct=0, remTxt=G.travel.ly+' ly';
+    if(dp){
+      const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
+      const effD=effDist(dest.ly||0);
+      pct=clamp((effD-distRem)/effD*100,0,100);
+      const remLy=distRem>0 ? Math.pow(distRem/5000, 1/0.6) : 0;
+      remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+    }
     wrap.classList.add('show');
-    const pct=clamp(G.travel.t/G.travel.dur*100,0,100);
     $('travelFill').style.width=pct+'%';
-    $('travelText').textContent=`🌀 Interstellar warp → ${G.travel.toName} · ${G.travel.ly} ly · ${Math.round(pct)}%`;
+    $('travelText').textContent=`🌀 Interstellar warp → ${G.travel.toName} · ≈${remTxt} to go · ${Math.round(pct)}% · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}`;
   } else if(G.manualWarp){
     wrap.classList.add('show');
     const dest=getSystem(G.manualWarp.id);
     const mw=G.manualWarp;
-    const pct=clamp(mw.pct*100,0,100);
-    const remTxt=fmtLy(manualWarpRemainingLy(dest?dest.ly:0, mw.pct));
+    const dp=dest?dest.galaxyPos:null;
+    const sp=G.ship.galaxyPos;
+    let pct=0, remTxt=dest?dest.ly+' ly':'';
+    if(dp){
+      const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
+      const effD=effDist(dest.ly||0);
+      pct=clamp((effD-distRem)/effD*100,0,100);
+      const remLy=distRem>0 ? Math.pow(distRem/5000, 1/0.6) : 0;
+      remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+    }
     const stateTxt=mw.state==='paused'?' · ⏸ progress held':(mw.state==='offcourse'?' · ⚠ off-course':' — keep heading at the star');
     $('travelFill').style.width=pct+'%';
     $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}${stateTxt}`;

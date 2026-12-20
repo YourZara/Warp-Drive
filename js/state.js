@@ -46,6 +46,8 @@ const G = {
     pos:V3.make(0,0,0), vel:V3.make(0,0,0),
     heading:V3.make(0,0,-1),   // direction the nose points
     warp:1, thrusting:false, trail:[], trailTimer:0,
+    galaxyPos:V3.make(0,0,0),  // continuous position in interstellar space
+    galaxyVel:V3.make(0,0,0),
   },
   travel:null,                 // {toSys, fromId, t, dur, name}
   screenBodies:[],             // filled by renderer each frame
@@ -132,6 +134,25 @@ function destDirection(dest){
 
 function saveProgress(){
   try{ localStorage.setItem(G.storageKey, JSON.stringify([...G.discovered])); }catch(e){}
+}
+
+/* ---------- continuous-galaxy travel helpers ---------- */
+// Effective interstellar distance (world units) derived from light-years.
+// Matches the manual-warp compression so travel time = distance / warp speed.
+function effDist(ly){ return 5000*Math.pow(Math.max(ly,0.5),0.6); }
+// Galaxy-space distance from current system to a destination
+function galaxyDistTo(dest){
+  const cur=G.system; if(!cur || !dest) return 0;
+  const cp=cur.galaxyPos||{x:0,y:0,z:0}, dp=dest.galaxyPos||{x:0,y:0,z:0};
+  return Math.hypot(dp.x-cp.x, dp.y-cp.y, dp.z-cp.z);
+}
+/* direction in galaxy space from current position toward a destination */
+function galaxyDirection(dest){
+  const cur=G.system; if(!dest || !cur) return null;
+  const cp=cur.galaxyPos||{x:0,y:0,z:0}, dp=dest.galaxyPos||{x:0,y:0,z:0};
+  const v={x:dp.x-cp.x, y:dp.y-cp.y, z:dp.z-cp.z};
+  const l=V3.len(v); if(l<0.001) return null;
+  return V3.norm(v);
 }
 function loadProgress(){
   try{

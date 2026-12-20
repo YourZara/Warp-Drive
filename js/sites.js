@@ -1839,3 +1839,10 @@ SITES.forEach(sys=>{
     ];
   }
 });
+
+// REAL galaxy position for sites (continuous space, matches data.js scale)
+SITES.forEach(sys=>{
+  const eff = 5000*Math.pow(Math.max(sys.ly,0.5),0.6);
+  const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
+  sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
+});

@@ -495,9 +495,9 @@ function drawDestMarkers(now){
   ctx.textAlign='center';
   for(const dest of allDestinations()){
     if(dest.id===G.systemId) continue;
-    const dir=destDirection(dest);
+    const dir=galaxyDirection(dest);
     if(!dir) continue;
-    const far={x:ship.pos.x+dir.x*5200, y:ship.pos.y+dir.y*5200, z:ship.pos.z+dir.z*5200};
+    const far={x:ship.galaxyPos.x+dir.x*5200, y:ship.galaxyPos.y+dir.y*5200, z:ship.galaxyPos.z+dir.z*5200};
     const pr=project(far);
     // Only mark destinations that are actually in front of the camera. Anything
     // behind it (project() === null) or well outside the viewport is skipped, so
