@@ -1139,8 +1139,13 @@ function render(now){
 
   /* labels */
   ctx.textAlign='center';
+  const labeledBodies=new Set();
   for(const rec of G.screenBodies){
     const b=rec.body;
+    // Guard against the same body being registered more than once in
+    // G.screenBodies, which would draw its label twice (a stray duplicate).
+    if(labeledBodies.has(b)) continue;
+    labeledBodies.add(b);
     if(rec.x<-80||rec.x>VW+80||rec.y<-60||rec.y>VH+40) continue;
     const dShip=V3.len(V3.sub(bodyPos(b), ship.pos));
     const show = G.selected===b || G.autopilot===b || rec.r>3.2 || dShip<650 || (b.kind==='star'&&cam.dist<4200);
