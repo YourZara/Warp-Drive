@@ -108,7 +108,7 @@ function project(p){
   const cam=G.cam;
   const dx=p.x-cam.pos.x, dy=p.y-cam.pos.y, dz=p.z-cam.pos.z;
   const depth=dx*cam.fwd.x + dy*cam.fwd.y + dz*cam.fwd.z;
-  if(depth<2) return null;
+  if(depth<0.000001) return null;
   const x=dx*cam.right.x + dy*cam.right.y + dz*cam.right.z;
   const y=dx*cam.up.x + dy*cam.up.y + dz*cam.up.z;
   const s=_focal/depth;
@@ -1025,14 +1025,16 @@ function render(now){
   const drawables=[];
   for(const s of sys.stars){
     const pr=project({x:s.x,y:s.y,z:s.z}); if(!pr) continue;
-    pr.r=s.size*pr.s;
+    const baseR = (s.rAU || (s.size||20)*0.0015);
+    pr.r = Math.max(baseR*pr.s, (s.size||20)*0.15*pr.s*0.01); // AU->screen
+    pr.r = clamp(pr.r, 1.5, 260);
     s._proj=pr;
     const rec={body:s, x:pr.x,y:pr.y,r:pr.r,depth:pr.depth,star:true};
     drawables.push(rec); G.screenBodies.push(rec);
   }
   for(const p of sys.planets){
     const pr=project({x:p.x,y:p.y,z:p.z}); if(!pr) continue;
-    pr.r=p.r*pr.s;
+    pr.r=clamp((p.rVis||0.0015)*pr.s, 0.8, 180);
     p._proj=pr;
     const rec={body:p, x:pr.x,y:pr.y,r:pr.r,depth:pr.depth,star:false};
     drawables.push(rec); G.screenBodies.push(rec);

@@ -358,16 +358,15 @@ function initLogbookUI(){
 /* ---------- HUD ---------- */
 function updateHUD(){
   const ship=G.ship, spd=V3.len(ship.vel);
-  if(spd>190){
-    const cFac=Math.pow(Math.max(ship.warp,1.01),10/3);
-    let cTxt;
-    if(cFac>=1e9) cTxt=(cFac/1e9).toFixed(2)+' billion×c';
-    else if(cFac>=1e6) cTxt=Math.round(cFac/1e6)+'M×c';
-    else if(cFac>=10) cTxt=Math.round(cFac)+'×c';
-    else cTxt=cFac.toFixed(1)+'×c';
-    $('speedVal').innerHTML=`${cTxt} <small>· warp</small>`;
+  const kmps = spd * 149597870.7;
+  const cFrac = kmps/299792.458;
+  if(ship.warp>1.05){
+    const cTxt = cFrac>=1e6 ? (cFrac/1e6).toFixed(2)+'M c' : cFrac>=1000 ? (cFrac/1000).toFixed(2)+'k c' : cFrac>=1 ? cFrac.toFixed(2)+' c' : (cFrac*100).toFixed(3)+'% c';
+    const kmTxt = kmps>=1e9 ? (kmps/1e9).toFixed(2)+'B km/s' : kmps>=1e6 ? (kmps/1e6).toFixed(2)+'M km/s' : Math.round(kmps).toLocaleString()+' km/s';
+    $('speedVal').innerHTML=`${cTxt} <small>· ${kmTxt}</small>`;
   } else {
-    $('speedVal').innerHTML=`${Math.round(spd*0.16)} <small>km/s · impulse</small>`;
+    const kmTxt = kmps>=100 ? Math.round(kmps).toLocaleString() : kmps.toFixed(2);
+    $('speedVal').innerHTML=`${kmTxt} <small>km/s · impulse (${(cFrac*100).toFixed(4)}% c)</small>`;
   }
   $('warpStat').textContent=ship.warp>=100?String(Math.round(ship.warp)):ship.warp.toFixed(1);
   $('clockVal').textContent='Mission yr '+G.simYears.toFixed(1)+(G.timeDilation<0.98?` · ⏳×${G.timeDilation.toFixed(2)}`:'');

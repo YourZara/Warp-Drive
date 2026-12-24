@@ -2891,12 +2891,18 @@ SYSTEMS.forEach(sys=>{
     s.kind='star'; s.systemId=sys.id; s.index=i;
     s.angle = s.phase||0; s.x=0; s.y=0; s.z=0; s.px=0; s.py=0; s.pz=0;
     s.au = (i===0?0:1); s.orbit=0; s.r=s.size; s.yrs=Math.sqrt(Math.pow(Math.max(s.orbitR,1)/300,3));
+    // visual radius in AU for rendering (not physical stellar radius; keeps stars visible)
+    s.rAU = Math.max(0.003, (s.size||20) * 0.0015);
   });
 
   sys.planets.forEach((p,i)=>{
     p.kind='planet'; p.systemId=sys.id; p.index=i;
     if(p.parent===undefined) p.parent = 0;
-    p.periodSec = Math.min(1600, Math.max(8, 9 + 36*Math.pow(p.yrs,0.62)));
+    p.orbitAU = (typeof p.au==='number'?p.au: (p.orbit/300)); // real AU
+    p.orbit = p.orbitAU; // 1 world unit = 1 AU
+    // REAL orbital period (scaled for playability but physically proportional): T^2 ~ a^3 / M
+    // 1 sim-year = 60 real seconds at timeScale=1 (tunable). We keep real ratios.
+    p.periodSec = Math.max(20, (p.yrs||1) * 120); // 1 Earth year = 120s at 1x
     p.angle = (i*1.37 + _hashSeed(p.name)%100/22) % (Math.PI*2);
     p.x=p.y=p.z=0; p.px=p.py=p.pz=0; p.vx=p.vy=p.vz=0;
     p.incl = ((p.incl!==undefined)?p.incl:((_hashSeed(p.name+'i')%100/100)-0.5)*9) * DEG;
@@ -2921,24 +2927,39 @@ SYSTEMS.forEach(sys=>{
       p.spots.push({lon:_rand(holder)*Math.PI*2, lat:(_rand(holder)-0.5)*1.25,
         size:0.10+_rand(holder)*0.20, dark:_rand(holder)<0.6});
     }
-    // pixels-per-AU scale for reporting ship distances in AU
-    p.pxPerAu = p.orbit/Math.max(p.au,0.001);
+    // Real scale: 1 world unit = 1 AU. orbit field IS AU distance.
+    p.pxPerAu = 1;
+    // visual radius in AU (scaled up for visibility, but proportional to real diameter)
+    const km = parseFloat(String(p.dia||'').replace(/[^0-9.]/g,'')) || (p.r*1000);
+    p.realRadiusKm = km/2;
+    // visible radius: log-scaled so Earth (~6371km) ~0.004 AU visible, Jupiter ~0.012
+    p.rVis = Math.max(0.0008, Math.log10(Math.max(km,100))/900);
   });
 
   if(sys.belt){
     sys.asteroids=[];
     const holder={s:_hashSeed(sys.id+'belt')};
+    // belt bounds in AU (real-ish): if Sol use 2.1-3.3 AU, else map proportionally to system scale
+    const innerAU = sys.id==='sol' ? 2.1 : (sys.planets[2]? sys.planets[2].orbitAU*1.1 : 1.5);
+    const outerAU = sys.id==='sol' ? 3.3 : innerAU*1.5;
     for(let i=0;i<sys.belt[2];i++){
-      const r = sys.belt[0] + _rand(holder)*(sys.belt[1]-sys.belt[0]);
+      const r = innerAU + _rand(holder)*(outerAU-innerAU);
       sys.asteroids.push({r, a:_rand(holder)*Math.PI*2, s:0.7+_rand(holder)*1.9,
-        y:(_rand(holder)-0.5)*8, shade:0.45+_rand(holder)*0.55});
+        y:(_rand(holder)-0.5)*0.03, shade:0.45+_rand(holder)*0.55});
     }
   }
 
-  // REAL galaxy position (continuous space, used for travel): effDist = 5000*ly^0.6
-  // Sol sits at (0,0,0); every other system/site is placed at its true
-  // light-year distance in its sky direction so the ship can fly between them.
-  const eff = 5000*Math.pow(Math.max(sys.ly,0.5),0.6);
-  const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
-  sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
+  // REAL galaxy position (continuous 3D universe, units = AU).
+  // 1 light-year = 63241.077 AU. Positions come from ICRS direction + real distance (catalog.js).
+  // This means interstellar travel is physically continuous: no scene swap, no teleport.
+  const LY_AU = 63241.07708426628;
+  const rp = (typeof REAL_STAR_POS!=='undefined' && REAL_STAR_POS[sys.id]) ? REAL_STAR_POS[sys.id] : null;
+  if(rp){
+    sys.galaxyPos = { x: rp.x*LY_AU, y: rp.z*LY_AU, z: rp.y*LY_AU }; // map: eq x->x, eq z(dec)->y(up), eq y->z
+  } else {
+    const eff = sys.ly*LY_AU;
+    const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
+    sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
+  }
+  sys.galaxyPosLy = { x: sys.galaxyPos.x/LY_AU, y: sys.galaxyPos.y/LY_AU, z: sys.galaxyPos.z/LY_AU };
 });

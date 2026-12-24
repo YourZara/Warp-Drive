@@ -86,7 +86,7 @@ function initPointer(canvas){
   });
   canvas.addEventListener('wheel', e=>{
     e.preventDefault();
-    G.cam.dist=clamp(G.cam.dist*Math.exp(e.deltaY*0.0011), 42, 6500);
+    G.cam.dist=clamp(G.cam.dist*Math.exp(e.deltaY*0.0011), 0.0005, 500000); // AU
   }, {passive:false});
   canvas.addEventListener('contextmenu', e=>e.preventDefault());
 }

@@ -1578,6 +1578,15 @@ const SITES = [
 
 /* ---------- derived data (mirrors data.js conventions) ---------- */
 SITES.forEach(sys=>{
+  // Scale site-local orbits/radii from legacy "map units" into AU-ish local units for the real-scale engine.
+  // Keeps internal proportions but makes them navigable (sites are artistic/scenic, not orbital ephemerides).
+  const scale = 0.003; // 700 legacy -> 2.1 AU
+  (sys.stars||[]).forEach(st=>{ if(st.orbitR) st.orbitR = st.orbitR*scale; st.rAU = Math.max(0.01, (st.size||30)*0.002); });
+  (sys.planets||[]).forEach(pl=>{
+    if(typeof pl.orbit==='number') { pl.orbitAU = pl.orbit*scale; pl.orbit = pl.orbitAU; pl.au = +(pl.orbitAU.toFixed(3)); }
+    if(typeof pl.r==='number') { pl.rVis = Math.max(0.001, pl.r*0.0008); }
+    pl.pxPerAu = 1;
+  });
   const mag=Math.hypot(sys.dir[0],sys.dir[1])||1;
   const gm=15+34*Math.log10(1+sys.ly);
   sys.gx=sys.dir[0]/mag*gm;
@@ -1840,9 +1849,16 @@ SITES.forEach(sys=>{
   }
 });
 
-// REAL galaxy position for sites (continuous space, matches data.js scale)
+// REAL galaxy position for sites (continuous 3D universe, AU units) — matches data.js
 SITES.forEach(sys=>{
-  const eff = 5000*Math.pow(Math.max(sys.ly,0.5),0.6);
-  const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
-  sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
+  const LY_AU = 63241.07708426628;
+  const rp = (typeof REAL_STAR_POS!=='undefined' && REAL_STAR_POS[sys.id]) ? REAL_STAR_POS[sys.id] : null;
+  if(rp){
+    sys.galaxyPos = { x: rp.x*LY_AU, y: rp.z*LY_AU, z: rp.y*LY_AU };
+  } else {
+    const eff = (sys.ly||0)*LY_AU;
+    const dmag = Math.hypot(sys.dir[0], sys.dir[1]) || 1;
+    sys.galaxyPos = { x: sys.dir[0]/dmag*eff, y: 0, z: sys.dir[1]/dmag*eff };
+  }
+  sys.galaxyPosLy = { x: sys.galaxyPos.x/LY_AU, y: sys.galaxyPos.y/LY_AU, z: sys.galaxyPos.z/LY_AU };
 });
