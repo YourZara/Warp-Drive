@@ -259,13 +259,41 @@
 
 <div id="warpFlash"></div>
 
+<!-- Mobile-only flight controls (shown only when coarse/mobile device detected) -->
+<div id="mobileControls" aria-label="Mobile flight controls">
+  <div class="mc-left">
+    <div id="joyZone" aria-label="Move joystick">
+      <div id="joyBase"><div id="joyKnob"></div></div>
+      <div class="joyHint">MOVE</div>
+    </div>
+  </div>
+  <div class="mc-right">
+    <div class="mc-row">
+      <button class="mc-btn" id="mcUp">▲ UP</button>
+      <button class="mc-btn" id="mcDown">▼ DOWN</button>
+    </div>
+    <div class="mc-row">
+      <button class="mc-btn mc-warn" id="mcBrake">■ BRAKE</button>
+      <button class="mc-btn mc-accent" id="mcWarp">🌀 WARP</button>
+    </div>
+    <div class="mc-row">
+      <button class="mc-btn" id="mcAuto">🎯 AUTO</button>
+      <button class="mc-btn" id="mcCam">📷 CAM</button>
+    </div>
+    <div class="mc-row">
+      <button class="mc-btn" id="mcMap">🌌 MAP</button>
+      <button class="mc-btn" id="mcLog">🗂 LOG</button>
+    </div>
+  </div>
+</div>
+
 <div id="mobileWarn" role="dialog" aria-modal="true" aria-labelledby="mobileWarnTitle">
   <div class="mwCard">
-    <div class="mwIcon">💻</div>
-    <h2 id="mobileWarnTitle">Best experienced on a laptop</h2>
-    <p><b>Stellar Voyage</b> is built for a laptop/desktop with a keyboard &amp; mouse — drag to look around, fly the ship with <b>WASD</b>, hold <b>SHIFT</b> for warp.</p>
-    <p>You're on a mobile device, so controls will be cramped. Please open this page on a laptop for the full warp-drive experience.</p>
-    <button id="btnMobileOk">Continue anyway</button>
+    <div class="mwIcon">📱</div>
+    <h2 id="mobileWarnTitle">Mobile controls enabled</h2>
+    <p><b>Stellar Voyage</b> is best on a laptop/desktop, but mobile controls are now active.</p>
+    <p>Drag to look around, use the joystick to fly, pinch to zoom, and hold <b>WARP</b> for faster-than-light travel.</p>
+    <button id="btnMobileOk">Continue</button>
   </div>
 </div>
 

@@ -311,3 +311,37 @@ button.act:active{transform:scale(.97)}
 @media (max-width:700px){
   .logWorlds{grid-template-columns:1fr}
 }
+/* Mobile controls (only shown when .is-mobile on body) */
+#mobileControls{display:none;position:fixed;left:0;right:0;bottom:0;z-index:85;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;
+  justify-content:space-between;align-items:flex-end;gap:10px}
+body.is-mobile #mobileControls{display:flex}
+body.is-mobile #btnWarpTouch{display:none}
+body.is-mobile #keysHint{display:none}
+body.is-mobile #mapBox{display:none}
+body.is-mobile #mission{display:none}
+body.is-mobile #warpBox{left:50%;transform:translateX(-50%);bottom:170px;width:min(560px,calc(100vw - 20px));padding:10px 12px}
+body.is-mobile #hud{max-width:calc(100vw - 20px);padding:10px 12px}
+body.is-mobile #info{display:none !important}
+body.is-mobile .topActions{gap:6px}
+.mc-left,.mc-right{pointer-events:auto}
+.mc-left{display:flex;flex-direction:column;align-items:center;gap:6px}
+#joyZone{width:150px;height:150px;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none}
+#joyBase{width:128px;height:128px;border-radius:50%;background:rgba(10,16,34,.55);border:1px solid rgba(125,211,252,.28);
+  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);position:relative;backdrop-filter:blur(6px)}
+#joyKnob{width:56px;height:56px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 35%, #a5f3fc, #38bdf8 45%, #1e3a5f 100%);
+  border:1px solid rgba(186,230,253,.7);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.joyHint{font-size:10px;letter-spacing:.16em;color:#93a8d8;margin-top:2px}
+.mc-right{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.mc-row{display:flex;gap:8px}
+.mc-btn{min-width:72px;padding:10px 10px;border-radius:12px;border:1px solid rgba(125,211,252,.25);
+  background:rgba(12,20,42,.72);color:#e8efff;font:700 12px/1 system-ui;backdrop-filter:blur(6px);
+  box-shadow:0 8px 18px rgba(0,0,0,.28);touch-action:none;user-select:none;-webkit-user-select:none}
+.mc-btn:active,.mc-btn.held{transform:translateY(1px);background:rgba(30,58,110,.9);border-color:rgba(125,211,252,.6)}
+.mc-btn.mc-accent{background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(30,41,90,.82));border-color:rgba(125,211,252,.55)}
+.mc-btn.mc-warn{background:rgba(90,28,28,.55);border-color:rgba(251,113,133,.45)}
+@media (max-width: 700px){
+  #joyZone{width:132px;height:132px} #joyBase{width:112px;height:112px}
+  .mc-btn{min-width:64px;padding:9px 8px;font-size:11px}
+}
