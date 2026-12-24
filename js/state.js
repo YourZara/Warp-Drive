@@ -36,7 +36,7 @@ const G = {
   storageKey:'sol3d-progress-v2',
   storageMetaKey:'sol3d-meta-v1',
   cam:{
-    yaw:0.85, pitch:0.52, dist:260,
+    yaw:0.85, pitch:0.52, dist:2.5,
     focus:'ship',              // 'ship' | 'body' | 'overview'
     pos:V3.make(),             // computed per frame
     fwd:V3.make(0,0,-1), right:V3.make(1,0,0), up:V3.make(0,1,0),
@@ -46,7 +46,7 @@ const G = {
     pos:V3.make(0,0,0), vel:V3.make(0,0,0),
     heading:V3.make(0,0,-1),   // direction the nose points
     warp:1, thrusting:false, trail:[], trailTimer:0,
-    galaxyPos:V3.make(0,0,0),  // continuous position in interstellar space
+    galaxyPos:V3.make(0,0,0),  // continuous position in interstellar space (AU)
     galaxyVel:V3.make(0,0,0),
   },
   travel:null,                 // {toSys, fromId, t, dur, name}
@@ -69,20 +69,35 @@ const G = {
   savedSystem:null,             // last destination id from meta (restored at boot)
 };
 
-/* ---------- warp helpers (spool targets the user-set G.warpMax) ---------- */
+/* ---------- physical units + warp ----------
+   World distance unit = 1 AU.  1 ly = 63241.077 AU.
+   Speed unit = AU/s (simulation).  c = 0.00200399 AU/s (real light speed).
+   Sub-light thrusters accelerate in AU/s^2. Warp is an Alcubierre-style
+   "warp factor" multiplier on c (fictional drive, but speed is computed from c).
+   This keeps distances real while making interstellar travel possible.
+---------------------------------------------------------------- */
+const LY_AU = 63241.07708426628;
+const C_AU_S = 173.1446326846693 / 86400; // speed of light in AU/s = 0.0020039888
+const G0_AU_S2 = 9.80665 / 149597870700;   // 1g in AU/s^2 (for reference)
+
 function warpNorm(w){ // 0..1 visual intensity scale
   if(w<=1) return 0;
   return clamp(Math.log(w)/Math.log(9.9), 0, 1);
 }
-function warpSpeedCap(w){
-  let cap=170+warpNorm(w)*2350;
-  if(w>9.9) cap+=(Math.log10(w)-0.9956)*16000;   // WF100 ≈ 18.6k u/s, WF1000 ≈ 34.6k u/s, WF10000 ≈ 50.6k u/s
-  return cap;
+// Warp speed in AU/s. WF1 = 1c. Above WF1 uses a fast-but-continuous curve.
+// (TNG-like feel: grows quickly, but you can set higher max in settings.)
+function warpSpeedAuPerSec(w){
+  if(w<=1) return Math.max(0,w) * C_AU_S * 0.001; // sublight impulse range when <1
+  // WF -> multiple of c. Smooth curve: ~WF^3 below 9.9, then exponential.
+  let mult = Math.pow(w, 3.2);
+  if(w>9.9) mult = Math.pow(9.9,3.2) * Math.pow(w/9.9, 1.8);
+  return mult * C_AU_S;
 }
+function warpSpeedCap(w){ return warpSpeedAuPerSec(w); } // AU/s cap
 function warpAccel(w){
-  let a=600+warpNorm(w)*2800;
-  if(w>9.9) a+=(Math.log10(w)-0.9956)*7000;
-  return a;
+  // AU/s^2
+  if(w<=1) return 0.0000008; // gentle impulse
+  return warpSpeedAuPerSec(w) * 0.35; // spool: reach cap in ~3s
 }
 function spoolWarp(dt, held){
   const ship=G.ship;
@@ -139,7 +154,7 @@ function saveProgress(){
 /* ---------- continuous-galaxy travel helpers ---------- */
 // Effective interstellar distance (world units) derived from light-years.
 // Matches the manual-warp compression so travel time = distance / warp speed.
-function effDist(ly){ return 5000*Math.pow(Math.max(ly,0.5),0.6); }
+function effDist(ly){ return (ly||0) * LY_AU; } // real distance in AU
 // Galaxy-space distance from current system to a destination
 function galaxyDistTo(dest){
   const cur=G.system; if(!cur || !dest) return 0;
@@ -388,22 +403,14 @@ function nearestBody(){
   }
   return {body:best, dist:bestD};
 }
-function fmtDist(worldDist, body){
-  // convert world units to (approximate) AU via the body's own px/AU scale
-  let pxPerAu = 365; // fallback ~Earth
-  if(body && body.kind==='planet' && body.pxPerAu) pxPerAu=body.pxPerAu;
-  else if(body && body.kind==='star'){
-    const sys=getSystem(body.systemId);
-    // use a planet of this star (or a circumbinary planet) for the scale
-    const p0=sys.planets.find(p=>p.parent===body.index)
-          || sys.planets.find(p=>p.parent<0);
-    if(p0) pxPerAu=p0.pxPerAu;
-  }
-  const au = worldDist/pxPerAu;
-  if(au>=1) return au.toFixed(2)+' AU';
-  const mkm=au*149.6;
-  if(mkm>=1) return mkm.toFixed(1)+' million km';
-  return Math.max(1,Math.round(au*149.6e6)).toLocaleString()+' km';
+function fmtDist(worldDistAu, body){
+  // worldDistAu is in AU (1 world unit = 1 AU)
+  const au = Math.abs(worldDistAu);
+  if(au >= 0.1) return au.toFixed(au<10?3:2)+' AU';
+  const km = au * 149597870.7;
+  if(km >= 1000000) return (km/1e6).toFixed(2)+' million km';
+  if(km >= 1) return Math.round(km).toLocaleString()+' km';
+  return Math.max(1, Math.round(km*1000)).toLocaleString()+' m';
 }
 function totalPlanetCount(){
   return allDestinations().reduce((n,s)=>n+s.planets.length,0);
@@ -413,16 +420,18 @@ function discoveredCount(){
 }
 
 /* ---------- system loading ---------- */
-function placeShipNear(body, dist){
+function placeShipNear(body, distAU){
   // place the ship beside a body, moving roughly tangentially
   const bp=bodyPos(body);
-  const ang=Math.atan2(bp.z,bp.x)+0.6;
-  const off = (body.r||10) + (dist||85);
+  const ang=Math.atan2(bp.z,(bp.x||0.0001))+0.6;
+  const bodyR = (body && body.rVis) ? body.rVis : ((body&&body.rAU)?body.rAU:0.001);
+  const off = Math.max(bodyR*4, 0.003) + (distAU||0.01); // AU
   G.ship.pos.x=bp.x+Math.cos(ang)*off;
-  G.ship.pos.y=bp.y+off*0.35;
+  G.ship.pos.y=(bp.y||0)+off*0.25;
   G.ship.pos.z=bp.z+Math.sin(ang)*off;
   const tang={x:-Math.sin(ang), y:0, z:Math.cos(ang)};
-  G.ship.vel=V3.scale(tang, 26);
+  // gentle orbital nudge ~10 km/s in AU/s
+  G.ship.vel=V3.scale(tang, 10000/149597870.7);
   G.ship.heading=V3.norm(tang);
   G.ship.trail.length=0;
 }
@@ -438,14 +447,24 @@ function loadSystem(id, opts){
   G.manualWarp=null;
   G.mode='system';
   updatePositions(0,0);
-  // reset camera to a nice chase view
-  G.cam.yaw=0.85; G.cam.pitch=0.55; G.cam.dist=270; G.cam.focus='ship';
-  // ship starts near the habitable-zone world (or the first planet)
   const homeName=G.system.habitable;
   const home=G.system.planets.find(p=>p.name===homeName) || G.system.planets[0];
-  placeShipNear(home, 95);
-  G.ship.warp=1;
-  G.selected = home;
+  if(opts.seamless){
+    // Keep ship local position/vel/heading as-is (continuous travel). Just sync context.
+    G.selected = home;
+  } else {
+    // reset camera to a nice chase view
+    G.cam.yaw=0.85; G.cam.pitch=0.55; G.cam.dist=0.03; G.cam.focus='ship'; // AU
+    placeShipNear(home, 0.02);
+    G.ship.warp=1;
+    G.selected = home;
+    // sync continuous galaxy position (real AU space)
+    const gp=sys.galaxyPos||{x:0,y:0,z:0};
+    G.ship.galaxyPos.x=gp.x + G.ship.pos.x;
+    G.ship.galaxyPos.y=(gp.y||0) + G.ship.pos.y;
+    G.ship.galaxyPos.z=gp.z + G.ship.pos.z;
+    G.ship.galaxyVel=V3.make(0,0,0);
+  }
   if(typeof onSystemLoaded==='function') onSystemLoaded(opts);
   if(typeof selectBody==='function') selectBody(home, true);
   if(typeof refreshMission==='function') refreshMission();
