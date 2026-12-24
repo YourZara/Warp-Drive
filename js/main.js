@@ -336,6 +336,7 @@ function checkDiscovery(){
 function initUI(){
   initPointer(canvas);
   initWarpButton($('btnWarpTouch'));
+  if(typeof initMobileControls==='function') initMobileControls();
   if(typeof initLogbookUI==='function') initLogbookUI();
 
   $('btnCourse').onclick=()=>toggleAutopilot(G.selected&&G.selected.kind==='planet'?G.selected:null);
@@ -672,15 +673,8 @@ document.addEventListener('visibilitychange',()=>{
   else if(AudioEngine.on) AudioEngine.ctx.resume();
 });
 
-// mobile/tablet warning — the game is designed for a laptop with keyboard & mouse
+// mobile/tablet warning dismissal (mobile controls are enabled by initMobileControls when detected)
 (function(){
-  const coarse=!!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const small=Math.min(window.screen.width||9999, window.screen.height||9999)<900;
-  const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
-  if((coarse&&small)||ua){
-    const w=$('mobileWarn');
-    if(w) w.classList.add('show');
-  }
   const ok=$('btnMobileOk');
   if(ok) ok.onclick=()=>{ const w=$('mobileWarn'); if(w) w.classList.remove('show'); };
 })();

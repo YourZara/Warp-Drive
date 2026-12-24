@@ -7,9 +7,17 @@
 const keys={};
 const mouse={sx:innerWidth/2, sy:innerHeight/2, down:false, dragging:false, moved:0, lastX:0, lastY:0};
 let touchWarp=false;
+const touchState = { joyX:0, joyY:0, up:false, down:false, brake:false, warp:false, active:false };
+
+function isMobileDevice(){
+  const coarse=!!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const small=Math.min(window.screen.width||9999, window.screen.height||9999)<900;
+  const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+  return (coarse && small) || (ua && coarse);
+}
 
 function warpIsHeld(){
-  return !!(keys['ShiftLeft']||keys['ShiftRight']||touchWarp);
+  return !!(keys['ShiftLeft']||keys['ShiftRight']||touchWarp||touchState.warp);
 }
 function isEditableTarget(t){
   if(!t) return false;
@@ -49,12 +57,33 @@ addEventListener('keyup', e=>{ keys[e.code]=false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; touchWarp=false; });
 
 function initPointer(canvas){
+  // touch pinch-zoom state
+  const touches = new Map();
+  let pinchDist = null;
+
   canvas.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='touch') touches.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    if(touches.size===2){
+      const pts=[...touches.values()];
+      pinchDist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      mouse.down=false; mouse.dragging=false; return;
+    }
     mouse.down=true; mouse.dragging=false; mouse.moved=0;
     mouse.lastX=e.clientX; mouse.lastY=e.clientY; mouse.sx=e.clientX; mouse.sy=e.clientY;
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   });
   canvas.addEventListener('pointermove', e=>{
+    if(e.pointerType==='touch' && touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2){
+      const pts=[...touches.values()];
+      const d=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if(pinchDist!=null){
+        const ratio = pinchDist / Math.max(10,d);
+        G.cam.dist=clamp(G.cam.dist*ratio, 0.0005, 500000);
+      }
+      pinchDist=d;
+      return;
+    }
     mouse.sx=e.clientX; mouse.sy=e.clientY;
     if(!mouse.down) return;
     const dx=e.clientX-mouse.lastX, dy=e.clientY-mouse.lastY;
@@ -68,6 +97,9 @@ function initPointer(canvas){
     mouse.lastX=e.clientX; mouse.lastY=e.clientY;
   });
   canvas.addEventListener('pointerup', e=>{
+    if(e.pointerType==='touch') touches.delete(e.pointerId);
+    if(touches.size<2) pinchDist=null;
+    if(touches.size===1) return; // ignore lift during/after pinch
     mouse.down=false;
     if(!mouse.dragging && G.mode==='system'){
       // click-select nearest body to cursor (screen space)
@@ -88,6 +120,7 @@ function initPointer(canvas){
     e.preventDefault();
     G.cam.dist=clamp(G.cam.dist*Math.exp(e.deltaY*0.0011), 0.0005, 500000); // AU
   }, {passive:false});
+  canvas.addEventListener('pointercancel', e=>{ touches.delete(e.pointerId); if(touches.size<2) pinchDist=null; mouse.down=false; mouse.dragging=false; });
   canvas.addEventListener('contextmenu', e=>e.preventDefault());
 }
 
@@ -110,7 +143,14 @@ function readThrustVector(){
   if(keys['KeyA']||keys['ArrowLeft']) r-=1;
   if(keys['KeyE']) u+=1;
   if(keys['KeyQ']) u-=1;
-  if(f===0&&r===0&&u===0) return null;
+  // mobile joystick / buttons (additive, no effect on desktop unless touched)
+  if(touchState.active){
+    f += clamp(-touchState.joyY, -1, 1);
+    r += clamp(touchState.joyX, -1, 1);
+    if(touchState.up) u += 1;
+    if(touchState.down) u -= 1;
+  }
+  if(Math.abs(f)<0.001 && Math.abs(r)<0.001 && Math.abs(u)<0.001) return null;
   const v={
     x:cam.fwd.x*f + cam.right.x*r + cam.up.x*u,
     y:cam.fwd.y*f + cam.right.y*r + cam.up.y*u,
@@ -118,4 +158,47 @@ function readThrustVector(){
   };
   return V3.norm(v);
 }
-function isBraking(){ return !!keys['Space']; }
+function isBraking(){ return !!(keys['Space'] || touchState.brake); }
+
+function initMobileControls(){
+  if(!isMobileDevice()) return;
+  document.body.classList.add('is-mobile');
+  touchState.active=true;
+  const warn=$('mobileWarn'); if(warn) warn.classList.add('show');
+
+  const bindHold = (id, prop, onTap) => {
+    const el=$(id); if(!el) return;
+    const on=e=>{ e.preventDefault(); touchState[prop]=true; el.classList.add('held'); };
+    const off=e=>{ e.preventDefault(); touchState[prop]=false; el.classList.remove('held'); if(onTap && e.type==='pointerup'){} };
+    el.addEventListener('pointerdown', on);
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, off));
+  };
+  bindHold('mcUp','up');
+  bindHold('mcDown','down');
+  bindHold('mcBrake','brake');
+  bindHold('mcWarp','warp');
+
+  const tap = (id, fn)=>{ const el=$(id); if(!el) return; el.addEventListener('click', e=>{ e.preventDefault(); fn(); }); };
+  tap('mcAuto', ()=>toggleAutopilot(G.selected && G.selected.kind==='planet'?G.selected:null));
+  tap('mcCam', ()=>cycleFocus());
+  tap('mcMap', ()=>toggleGalaxy());
+  tap('mcLog', ()=>{ if(typeof toggleLogbook==='function') toggleLogbook(); });
+
+  // joystick
+  const zone=$('joyZone'), knob=$('joyKnob');
+  if(zone && knob){
+    let joyId=null, cx=0, cy=0, radius=42;
+    const place=(dx,dy)=>{
+      const d=Math.hypot(dx,dy);
+      const cl=d>radius?radius/d:1;
+      const x=dx*cl, y=dy*cl;
+      knob.style.transform=`translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+      touchState.joyX = x/radius;
+      touchState.joyY = y/radius;
+    };
+    const reset=()=>{ knob.style.transform='translate(-50%,-50%)'; touchState.joyX=0; touchState.joyY=0; joyId=null; };
+    zone.addEventListener('pointerdown', e=>{ e.preventDefault(); joyId=e.pointerId; const r=zone.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; radius=Math.min(r.width,r.height)*0.33; place(e.clientX-cx, e.clientY-cy); zone.setPointerCapture(e.pointerId); });
+    zone.addEventListener('pointermove', e=>{ if(e.pointerId!==joyId) return; place(e.clientX-cx, e.clientY-cy); });
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>zone.addEventListener(ev, e=>{ if(joyId!=null && (ev==='pointerleave'?false:true)) reset(); if(ev==='pointerleave' && e.pointerId===joyId) reset(); }));
+  }
+}
