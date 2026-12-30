@@ -1,0 +1,20 @@
+{
+  "name": "warp-drive-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Android edition of Warp Drive — Stellar Voyage",
+  "scripts": {
+    "test": "node --test",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:sync": "npm run android:prepare && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

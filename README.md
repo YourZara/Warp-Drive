@@ -545,3 +545,55 @@ icon. The installer validates asset integrity before accepting a release.
 Automated tests exercise the offline lifecycle; for release verification,
 also install on a real Android/iOS browser, enable airplane mode, relaunch,
 then reconnect and test an update.
+
+## Android edition (`android` branch)
+
+The Android app uses Capacitor 7 with the existing flight engine and all
+24 verified game resources bundled into the APK. It launches **offline on
+the very first run**. The app uses its own local WebView storage (separate
+from the PWA), immersive fullscreen, both portrait and landscape layouts,
+safe-area margins, system-respecting touch haptics, and Android's document
+picker for game-save JSON and PNG exports.
+
+### Install the preview
+
+Download the APK from an Android APK workflow artifact (extract its ZIP)
+or a preview release. Open the APK on Android 6.0+ (API 23+) with an updated
+Android System WebView. If Android asks, permit installation from the app
+you used to open the file. This preview is debug-signed for sideloading,
+not a Play Store release. Future builds must use the same signing
+certificate to update in place. Backup/export saves before uninstalling
+or switching to a differently signed build. Browser/PWA saves can be
+transferred through Settings → Export save and Import save.
+
+### Build from source
+
+Requires Node.js 22, Java 21, Android SDK platform 35 and build tools 35.0.0.
+Gradle wrapper 8.11.1 and npm dependencies are pinned.
+
+```sh
+npm ci
+npm test
+npm run android:apk
+node scripts/verify-apk.mjs
+```
+
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Run `node scripts/generate-precache.mjs` when modifying game assets before
+syncing. `npm run android:sync` copies and verifies each source file
+instead of relying on a website or development server. Never set
+`server.url` in the Capacitor config for a distributed offline build.
+
+GitHub Actions builds and verifies a debug-signed APK on each push to the
+`android` branch, with the ZIP artifact retained for 30 days. To publish a
+GitHub prerelease, manually run the Android APK workflow with
+`publish_preview` enabled. For production signing and Play distribution,
+configure a private user-owned signing key (never commit it), increase
+the version code for each update, and verify target SDK requirements.
+
+Native instrumentation / manual test checklist: first launch in airplane
+mode; take a warp jump and land; rotate during flight; verify system-bar
+swipes and touch controls; export a save and PNG to Downloads; restart and
+import the save; confirm game progress persists. No network connection
+should be required for any of these tests.

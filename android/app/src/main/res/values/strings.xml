@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Warp Drive</string>
+    <string name="title_activity_main">Warp Drive</string>
+    <string name="package_name">com.myzara.warpdrive</string>
+    <string name="custom_url_scheme">com.myzara.warpdrive</string>
+</resources>

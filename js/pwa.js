@@ -10,6 +10,14 @@
     openSettings();
     $('pwaSection')?.scrollIntoView({block: 'start'});
   });
+  if (window.Capacitor?.isNativePlatform?.()) {
+    status.textContent = 'Offline ready · Android app';
+    status.dataset.state = 'ready';
+    install.hidden = check.hidden = update.hidden = true;
+    help.hidden = false;
+    help.textContent = 'All game files are bundled inside this app. No download or internet is needed. Install a newer APK to update; export your saves before uninstalling.';
+    return;
+  }
   const sw = navigator.serviceWorker;
   const supported = !!sw && window.isSecureContext === true;
   let registration, deferredPrompt, offlineReady = false, applying = false;

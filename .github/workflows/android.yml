@@ -1,0 +1,72 @@
+name: Android APK
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish a debug-signed preview APK as a prerelease
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install dependencies and test the game
+        run: |
+          npm ci
+          npm test
+      - name: Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build installable preview APK
+        run: npm run android:apk
+      - name: Verify APK and signing certificate
+        run: |
+          node scripts/verify-apk.mjs
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Warp-Drive-Android-preview.apk
+          (cd dist && sha256sum Warp-Drive-Android-preview.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Warp-Drive-Android-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref_name == 'android'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Warp-Drive-Android-preview
+          path: dist
+      - name: Publish preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="android-preview-${GITHUB_SHA:0:12}"
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "Warp Drive Android Preview (${GITHUB_SHA:0:7})" \
+            --notes "Offline Android build. Preview uses a debug signing certificate; export saves before switching to a build signed by another key." \
+            dist/Warp-Drive-Android-preview.apk dist/SHA256SUMS.txt

@@ -1,0 +1,17 @@
+{
+  "appId": "com.myzara.warpdrive",
+  "appName": "Warp Drive",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#070a12"
+  }
+}
