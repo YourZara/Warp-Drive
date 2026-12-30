@@ -17,8 +17,9 @@ resizeCanvas();
 
 /* ---------- interstellar travel ---------- */
 function startInterstellarWarp(id){
-  if(G.mode==='travel') return;
-  const to=getSystem(id);
+  if(G.mode==='travel'||G.manualArrivalPending) return;
+  const to=allDestinations().find(d=>d.id===id);
+  if(!to)return;
   if(id===G.systemId){ toast('📍 You are already in this system'); return; }
   G.mode='travel';
   G.travel={toId:id, toName:to.name, ly:to.ly, t:0, dur:0, totalDistAu: galaxyDistTo(to)};
@@ -30,6 +31,7 @@ function startInterstellarWarp(id){
   G.ship.galaxyPos.y=(_gp.y||0) + G.ship.pos.y;
   G.ship.galaxyPos.z=_gp.z + G.ship.pos.z;
   G.ship.galaxyVel=V3.make(0,0,0);
+  G.travel.totalDistAu=V3.len(V3.sub(to.galaxyPos,G.ship.galaxyPos));
   if(typeof syncCourseBtn==='function') syncCourseBtn();
   toggleGalaxy(false);
   updateWarpTouchLabel(); updateTravelBar();
@@ -51,15 +53,14 @@ function updateTravel(dt){
   const dp=dest.galaxyPos||{x:0,y:0,z:0};
   const sp=G.ship.galaxyPos;
   // direction from ship to destination in galaxy space
-  const dir=galaxyDirection(dest);
-  if(!dir){ abortTravel(); return; }
+  const dir=V3.norm(V3.sub(dp,sp));
   // warp spool (respects the user's max-warp setting)
   const held=true;
   spoolWarp(dt, held);
   const warping=G.ship.warp>1.05;
   const speedCap=warping?warpSpeedCap(G.ship.warp): (C_AU_S*0.0002); // AU/s
   // physical travel: integrate galaxy position toward destination (real AU/s)
-  const moveSpeed=speedCap*0.98;
+  const moveSpeed=Math.min(speedCap*0.98, V3.len(V3.sub(dp,sp))/Math.max(dt,1e-8));
   G.ship.galaxyVel=V3.scale(dir, moveSpeed);
   sp.x+=G.ship.galaxyVel.x*dt; sp.y+=G.ship.galaxyVel.y*dt; sp.z+=G.ship.galaxyVel.z*dt;
   // local ship pos stays near origin during travel (rendered in tunnel)
@@ -81,9 +82,9 @@ function updateTravel(dt){
     loadSystem(id, {seamless:true});
     // place ship at arrival offset from star (don't teleport home planet)
     G.ship.pos=V3.make(2.0, 0.2, 2.0); // 2 AU out, safe
-    G.ship.vel=prevVel;
+    G.ship.vel=V3.scale(V3.norm(prevVel),Math.min(V3.len(prevVel),C_AU_S*0.002));
     G.ship.heading=prevHeading;
-    G.ship.warp=Math.min(prevWarp, 2.0); // drop out of warp smoothly
+    G.ship.warp=Math.min(prevWarp, 2.0); G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true); // drop out of warp smoothly
     G.ship.galaxyPos.x=dest.galaxyPos.x + G.ship.pos.x;
     G.ship.galaxyPos.y=(dest.galaxyPos.y||0) + G.ship.pos.y;
     G.ship.galaxyPos.z=dest.galaxyPos.z + G.ship.pos.z;
@@ -97,7 +98,9 @@ function updateTravel(dt){
    Travel is physical — ship position integrates through galaxy space at
    real warp speed toward the target. Arrival when within range, no pop. ---------- */
 function updateManualWarp(dt){
+  if(G.manualArrivalPending) return;
   const ship=G.ship;
+  if(!G.manualWarp && G.system?.galaxyPos) ship.galaxyPos=V3.add(G.system.galaxyPos,ship.pos);
   const spd=V3.len(ship.vel);
   let best=null, bestAlign=0;
   if(G.warpHeld && spd>(C_AU_S*0.0005) && ship.warp>1.4){
@@ -113,16 +116,16 @@ function updateManualWarp(dt){
   if(best){
     const alignF=clamp((bestAlign-0.88)/0.12,0.2,1.15);
     if(!G.manualWarp || G.manualWarp.id!==best.id){
-      const _d0=galaxyDistTo(best);
+      const _d0=V3.len(V3.sub(best.galaxyPos,ship.galaxyPos));
       G.manualWarp={id:best.id, name:best.name, ly:best.ly, pct:G.manualWarp?G.manualWarp.pct*0.3:0, t0:performance.now(), maxWarp:ship.warp, state:'advancing', totalDistAu:_d0};
     }
     G.manualWarp.maxWarp=Math.max(G.manualWarp.maxWarp,ship.warp);
     // physical travel: integrate galaxy position toward destination
-    const dir=galaxyDirection(best);
+    const dp=best.galaxyPos||{x:0,y:0,z:0};
+    const sp=ship.galaxyPos;
+    const dir=V3.norm(V3.sub(dp,sp));
     if(dir){
-      const dp=best.galaxyPos||{x:0,y:0,z:0};
-      const sp=ship.galaxyPos;
-      const moveSpeed=clamp(spd*alignF, C_AU_S*0.001, warpSpeedCap(ship.warp));
+      const moveSpeed=Math.min(clamp(spd*alignF, C_AU_S*0.001, warpSpeedCap(ship.warp)), V3.len(V3.sub(dp,sp))/Math.max(dt,1e-8));
       ship.galaxyVel=V3.scale(dir, moveSpeed);
       sp.x+=ship.galaxyVel.x*dt; sp.y+=ship.galaxyVel.y*dt; sp.z+=ship.galaxyVel.z*dt;
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
@@ -153,6 +156,7 @@ function updateManualWarp(dt){
 }
 function manualWarpArrive(dest){
   const mw=G.manualWarp;
+  G.manualArrivalPending=true;
   const elapsed=((performance.now()-mw.t0)/1000).toFixed(1);
   const peak=mw.maxWarp;
   const peakTxt=peak>=100?String(Math.round(peak)):peak.toFixed(1);
@@ -164,8 +168,9 @@ function manualWarpArrive(dest){
   setTimeout(()=>{
     const prevVel=V3.clone(G.ship.vel); const prevH=V3.clone(G.ship.heading);
     loadSystem(dest.id, {seamless:true});
+    G.manualArrivalPending=false;
     G.ship.pos=V3.make(2.0,0.2,2.0);
-    G.ship.vel=prevVel; G.ship.heading=prevH; G.ship.warp=1.2;
+    G.ship.vel=V3.scale(V3.norm(prevVel),Math.min(V3.len(prevVel),C_AU_S*0.002)); G.ship.heading=prevH; G.ship.warp=1.2; G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true);
     G.ship.galaxyPos.x=dest.galaxyPos.x + G.ship.pos.x;
     G.ship.galaxyPos.y=(dest.galaxyPos.y||0) + G.ship.pos.y;
     G.ship.galaxyPos.z=dest.galaxyPos.z + G.ship.pos.z;
@@ -199,7 +204,7 @@ function updateFlight(dt){
   // --- autopilot ---
   if(G.autopilot){
     const manual=readThrustVector();
-    if(manual){
+    if(manual||isBraking()){
       autopilotOff();
       toast('Manual control — autopilot off');
     } else {
@@ -224,7 +229,7 @@ function updateFlight(dt){
         const al=V3.len(accelV);
         if(al>amax) accelV=V3.scale(accelV,amax/al);
         ship.vel=V3.add(ship.vel,V3.scale(accelV,dt));
-        if(al>8) headingTowards(dir,dt,5);
+        if(al>1e-12) headingTowards(dir,dt,5);
         thrusting=true;
       }
     }
@@ -266,9 +271,9 @@ function updateFlight(dt){
     const bp={x:bh.x,y:bh.y,z:bh.z};
     const toBH=V3.sub(bp,ship.pos);
     const dBH=V3.len(toBH);
-    const rs=bh.size;
+    const rs=bh.rAU||0.05;
     if(dBH>rs*1.7){
-      const gAcc=clamp(2200000/(dBH*dBH+400),0,1600);
+      const gAcc=clamp(0.000005/(dBH*dBH+0.002),0,0.0003);
       ship.vel=V3.add(ship.vel, V3.scale(V3.norm(toBH), gAcc*dt));
     }
     if(dBH<rs*5.2 && !ship._bhWarn){
@@ -288,10 +293,10 @@ function updateFlight(dt){
 
   // --- warp trail: distance-sampled ribbon, much longer at warp ---
   const spdNow=V3.len(ship.vel);
-  if(spdNow>16){
-    const back=V3.sub(ship.pos, V3.scale(ship.heading,20));
+  if(spdNow>0.0005){
+    const back=V3.sub(ship.pos, V3.scale(ship.heading,0.005));
     const last=ship.trail[ship.trail.length-1];
-    const step=warping?13:22;
+    const step=warping?0.008:0.015;
     if(!last || V3.len(V3.sub(back,last))>step){
       ship.trail.push(back);
       const capLen=warping?430:170;
@@ -316,7 +321,7 @@ function checkDiscovery(){
   for(const p of sys.planets){
     if(isDiscovered(p)) continue;
     const d=V3.len(V3.sub({x:p.x,y:p.y,z:p.z},G.ship.pos));
-    if(d < p.r+95){
+    if(d < scanRadius(p)){
       G.discovered.add(planetId(p));
       saveProgress();
       const localN=refreshMission();
@@ -539,8 +544,8 @@ function initUI(){
   const smodal=$('shipModal');
   if(smodal) smodal.addEventListener('pointerdown',e=>{ if(e.target===smodal) closeHangar(); });
 
-  $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,42,6500); };
-  $('btnZoomOut').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*1.28,42,6500); };
+  $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,0.0005,500000); };
+  $('btnZoomOut').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*1.28,0.0005,500000); };
   $('btnShot').onclick=()=>{
     const a=document.createElement('a');
     a.download='stellar-voyage-'+G.systemId+'-'+Date.now()+'.png';
@@ -606,7 +611,7 @@ function loop(now){
     const bh=blackHoleOf(G.system);
     if(bh){
       const dBH=V3.len(V3.sub({x:bh.x,y:bh.y,z:bh.z},G.ship.pos));
-      const rs=bh.size*1.4;
+      const rs=(bh.rAU||0.05)*1.4;
       dil=clamp(Math.sqrt(Math.max(0.08,1-rs/Math.max(dBH,rs*1.01))),0.28,1);
     }
     G.timeDilation=dil;
@@ -664,7 +669,7 @@ setFocusMode('ship', true);
 updateWarpTouchLabel();
 updateTravelBar();
 updateHUD();
-setTimeout(()=>toast('👋 Welcome to the 3D stellar neighbourhood, Captain. Drag to orbit the camera — hold SHIFT to warp. Press M for the galaxy map!',4800),700);
+setTimeout(()=>toast('Flight systems online. Explore the atlas or open the galaxy map to choose a destination.',3500),700);
 
 // pause audio when the tab is hidden (saves CPU/battery; rAF stalls on its own)
 document.addEventListener('visibilitychange',()=>{
@@ -676,7 +681,7 @@ document.addEventListener('visibilitychange',()=>{
 // mobile/tablet warning dismissal (mobile controls are enabled by initMobileControls when detected)
 (function(){
   const ok=$('btnMobileOk');
-  if(ok) ok.onclick=()=>{ const w=$('mobileWarn'); if(w) w.classList.remove('show'); };
+  if(ok) ok.onclick=()=>{ const w=$('mobileWarn'); if(w) w.classList.remove('show');try{localStorage.setItem('warp-drive-mobile-intro','1');}catch(_){} };
 })();
 
 requestAnimationFrame(loop);

@@ -22,6 +22,7 @@ function selectBody(b, silent){
   $('infoKick').textContent = star ? '★ STAR' : '◉ WORLD UNDER INSPECTION';
   $('infoKick').style.color = b.color;
   $('infoName').textContent = b.name;
+  $('targetDot').style.background=b.color;
   $('infoType').textContent = b.type + (star? '' : ' · '+sys.name.replace(' — Solar System','').replace('Sol','Sol'));
   $('infoDesc').textContent = b.desc||'';
   let rows;
@@ -45,10 +46,11 @@ function selectBody(b, silent){
 function syncCourseBtn(){
   const btn=$('btnCourse'); if(!btn) return;
   if(!G.selected || G.selected.kind!=='planet'){
-    btn.textContent='🎯 Set course'; btn.classList.remove('on'); return;
+    btn.textContent='Set course'; btn.classList.remove('on'); btn.disabled=true; return;
   }
-  if(G.autopilot===G.selected){ btn.textContent='✖ Cancel course'; btn.classList.add('on'); }
-  else { btn.textContent='🎯 Set course'; btn.classList.remove('on'); }
+  btn.disabled=false;
+  if(G.autopilot===G.selected){ btn.textContent='Cancel course'; btn.classList.add('on'); }
+  else { btn.textContent='Set course'; btn.classList.remove('on'); }
 }
 function toggleAutopilot(p){
   if(!p || p.kind!=='planet'){ toast('🎯 Select a planet first, then set course'); return; }
@@ -62,7 +64,13 @@ function autopilotOff(){ G.autopilot=null; syncCourseBtn(); }
 
 /* ---------- camera focus ---------- */
 function setFocusMode(m, silent){
+  const old=G.cam.focus;
   G.cam.focus=m;
+  if(old!==m){
+    if(m==='body' && G.selected) G.cam.dist=clamp((G.selected.rVis||G.selected.rAU||0.005)*6,0.002,500000);
+    else if(m==='ship') G.cam.dist=0.03;
+    else if(m==='overview') G.cam.dist=clamp(Math.max(1,...G.system.planets.map(p=>p.orbit||0))*2.7,0.03,500000);
+  }
   document.querySelectorAll('[data-focus]').forEach(b=>b.classList.toggle('on', b.dataset.focus===m));
   if(!silent){
     const names={ship:`📷 Camera following ${G.shipName||'SSV Aurora'}`, overview:'📷 System overview — the whole stage', body:`📷 Following ${G.selected?G.selected.name:''}`};
@@ -319,7 +327,7 @@ function initLogbookUI(){
     // closest destination that still has at least one undiscovered world/feature
     const target=allDestinations()
       .filter(d=>d.planets.some(p=>!isDiscovered(p)))
-      .sort((a,b)=>a.ly-b.ly)[0];
+      .sort((a,b)=>galaxyDistTo(a)-galaxyDistTo(b))[0];
     if(!target){ toast('🎉 Everything is already discovered!'); return; }
     logFilter='missing'; logQuery=target.name;
     if(si) si.value=target.name;
@@ -344,7 +352,7 @@ function initLogbookUI(){
     const p=sys && sys.planets[+row.dataset.wi];
     if(!p) return;
     if(sys.id===G.systemId){
-      selectBody(p);
+      selectBody(p); closeLogbook();
       toast(`${p.name} — F for autopilot, or fly there yourself`);
     } else {
       closeLogbook();
@@ -357,7 +365,7 @@ function initLogbookUI(){
 
 /* ---------- HUD ---------- */
 function updateHUD(){
-  const ship=G.ship, spd=V3.len(ship.vel);
+  const ship=G.ship, spd=V3.len(G.mode==='travel'?ship.galaxyVel:ship.vel);
   const kmps = spd * 149597870.7;
   const cFrac = kmps/299792.458;
   if(ship.warp>1.05){
@@ -371,6 +379,10 @@ function updateHUD(){
   $('warpStat').textContent=ship.warp>=100?String(Math.round(ship.warp)):ship.warp.toFixed(1);
   $('clockVal').textContent='Mission yr '+G.simYears.toFixed(1)+(G.timeDilation<0.98?` · ⏳×${G.timeDilation.toFixed(2)}`:'');
 
+  $('flightStatus').textContent=G.mode==='travel'?'TRANSIT':G.autopilot?'AUTOPILOT':ship.warp>1.05?'WARP ACTIVE':'IMPULSE';
+  $('aimLabel').textContent=G.autopilot?'COURSE: '+G.autopilot.name.toUpperCase():G.cam.focus==='body'?'TARGET LOCK':G.cam.focus==='overview'?'SYSTEM VIEW':'FREE FLIGHT';
+  $('btnAutoFlight').classList.toggle('on',!!G.autopilot);
+  $('btnAutoFlight').setAttribute('aria-pressed',String(!!G.autopilot));
   const near=nearestBody();
   if(near.body) $('nearestVal').textContent=`${near.body.name} · ${fmtDist(near.dist, near.body)}`;
 
@@ -414,7 +426,7 @@ function drawMinimap(){
   mctx.fillStyle='rgba(2,4,14,.94)'; mctx.fillRect(0,0,W2,H2);
   // extent from planet positions
   let ext=_sextent();
-  const scale=(Math.min(W2,H2)/2-14)/Math.max(ext,200);
+  const scale=(Math.min(W2,H2)/2-14)/Math.max(ext,0.01);
   const mx=x=>W2/2+x*scale, my=z=>H2/2+z*scale;
   // orbits
   mctx.strokeStyle='rgba(255,255,255,.12)'; mctx.lineWidth=1;
@@ -425,13 +437,13 @@ function drawMinimap(){
   // stars
   for(const s of G.system.stars){
     mctx.fillStyle=s.color; mctx.shadowColor=s.glow; mctx.shadowBlur=7;
-    mctx.beginPath(); mctx.arc(mx(s.x),my(s.z),Math.max(2.4,s.size*0.14),0,TAU); mctx.fill();
+    mctx.beginPath(); mctx.arc(mx(s.x),my(s.z),clamp((s.rAU||0.01)*scale,2.4,8),0,TAU); mctx.fill();
     mctx.shadowBlur=0;
   }
   // planets
   for(const p of G.system.planets){
     mctx.fillStyle=isDiscovered(p)?'#6ee7b7':p.color;
-    mctx.beginPath(); mctx.arc(mx(p.x),my(p.z),Math.max(1.8,p.r*0.07+1),0,TAU); mctx.fill();
+    mctx.beginPath(); mctx.arc(mx(p.x),my(p.z),clamp((p.rVis||0.001)*scale,2,5),0,TAU); mctx.fill();
     if(G.selected===p){ mctx.strokeStyle='#fff'; mctx.stroke(); }
   }
   // autopilot course
@@ -456,10 +468,10 @@ function drawMinimap(){
   mctx.restore();
 }
 function _sextent(){
-  let ext=300;
+  let ext=0.01;
   for(const p of G.system.planets){
     const par = p.parent<0?0:Math.hypot(G.system.stars[p.parent].x,G.system.stars[p.parent].z);
-    ext=Math.max(ext, par+p.orbit+p.r);
+    ext=Math.max(ext, par+p.orbit+(p.rVis||0.001));
   }
   return ext;
 }
@@ -808,6 +820,7 @@ function drawGalaxy(now){
 }
 function selectGalaxySystem(id){
   galSelectedId=id;
+  if(typeof applyBookmarkButton==='function') applyBookmarkButton();
   const sys=getSystem(id);
   $('galName').textContent=sys.name;
   $('galKick').style.color=sys.stars[0].color;
@@ -995,10 +1008,10 @@ function updateTravelBar(){
     let pct=0, remTxt=G.travel.ly+' ly';
     if(dp){
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
-      const effD=effDist(dest.ly||0);
+      const effD=Math.max(1,G.travel?.totalDistAu||G.manualWarp?.totalDistAu||effDist(dest.ly||0));
       pct=clamp((effD-distRem)/effD*100,0,100);
-      const remLy=distRem>0 ? Math.pow(distRem/5000, 1/0.6) : 0;
-      remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+      const remLy=distRem>0 ? distRem/LY_AU : 0;
+      remTxt=fmtLy(remLy);
     }
     wrap.classList.add('show');
     $('travelFill').style.width=pct+'%';
@@ -1012,10 +1025,10 @@ function updateTravelBar(){
     let pct=0, remTxt=dest?dest.ly+' ly':'';
     if(dp){
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
-      const effD=effDist(dest.ly||0);
+      const effD=Math.max(1,G.travel?.totalDistAu||G.manualWarp?.totalDistAu||effDist(dest.ly||0));
       pct=clamp((effD-distRem)/effD*100,0,100);
-      const remLy=distRem>0 ? Math.pow(distRem/5000, 1/0.6) : 0;
-      remTxt=remLy>=1000?(remLy/1000).toFixed(remLy>=10000?0:1)+'k ly':Math.round(remLy)+' ly';
+      const remLy=distRem>0 ? distRem/LY_AU : 0;
+      remTxt=fmtLy(remLy);
     }
     const stateTxt=mw.state==='paused'?' · ⏸ progress held':(mw.state==='offcourse'?' · ⚠ off-course':' — keep heading at the star');
     $('travelFill').style.width=pct+'%';

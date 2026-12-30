@@ -14,8 +14,10 @@ stylesheet, so `file://` works).
 Warp-Drive/
 ├── index.html        ← page shell + panels + galaxy-map / help / settings / hangar modals
 ├── css/
-│   └── style.css     ← all styling (HUD, galaxy views, travel bar…)
+│   ├── style.css     ← responsive flight deck and design system
+│   └── panels.css    ← dialog components
 └── js/
+    ├── catalog.js    ← astronomical positions (load before data.js)
     ├── data.js       ← catalogue: 162 star systems, stars & planets (real data)
     ├── state.js      ← game state, 3D maths, body positions, persistence,
     │                   save export/import, charting helpers
@@ -41,13 +43,45 @@ Warp-Drive/
     ├── input.js      ← keyboard flight, orbital camera, click-select
     ├── ui.js         ← HUD, inspector, mission log, galaxy maps, minimap,
     │                   discovery logbook, achievements
-    └── main.js       ← game loop, flight physics, autopilot, interstellar warp
+    ├── main.js       ← game loop, flight physics, autopilot, interstellar warp
+    └── flightdeck.js ← panel controls, destination search, bookmarks, photo mode
 ```
 
 > Classic scripts share one global scope, so **load order matters** (it matches
 > the order above): `sites.js` uses `TAU` from `state.js` and the seeded helpers
 > `_hashSeed` / `_rand` / `DEG` from `data.js`. `ships.js` must load before
 > `render3d.js`, `ui.js`, and `main.js`.
+
+
+## Final edition — flight deck
+
+The `final` branch introduces a new responsive flight deck rather than replacing
+the tested catalogue and physics from `main`. It runs offline with no external
+dependencies, and retains the existing save keys.
+
+- Responsive atlas, telemetry, target inspector and orbital radar; all four
+  panels are accessible from the mobile dock.
+- Search the galaxy map by destination, planet or object type. Filter systems,
+  deep-sky sites, bookmarks and unvisited destinations. Bookmarks are stored
+  locally in the browser.
+- Press **P** (or choose **Photo**) to remove the interface, map markers,
+  reticles and orbit lines. Save a clean PNG and return to flight.
+- Responsive touch controls, pointer capture and input reset on focus loss.
+- Corrected astronomical-catalogue load order, AU-scaled ship, ring, moon,
+  scan, radar and site visualization sizes, bounded warp arrival and actual
+  origin-to-destination progress. Visual body/ship scales remain exaggerated
+  for visibility, and deep-sky scenery is artistic.
+- Warp remains continuous with the existing speed curve. The default WF 9.9
+  can make real interstellar distances slow; set a larger maximum in Settings
+  if you want shorter journeys.
+
+### Validation
+
+Run `node --test` and `for f in js/*.js; do node --check "$f"; done`.
+The additional flight-deck suite boots every script in HTML load order, exercises
+search/bookmarks and mobile/photo initialization, renders all 234 destinations
+against a Canvas API test harness, and checks warp arrival and scale regressions.
+The harness is not a visual browser test.
 
 ## ▶ Open it
 

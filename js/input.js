@@ -32,6 +32,7 @@ addEventListener('keydown', e=>{
     if(e.code==='Escape' && typeof e.target.blur==='function'){ e.target.blur(); }
     else return;
   }
+  if(e.code==='Space' && e.target?.tagName==='BUTTON') return;
   if(e.code==='Escape' || e.code==='KeyM' || e.code==='KeyB' || e.code==='KeyH'){} else {
     const modalOpen=['galaxyModal','settingsModal','helpModal','logbookModal','shipModal']
       .some(id=>document.getElementById(id)?.classList.contains('open'));
@@ -54,7 +55,15 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyH') toggleHelp();
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; });
-addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; touchWarp=false; });
+function clearFlightInputs(){
+  for(const k in keys) keys[k]=false;
+  touchWarp=false;
+  Object.assign(touchState,{joyX:0,joyY:0,up:false,down:false,brake:false,warp:false});
+  document.querySelectorAll('.held').forEach(el=>el.classList.remove('held'));
+  const knob=document.getElementById('joyKnob');if(knob) knob.style.transform='translate(-50%,-50%)';
+}
+addEventListener('blur',clearFlightInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFlightInputs();});
 
 function initPointer(canvas){
   // touch pinch-zoom state
@@ -64,9 +73,10 @@ function initPointer(canvas){
   canvas.addEventListener('pointerdown', e=>{
     if(e.pointerType==='touch') touches.set(e.pointerId, {x:e.clientX,y:e.clientY});
     if(touches.size===2){
+      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
       const pts=[...touches.values()];
       pinchDist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
-      mouse.down=false; mouse.dragging=false; return;
+      mouse.down=false; mouse.dragging=true; return;
     }
     mouse.down=true; mouse.dragging=false; mouse.moved=0;
     mouse.lastX=e.clientX; mouse.lastY=e.clientY; mouse.sx=e.clientX; mouse.sy=e.clientY;
@@ -99,7 +109,7 @@ function initPointer(canvas){
   canvas.addEventListener('pointerup', e=>{
     if(e.pointerType==='touch') touches.delete(e.pointerId);
     if(touches.size<2) pinchDist=null;
-    if(touches.size===1) return; // ignore lift during/after pinch
+    if(touches.size===1){mouse.dragging=true;return;} // ignore lift during/after pinch
     mouse.down=false;
     if(!mouse.dragging && G.mode==='system'){
       // click-select nearest body to cursor (screen space)
@@ -127,10 +137,10 @@ function initPointer(canvas){
 /* on-screen warp hold button (mouse + touch) */
 function initWarpButton(btn){
   if(!btn) return;
-  const on=e=>{ e.preventDefault(); touchWarp=true; btn.classList.add('held'); };
+  const on=e=>{ e.preventDefault(); try{btn.setPointerCapture(e.pointerId);}catch(_){} touchWarp=true; btn.classList.add('held'); };
   const off=()=>{ touchWarp=false; btn.classList.remove('held'); };
   btn.addEventListener('pointerdown', on);
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev, off));
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev, off));
 }
 
 /* read current thrust input in camera space -> world vector (or null) */
@@ -164,14 +174,16 @@ function initMobileControls(){
   if(!isMobileDevice()) return;
   document.body.classList.add('is-mobile');
   touchState.active=true;
-  const warn=$('mobileWarn'); if(warn) warn.classList.add('show');
+  const warn=$('mobileWarn');
+  try{if(warn&&!localStorage.getItem('warp-drive-mobile-intro'))warn.classList.add('show');}
+  catch(_){if(warn)warn.classList.add('show');}
 
   const bindHold = (id, prop, onTap) => {
     const el=$(id); if(!el) return;
-    const on=e=>{ e.preventDefault(); touchState[prop]=true; el.classList.add('held'); };
+    const on=e=>{ e.preventDefault(); try{el.setPointerCapture(e.pointerId);}catch(_){} touchState[prop]=true; el.classList.add('held'); };
     const off=e=>{ e.preventDefault(); touchState[prop]=false; el.classList.remove('held'); if(onTap && e.type==='pointerup'){} };
     el.addEventListener('pointerdown', on);
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, off));
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev, off));
   };
   bindHold('mcUp','up');
   bindHold('mcDown','down');

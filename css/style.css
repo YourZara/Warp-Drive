@@ -1,347 +1,223 @@
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --panel:rgba(8,12,26,.80); --border:rgba(255,255,255,.13);
-  --text:#eef1ff; --muted:#98a2c8; --accent:#38bdf8;
+/* Warp Drive flight deck: independent HUD over a live simulation. */
+:root {
+  color-scheme: dark;
+  --base:#070a12; --panel:rgba(9,15,26,.88); --border:#26394a;
+  --text:#ebf5f6; --muted:#9aafbd; --accent:#6ee7dc; --bright:#9af8ed; --gold:#f7c477;
+  --radius:14px; --rail:clamp(240px,21vw,310px);
 }
-html,body{height:100%;overflow:hidden;background:#02020a;color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--base);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:background .18s,border-color .18s,color .18s;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--bright);outline-offset:3px}
+button:not(:disabled):hover{border-color:var(--accent);color:#fff}
+button:active:not(:disabled){filter:brightness(1.14)}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#344f59;border-radius:8px}
 #scene{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
-.glass{background:var(--panel);border:1px solid var(--border);border-radius:16px;
-  backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 18px 44px rgba(0,0,0,.5)}
-button{font-family:inherit}
-button.act{border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;padding:9px 6px;
-  border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
-button.act:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
-button.act.on{background:linear-gradient(90deg,#7c6cff,#38bdf8);border:none}
-button.act:disabled{opacity:.55;cursor:default;transform:none}
-button.act:active{transform:scale(.97)}
-
-/* ---------- HUD (top-left) ---------- */
-#hud{position:fixed;top:16px;left:16px;z-index:30;padding:14px 16px;width:302px}
-#hud .kicker{font-size:10px;letter-spacing:.22em;color:var(--accent);font-weight:800}
-#sysName{font-size:20px;font-weight:900;letter-spacing:-.01em;margin:3px 0 1px;
-  background:linear-gradient(90deg,#fff,#7dd3fc 55%,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-#hud .ship{font-size:12px;color:var(--muted)}
-#hud .ship b{color:#fff}
-#btnGalaxyTop{width:100%;margin-top:10px;padding:9px;border-radius:11px;cursor:pointer;font-weight:800;font-size:13px;
-  color:#fff;border:1px solid rgba(129,140,248,.55);background:linear-gradient(90deg,rgba(56,189,248,.28),rgba(129,140,248,.4));transition:all .15s}
-#btnGalaxyTop:hover{filter:brightness(1.3)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:8px 10px;min-width:0}
-.stat .lab{font-size:9.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat .val{font-size:14.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat .val small{font-size:10px;color:var(--muted);font-weight:600}
-#nearestVal{color:#7dd3fc}
-
-/* ---------- mission (left) ---------- */
-#mission{position:fixed;left:16px;top:266px;z-index:30;width:302px;padding:13px 15px;max-height:calc(100vh - 290px);overflow:auto}
-#mission h3{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
-#mission h3 span{color:#fff}
-#progWrap{height:7px;border-radius:99px;background:rgba(255,255,255,.09);margin:9px 0 8px;overflow:hidden}
-#prog{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8,#e879f9);transition:width .5s}
-#missionNote{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px}
-.subLab{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
-#planetList,#starList{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
-.plist{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;text-align:left;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#cfd6f5;
-  padding:6px 8px;border-radius:9px;cursor:pointer;transition:all .15s;min-width:0}
-.plist:hover{background:rgba(255,255,255,.11)}
-.plist.sel{border-color:#fff;color:#fff;background:rgba(255,255,255,.13)}
-.plist .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset -2px -2px 3px rgba(0,0,0,.5)}
-.plist .pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plist .check{margin-left:auto;font-size:11px;opacity:0;transform:scale(.4);transition:all .3s;flex:none}
-.plist.done .check{opacity:1;transform:scale(1)}
-.plist.done{color:#a7f3d0}
-#sysSelect{width:100%;background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--border);
-  border-radius:10px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer;outline:none}
-#sysSelect option{background:#0b1020}
-
-/* ---------- info (right) ---------- */
-#info{position:fixed;top:16px;right:16px;z-index:30;width:290px;padding:16px 17px;max-height:calc(100vh - 40px);overflow:auto}
-#infoKick{font-size:10px;letter-spacing:.2em;font-weight:800}
-#infoName{font-size:26px;font-weight:900;line-height:1.05;margin:4px 0 2px}
-#infoType{font-size:12px;color:var(--muted)}
-#infoDesc{font-size:12.5px;line-height:1.55;color:#c3caf0;margin:10px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.grid .cell{background:rgba(255,255,255,.05);border-radius:10px;padding:7px 9px;min-width:0}
-.grid .lab{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
-.grid .v{font-size:12.5px;font-weight:700;margin-top:2px}
-#distShip{margin-top:11px;font-size:12.5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
-  border-radius:10px;padding:8px 10px;line-height:1.55}
-#distShip b{color:#7dd3fc}
-.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
-
-/* ---------- warp gauge (bottom centre) ---------- */
-#warpBox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(440px,50vw);
-  padding:12px 16px 11px;text-align:center;user-select:none}
+.glass{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 40px #0007;backdrop-filter:blur(14px)}
+button,.mapbtns button,.maprow button,.focusrow button,.act,.qBtn,.galViewBtns button,.scRow.btnRow button{
+  color:#d8e8ed;background:#132331;border:1px solid #2d4554;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:650;
+}
+button.primary,.act.on,.qBtn.sel,.galViewBtns button.on,.focusrow button.on,.maprow button.on,.scRow.btnRow button.on{background:var(--accent);color:#06242a;border-color:var(--accent);font-weight:800}
+button.primary:hover,.act.on:hover,.qBtn.sel:hover{background:var(--bright);color:#06242a}
+button.held{background:var(--bright)!important;color:#06242a!important;box-shadow:0 0 20px #6ee7dc55}
+kbd{font-family:ui-monospace,monospace;font-size:10px;font-weight:600;line-height:1.1;display:inline-block;border:1px solid #ffffff26;border-radius:4px;padding:3px 5px;color:inherit;background:#ffffff08}
+.eyebrow,.subLab,.lab{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{color:var(--accent)}
+.signal{display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 10px var(--accent);margin-right:5px}
+#flightHeader{position:fixed;z-index:40;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 15px;min-height:63px}
+.brand{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.brandmark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid #6ee7dc70;background:#6ee7dc15;color:var(--accent);font-size:27px}
+.brand strong{font-size:19px;letter-spacing:.08em;line-height:1.05;display:block}
+.brand strong span{color:var(--accent)}
+.brandSub{display:block;font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.14em;text-transform:uppercase}
+.location{flex:1;min-width:0}
+.location h1{font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.headerNav{display:flex;align-items:center;gap:6px}
+.headerNav button{white-space:nowrap}
+.headerNav kbd{margin-left:4px}
+.rail{position:fixed;top:88px;bottom:12px;width:var(--rail);display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:30}
+.rail>*{pointer-events:auto;min-height:0;overflow:auto;scrollbar-gutter:stable}
+.leftRail{left:12px}.rightRail{right:12px}
+.flight-panel{padding:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.panel-head h2{font-size:18px;line-height:1.25;margin-top:4px;font-weight:650;letter-spacing:-.025em}
+.panel-symbol{color:var(--accent);font-size:24px}
+#mission{flex:1 1 auto}
+#mission h3,#mapBox h3{display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+#missionTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#progText,#mapSysName{color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#progWrap,#warpTrack{height:5px;background:#223542;border-radius:3px;overflow:hidden}
+#progWrap{margin:8px 0}
+#prog,#warpFill{width:0;height:100%;background:linear-gradient(90deg,#379cbf,var(--accent));border-radius:3px}
+#prog{transition:width .4s}
+#missionNote{font-size:11px;line-height:1.5;color:var(--muted);margin-bottom:14px}
+.subLab{margin:11px 0 7px}
+#planetList,#starList{display:grid;grid-template-columns:1fr;gap:4px}
+.plist{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;min-width:0;background:#0f1d28}
+.plist .dot,.gchip i,.logWorld .dot{width:12px;height:12px;flex:none;border-radius:50%;box-shadow:inset -3px -2px 4px #0007}
+.pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist .check{margin-left:auto;opacity:0;color:#9ef1b8}
+.plist.done .check{opacity:1}
+.plist.sel{border-color:var(--accent);background:#16403e;color:var(--bright)}
+select,input{background:#0b1722;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;min-width:0}
+#sysSelect{width:100%;font-size:12px}
+#mapBox{flex:0 0 auto;max-height:47%;padding:11px}
+#minimap{display:block;width:100%;height:auto;max-height:170px;object-fit:contain;margin:8px 0;background:#050b13;border-radius:8px;border:1px solid #223542}
+.mapbtns,.maprow,.focusrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
+.focusrow,.maprow.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mapbtns button,.maprow button,.focusrow button{padding:6px 3px;font-size:10px}
+#info{flex:1 1 auto}
+#infoName{font-size:clamp(24px,2.5vw,32px);font-weight:650;letter-spacing:-.045em;line-height:1.1}
+#infoType{font-size:12px;color:var(--muted);margin-top:6px}
+.target-dot{width:22px;height:22px;flex:none;border-radius:50%;background:#6ee7dc;box-shadow:inset -6px -4px 8px #0008,0 0 14px #8dfafa25}
+#infoDesc{font-size:13px;line-height:1.6;margin:14px 0;color:#c4d3df}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid .cell,.stat{background:#0b1722;border:1px solid #263745;border-radius:8px;padding:9px;min-width:0}
+.grid .v,.stat .val{font-size:13px;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin-top:5px}
+#distShip{margin-top:12px;padding:10px;border-left:2px solid var(--accent);background:#112b30;font-size:12px;line-height:1.5;color:#cfeced}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#hud{flex:0 0 auto;max-height:46%}
+.ship{font-size:11px;color:var(--muted);margin-bottom:10px;overflow-wrap:anywhere}
+.ship b{color:var(--text)}
+.flight-status{font:700 10px ui-monospace,monospace;color:var(--accent);padding:6px 8px;background:#12322f;border:1px solid #28645b;border-radius:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat:first-child{grid-column:span 2}
+.stat:first-child .val{font-size:19px}
+.stat .val small{font-size:10px;font-weight:500;color:var(--muted);display:inline}
+#btnShipModel{width:100%;margin-top:9px;text-align:left}
+.centerHUD{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:10;display:grid;justify-items:center;gap:10px}
+.aim{width:50px;height:50px;position:relative;display:grid;place-items:center;opacity:.65}
+.aim:before,.aim:after{content:"";position:absolute;width:36px;height:36px;border:1px solid #a4edeb;border-radius:50%}
+.aim:after{height:48px;width:48px;border-color:#a4edeb44}
+.aim span{position:absolute;width:8px;height:1px;background:#a4edeb;left:0;top:50%}
+.aim span:nth-child(2){left:auto;right:0}
+.aim i{width:4px;height:4px;background:#d5ffff;border-radius:50%}
+.aim-label{color:#b2d7db;font:600 10px ui-monospace,monospace;letter-spacing:.15em;text-shadow:0 1px 4px #000}
+#warpBox{position:fixed;z-index:31;bottom:12px;left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 2 * var(--rail) - 50px));padding:14px;user-select:none}
 #warpRow{display:flex;justify-content:space-between;align-items:baseline}
-#warpLab{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:800}
-#warpVal{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
-#warpTrack{height:10px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:7px;overflow:hidden}
-#warpFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#164e63,#22d3ee,#818cf8)}
-#warpBox.hot #warpFill{background:linear-gradient(90deg,#22d3ee,#818cf8,#f0abfc,#fb923c)}
-#warpBox.hot #warpVal{color:#fdba74}
-#warpHint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6}
-#warpHint b{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
-  border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:10.5px}
-#btnWarpTouch{margin-top:9px;width:100%;padding:10px;border-radius:12px;border:1px solid rgba(129,140,248,.5);
-  background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(129,140,248,.35));color:#fff;font-weight:800;
-  font-size:13px;letter-spacing:.08em;cursor:pointer;touch-action:none}
-#btnWarpTouch:active,#btnWarpTouch.held{background:linear-gradient(90deg,#38bdf8,#818cf8)}
-#btnShipModel{margin-top:7px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(167,139,250,.5);
-  background:rgba(139,92,246,.12);color:#ddd6fe;font-weight:800;font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:all .15s}
-#btnShipModel:hover{background:rgba(139,92,246,.26)}
-
-/* manual-warp arrival flash (covers the scene swap so it feels like dropping out of warp) */
-#warpFlash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .5s ease-out;
-  background:radial-gradient(circle at 50% 50%,rgba(220,245,255,.97) 0%,rgba(140,210,255,.75) 34%,rgba(80,140,255,.28) 62%,rgba(40,80,220,0) 82%)}
-
-/* mobile warning overlay (shown on phones/tablets — game is designed for laptop) */
-#mobileWarn{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-  background:rgba(3,5,16,.78);backdrop-filter:blur(6px);padding:20px}
+#warpLab{font:700 11px ui-monospace,monospace;color:var(--muted);letter-spacing:.12em}
+#warpVal{font:700 20px ui-monospace,monospace;color:var(--bright);letter-spacing:-.04em}
+#warpTrack{height:9px;margin-top:8px;background:repeating-linear-gradient(90deg,#253d47 0 10px,#10232d 10px 12px)}
+#warpBox.hot #warpVal{color:var(--gold)}
+#warpBox.hot #warpFill{background:linear-gradient(90deg,#4ed8e2,#9cf5c9,#f7c477);box-shadow:0 0 12px #f7c477}
+.warp-ticks{display:flex;justify-content:space-between;color:var(--muted);font:9px ui-monospace,monospace;margin:5px 0 11px}
+.command-row{display:flex;gap:6px}
+.command-row button{white-space:nowrap;padding:10px 9px;touch-action:none}
+#btnWarpTouch{flex:1;font-size:11px;letter-spacing:.04em}
+#warpHint{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;color:var(--muted);font-size:10px;margin-top:9px}
+#panelDock,#btnReturnPhoto,#btnPhotoShot{display:none}
+#mobileControls{display:none}
+#mobileWarn{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:#03090ddd;backdrop-filter:blur(8px);padding:20px}
 #mobileWarn.show{display:flex}
-.mwCard{max-width:430px;width:100%;padding:28px 26px;border-radius:20px;text-align:center;
-  background:linear-gradient(160deg,rgba(30,41,82,.92),rgba(13,18,44,.95));
-  border:1px solid rgba(125,211,252,.35);box-shadow:0 24px 70px rgba(0,0,0,.6)}
-.mwIcon{font-size:44px;line-height:1}
-.mwCard h2{margin:12px 0 10px;font-size:21px;color:#e0f2fe;letter-spacing:.02em}
-.mwCard p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#b6c4e8}
-.mwCard b{color:#fde68a}
-#btnMobileOk{margin-top:6px;padding:11px 22px;border-radius:12px;border:1px solid rgba(125,211,252,.55);
-  background:rgba(56,189,248,.16);color:#bae6fd;font-weight:800;font-size:14px;cursor:pointer}
-#btnMobileOk:active{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff}
-
-/* ---------- hangar / ship customisation ---------- */
-.shipPanel{width:min(920px,94vw);max-height:92vh;overflow:auto;padding:22px 24px}
-.shipHead{display:flex;justify-content:space-between;align-items:flex-start}
-.shipPanel .kick{font-size:10px;letter-spacing:.22em;color:#a78bfa;font-weight:800}
-.shipHead h2{margin:4px 0 0;font-size:22px;color:#f1f5ff}
-.xBtn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;border-radius:10px;width:34px;height:34px;font-size:15px;cursor:pointer}
-.shipHint{margin:10px 0 14px;color:#9fb0d8;font-size:13px}
-#shipCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.shipCard{border:1px solid rgba(148,163,255,.22);background:rgba(15,23,52,.55);border-radius:14px;padding:12px 13px;cursor:pointer;transition:all .15s}
-.shipCard:hover{border-color:rgba(167,139,250,.65);transform:translateY(-1px)}
-.shipCard.sel{border-color:#a78bfa;background:linear-gradient(160deg,rgba(76,29,149,.35),rgba(15,23,52,.6));box-shadow:0 0 18px rgba(139,92,246,.25)}
-.scName{font-weight:800;color:#f1f5ff;font-size:15px}
-.scSpec{color:#7dd3fc;font-size:11px;margin:3px 0}
-.scDesc{color:#a8badd;font-size:12px;line-height:1.45;min-height:34px}
-.scFoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#4ade80;font-weight:700}
-.scFly{background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.5);color:#bae6fd;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
-.shipCard.sel .scFly{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff}
-.shipCustom{margin-top:16px;border-top:1px solid rgba(148,163,255,.18);padding-top:14px;display:flex;flex-direction:column;gap:10px}
-.scRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.scLab{width:110px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#c7d2fe;text-transform:uppercase}
-.swRow{display:flex;gap:8px}
-.sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
-.sw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(125,211,252,.7),0 0 12px rgba(125,211,252,.5)}
-#shipNameIn{flex:1;min-width:180px;background:rgba(8,12,28,.7);border:1px solid rgba(148,163,255,.35);color:#f1f5ff;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;outline:none}
-#shipNameIn:focus{border-color:#7dd3fc}
-.scRow.btnRow button{flex:1;padding:9px;border-radius:11px;border:1px solid rgba(148,163,255,.35);background:rgba(128,140,248,.1);color:#c7d2fe;font-weight:800;font-size:13px;cursor:pointer}
-.scRow.btnRow button.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
-@media (max-width:760px){#shipCards{grid-template-columns:1fr}}
-
-/* ---------- settings menu (⚙) ---------- */
-.settingsPanel{width:min(640px,94vw);max-height:92vh;overflow:auto;padding:22px 24px}
-.setSec{margin-top:18px;border-top:1px solid rgba(148,163,255,.16);padding-top:14px}
-.setSec:first-of-type{border-top:none}
-.setTitle{font-size:14px;font-weight:800;color:#f1f5ff;letter-spacing:.04em}
-.setHint{color:#9fb0d8;font-size:12.5px;line-height:1.5;margin:7px 0 11px}
-.warpPresets{display:flex;gap:8px;flex-wrap:wrap}
-.warpPresets button{flex:1;min-width:96px;padding:11px 8px;border-radius:12px;border:1px solid rgba(251,191,36,.5);
-  background:rgba(251,191,36,.1);color:#fde68a;font-weight:800;font-size:14px;cursor:pointer;transition:all .15s}
-.warpPresets button:hover{background:rgba(251,191,36,.22)}
-.warpPresets button.sel{background:linear-gradient(90deg,#f59e0b,#f97316);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(249,115,22,.45)}
-.warpCustom{display:flex;gap:8px;margin-top:9px}
-#warpMaxIn{flex:1;background:rgba(8,12,28,.7);border:1px solid rgba(148,163,255,.35);color:#f1f5ff;border-radius:11px;padding:10px 12px;font-size:14px;font-weight:700;outline:none;min-width:0}
-#warpMaxIn:focus{border-color:#fbbf24}
-#btnWarpMaxApply{padding:10px 16px;border-radius:11px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.14);color:#fde68a;font-weight:800;font-size:13px;cursor:pointer}
-.setNow{margin-top:10px;font-size:13px;color:#c7d2fe}
-.setNow b{color:#fbbf24}
-.setNow span{color:#8ea0c9;font-size:11.5px}
-.qRow{display:flex;gap:7px;flex-wrap:wrap}
-.qBtn{padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,255,.35);background:rgba(128,140,248,.08);color:#c7d2fe;font-weight:800;font-size:12.5px;cursor:pointer}
-.qBtn.sel{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
-.hudRow{display:flex;gap:7px;margin-top:8px}
-.hudRow button{flex:1;min-width:0;padding:8px 8px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;
-  border:1px solid rgba(148,163,255,.45);background:rgba(20,28,64,.55);color:#e0e7ff;backdrop-filter:blur(8px);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#btnSettings:hover{background:rgba(67,76,160,.6)}
-
-/* ---------- minimap box (bottom right) ---------- */
-#mapBox{position:fixed;right:16px;bottom:16px;z-index:30;padding:11px 12px;width:216px}
-#mapBox h3{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
-#mapBox h3 span{color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#minimap{display:block;width:192px;height:152px;border-radius:10px;background:rgba(0,0,5,.55)}
-.mapbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
-.mapbtns button,.maprow button,.focusrow button{border:1px solid var(--border);background:rgba(255,255,255,.06);color:#dbe1ff;border-radius:8px;
-  padding:6px 2px;font-size:11px;font-weight:700;cursor:pointer}
-.mapbtns button:hover,.maprow button:hover,.focusrow button:hover{background:rgba(255,255,255,.15)}
-.mapbtns button.on,.maprow button.on,.focusrow button.on{background:#38bdf8;color:#04202f;border-color:#38bdf8}
-.maprow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
-.maprow.triple{grid-template-columns:repeat(3,1fr)}
-.focusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
-.focusrow button.on{background:#818cf8;color:#fff;border-color:#818cf8}
-
-/* ---------- keys hint ---------- */
-#keysHint{position:fixed;left:16px;bottom:16px;z-index:25;font-size:11px;color:var(--muted);line-height:1.75;
-  background:rgba(8,12,26,.55);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px)}
-#keysHint b{color:#e6eaff;background:rgba(255,255,255,.1);border-radius:4px;padding:0 4px;border:1px solid rgba(255,255,255,.15)}
-
-/* ---------- toast ---------- */
-#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:80;
-  background:rgba(8,12,26,.92);border:1px solid var(--border);padding:10px 18px;border-radius:999px;
-  font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .35s;white-space:nowrap;
-  backdrop-filter:blur(10px);max-width:94vw;text-overflow:ellipsis;overflow:hidden}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* ---------- interstellar travel bar ---------- */
-#travelWrap{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:70;width:min(540px,92vw);
-  padding:11px 14px;display:none;align-items:center;gap:12px}
-#travelWrap.show{display:flex}
-#travelText{font-size:12.5px;font-weight:700;white-space:nowrap}
-#travelTrack{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-#travelFill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a5b4fc,#f0abfc)}
-#btnAbortTravel{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
-  border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-
-/* ---------- modals (galaxy map / help) ---------- */
-.modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
-  background:rgba(2,3,10,.72);backdrop-filter:blur(6px)}
-.modal.open{display:flex}
-#galaxyCard{width:min(1080px,95vw);max-height:93vh;display:grid;grid-template-columns:1fr 298px;overflow:hidden}
-#galLeft{padding:14px 14px 10px;min-width:0}
-#galLeft h2{font-size:16px;font-weight:900;letter-spacing:.04em}
-#galLeft .sub{font-size:11.5px;color:var(--muted);margin:2px 0 10px}
-#galaxyCanvas{width:100%;height:auto;display:block;border-radius:12px;background:#040612;cursor:crosshair}
-#galRight{padding:18px;border-left:1px solid var(--border);overflow:auto}
-#galKick{font-size:10px;letter-spacing:.2em;font-weight:800}
-#galName{font-size:24px;font-weight:900;margin:4px 0 2px;line-height:1.1}
-#galMeta{font-size:12px;color:#7dd3fc;font-weight:700}
-#galDesc{font-size:12.5px;line-height:1.6;color:#c3caf0;margin:10px 0 12px}
-#galPlanets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.gchip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 9px}
-.gchip i{width:9px;height:9px;border-radius:50%;display:block}
-#btnGalWarp{width:100%;padding:12px;font-size:14px}
-#btnGalClose{width:100%;margin-top:8px}
-#helpCard{width:min(520px,94vw);max-height:92vh;overflow:auto;padding:22px 24px}
-#helpCard h2{font-size:20px;font-weight:900;margin-bottom:4px}
-#helpCard p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:14px}
-#helpCard table{width:100%;border-collapse:collapse;font-size:13px}
-#helpCard td{padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);color:#c3caf0;line-height:1.45}
-#helpCard td:first-child{width:150px;color:#fff;font-weight:700}
-#helpCard b.key{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
-  border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;white-space:nowrap}
-#btnHelpClose{width:100%;margin-top:16px}
-
-@media (max-height:820px){ #keysHint{display:none} }
-@media (max-width:1080px){
-  #mission{display:none}
-  #keysHint{display:none}
-}
-@media (max-width:860px){
-  #galaxyCard{grid-template-columns:1fr;overflow:auto}
-  #galRight{border-left:none;border-top:1px solid var(--border)}
-  #mapBox{display:none}
-}
-@media (max-width:640px){
-  #info{display:none}
-  #hud{width:calc(100vw - 32px)}
-  #warpBox{width:calc(100vw - 32px)}
+.mwCard{width:min(420px,100%);border:1px solid var(--border);background:#0c202a;border-radius:18px;padding:26px;text-align:center;box-shadow:0 15px 60px #0008}
+.mwIcon{font-size:32px;color:var(--accent)}.mwCard h2{font-size:24px;margin:10px 0}.mwCard p{color:var(--muted);margin:9px 0;line-height:1.55}.mwCard button{margin-top:12px;width:100%;padding:12px}
+#warpFlash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .5s ease-out;background:radial-gradient(circle,#e1fff9ee,#60dbe8aa 34%,#486cce55 62%,transparent 82%)}
+#toast{top:86px;max-width:min(650px,90vw);white-space:normal;text-align:center;border-color:#428881;background:#102a32}
+#travelWrap{top:90px;width:min(520px,calc(100vw - 2 * var(--rail) - 50px));flex-wrap:wrap;border-color:#428881}
+#travelText{flex-basis:100%;white-space:normal;overflow-wrap:anywhere}
+#travelFill{background:linear-gradient(90deg,#379cbf,var(--accent))}
+#btnAbortTravel{color:var(--gold)}
+.modal{background:#03090dd9;padding:12px}
+.modal>.glass{background:#0b1621;max-height:calc(100dvh - 24px);border:1px solid #314b59;box-shadow:0 24px 100px #000b}
+#galaxyCard{grid-template-columns:minmax(0,1fr) 310px}
+#galLeft,#galRight{min-width:0;padding:18px}
+#galLeft{overflow:auto}
+#galLeft h2,.shipHead h2,#helpCard h2{font-size:24px;letter-spacing:-.025em;font-weight:650}
+#galaxyCanvas{border:1px solid #263d4c;background:#020814}
+.galSearchRow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.galSearchRow input{flex:1 1 180px}
+.galSearchRow select{flex:0 1 155px;font-size:12px}
+.gal-results{max-height:150px;overflow:auto;display:grid;gap:4px;margin:0 0 10px;padding:5px;background:#050e16;border:1px solid var(--border);border-radius:8px}
+.gal-result{display:flex;justify-content:space-between;text-align:left;gap:8px;padding:8px}
+.gal-result span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal-result small{color:var(--muted);flex:none}
+#btnBookmark{width:100%;margin-bottom:8px}
+#btnBookmark[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.shipPanel .kick,.logbookPanel .kick,.kick{color:var(--accent);font:700 10px ui-monospace,monospace;letter-spacing:.1em}
+.shipCard,.logSys,.logStat,.settingsPanel .setSec{background:#101f2c;border-color:#263d4c}
+.shipCard.sel{background:#133834;border-color:var(--accent);box-shadow:none}
+.setSec{padding:12px;border-radius:8px}
+#galName,#infoName{color:var(--text)}
+body.photo-mode #flightHeader,body.photo-mode .rail,body.photo-mode #warpBox,body.photo-mode #mobileControls,body.photo-mode #panelDock,body.photo-mode .centerHUD,body.photo-mode #toast,body.photo-mode #travelWrap{display:none!important}
+body.photo-mode #btnReturnPhoto,body.photo-mode #btnPhotoShot{display:block;position:fixed;z-index:50;top:12px;padding:12px}
+#btnReturnPhoto{left:12px}#btnPhotoShot{right:12px}
+@media(max-width:1050px), (max-height:650px){
+  :root{--rail:214px}
+  #flightHeader{gap:12px}
+  .headerNav kbd{display:none}
+  .rail{bottom:12px}
+  #warpBox{padding:10px}
   #warpHint{display:none}
+  #btnAutoFlight,#btnBrakeFlight{font-size:10px;padding:8px 6px}
+  #btnWarpTouch{white-space:normal}
 }
-
-/* galaxy map view toggle */
-.galViewBtns{display:flex;gap:7px;margin:8px 0 9px}
-.galViewBtns button{border:1px solid var(--border);background:rgba(255,255,255,.06);color:#dbe1ff;
-  border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
-.galViewBtns button:hover{background:rgba(255,255,255,.14)}
-.galViewBtns button.on{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;border-color:transparent}
-
-/* ---------- logbook / codex ---------- */
-#btnLogbook{border-color:rgba(125,211,252,.4);background:rgba(14,34,58,.55);color:#e0f2fe}
-#btnLogbook:hover{background:rgba(30,64,110,.65)}
-#mission{top:326px;max-height:calc(100vh - 342px)}
-.logbookPanel{width:min(960px,96vw);max-height:92vh;overflow:auto;padding:22px 24px}
-.logbookPanel .kick{font-size:10px;letter-spacing:.22em;color:#7dd3fc;font-weight:800}
-.logStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:14px 0 12px}
-.logStat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:9px 11px;min-width:0}
-.logStat .lab{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logStat .v{font-size:15px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logStat .v small{font-size:10.5px;color:var(--muted);font-weight:600}
-.logTools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}
-#logSearch{flex:1;min-width:200px;background:rgba(8,12,28,.7);border:1px solid rgba(148,163,255,.35);color:#f1f5ff;
-  border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;outline:none}
-#logSearch:focus{border-color:#7dd3fc}
-.logNearest{white-space:nowrap;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.45);color:#bae6fd}
-.logNearest:hover{background:rgba(56,189,248,.22)}
-.logList{margin-bottom:6px}
-.logEmpty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
-.logSys{border:1px solid rgba(148,163,255,.18);border-radius:13px;padding:10px 12px;margin-bottom:9px;background:rgba(12,18,42,.45)}
-.logSys.charted{border-color:rgba(110,255,190,.35);background:rgba(12,42,34,.35)}
-.logSysHead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.logSysName{font-weight:800;font-size:14px;color:#f1f5ff}
-.logSysMeta{font-size:11.5px;color:var(--muted)}
-.logSysBadge{font-size:11px;font-weight:800;color:#a7f3d0;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);
-  border-radius:999px;padding:2px 8px}
-.logSys .logWarp{margin-left:auto;border:1px solid rgba(125,211,252,.45);background:rgba(56,189,248,.12);color:#bae6fd;
-  border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
-.logSys .logWarp:hover{background:rgba(56,189,248,.28)}
-.logWorlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
-.logWorld{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;padding:6px 9px;border-radius:9px;
-  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.035);color:#cfd6f5;cursor:pointer;transition:all .15s}
-.logWorld:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2)}
-.logWorld .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset -2px -2px 3px rgba(0,0,0,.5)}
-.logWorld .lwName{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logWorld .lwType{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.logWorld .lwState{font-size:11px;flex:none}
-.logWorld.found{color:#a7f3d0;border-color:rgba(110,255,190,.22);background:rgba(16,80,60,.22)}
-.logWorld.missing{opacity:.72}
-.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
-.ach{display:flex;gap:9px;align-items:flex-start;border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:9px 10px;
-  background:rgba(255,255,255,.03);opacity:.6}
-.ach .achIcon{font-size:20px;line-height:1;filter:grayscale(1)}
-.ach .achName{font-size:12.5px;font-weight:800;color:#eef1ff}
-.ach .achDesc{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
-.ach.unlocked{opacity:1;border-color:rgba(251,191,36,.42);background:linear-gradient(150deg,rgba(120,80,10,.25),rgba(20,26,52,.4))}
-.ach.unlocked .achIcon{filter:none}
-.ach.unlocked .achName{color:#fde68a}
-#btnGalRandom{width:100%;margin-bottom:8px;font-size:12px}
-@media (max-width:700px){
-  .logWorlds{grid-template-columns:1fr}
+@media(max-width:850px), (pointer:coarse){
+  #flightHeader{top:8px;left:8px;right:8px;gap:8px;padding:8px;flex-wrap:wrap;min-height:0}
+  .brandmark{width:28px;height:28px;font-size:20px}.brand strong{font-size:14px}.brandSub{display:none}
+  .location h1{font-size:14px}.location .eyebrow{font-size:8px}
+  .headerNav{width:100%;justify-content:space-between;gap:4px}
+  .headerNav button{flex:1;font-size:11px;padding:8px 4px}
+  .rail{display:contents}
+  .flight-panel{display:none!important;position:fixed;top:106px;left:8px;right:8px;bottom:auto;max-height:calc(100dvh - 265px)!important;z-index:45;padding:12px;overflow:auto}
+  .flight-panel.active-panel{display:block!important}
+  #planetList,#starList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panelDock{position:fixed;z-index:48;bottom:9px;left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  #panelDock button{font-size:11px;padding:9px 4px;background:#0d1c28;border-color:#3a5461}
+  #panelDock button[aria-pressed=true]{background:var(--accent);color:#08272c;border-color:var(--accent)}
+  #warpBox{bottom:54px;width:calc(100vw - 16px);padding:9px;max-width:480px}
+  #warpVal{font-size:16px}.warp-ticks{margin-bottom:7px}.command-row button{padding:7px}
+  #travelWrap{top:105px;width:calc(100vw - 16px);max-width:480px}
+  #toast{top:105px;font-size:12px}
+  #galaxyCard{display:flex;flex-direction:column;overflow:auto}
+  #galLeft,#galRight{overflow:visible;padding:12px}
+  #galRight{border-left:0;border-top:1px solid var(--border)}
+  #galLeft h2{font-size:18px}
+  #mobileControls{position:fixed;left:8px;right:8px;bottom:54px;z-index:39;align-items:end;justify-content:space-between;pointer-events:none}
+  body.is-mobile #mobileControls{display:flex}
+  body.is-mobile #warpBox{bottom:201px}
+  body.is-mobile .command-row{display:none}
+  .mc-left,.mc-right{pointer-events:auto}
+  .mc-right{display:grid;gap:5px}
+  .mc-row{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  .mc-btn{min-width:65px;padding:8px 6px;font-size:10px;min-height:30px;touch-action:none;background:#112333dd}
+  .mc-accent{background:#153d3b;color:var(--bright);border-color:#559d98}
+  .mc-warn{background:#40262c;color:#ffb9ad;border-color:#86515a}
+  #joyZone{position:relative;width:127px;height:127px;display:grid;place-items:center;touch-action:none}
+  #joyBase{width:112px;height:112px;border:1px solid #6ee7dc66;background:radial-gradient(circle,#193e47aa,#081321cc);border-radius:50%;position:relative}
+  #joyKnob{width:48px;height:48px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#b0f6ee,#4c9ba0 60%,#24414e);border:1px solid #a9fff1}
+  .joyHint{position:absolute;bottom:0;font:9px ui-monospace,monospace;color:var(--muted)}
+  body.is-mobile .flight-panel.active-panel{max-height:calc(100dvh - 320px)!important}
+  .centerHUD{top:46%}
+  #minimap{max-height:130px}
+  .shipPanel,.settingsPanel,.logbookPanel,#helpCard{width:100%;padding:14px}
+  .logStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #logSearch{min-width:0;width:100%;flex-basis:100%}
+  #shipCards{grid-template-columns:1fr}
+  .scRow{gap:8px}
 }
-/* Mobile controls (only shown when .is-mobile on body) */
-#mobileControls{display:none;position:fixed;left:0;right:0;bottom:0;z-index:85;
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;
-  justify-content:space-between;align-items:flex-end;gap:10px}
-body.is-mobile #mobileControls{display:flex}
-body.is-mobile #btnWarpTouch{display:none}
-body.is-mobile #keysHint{display:none}
-body.is-mobile #mapBox{display:none}
-body.is-mobile #mission{display:none}
-body.is-mobile #warpBox{left:50%;transform:translateX(-50%);bottom:170px;width:min(560px,calc(100vw - 20px));padding:10px 12px}
-body.is-mobile #hud{max-width:calc(100vw - 20px);padding:10px 12px}
-body.is-mobile #info{display:none !important}
-body.is-mobile .topActions{gap:6px}
-.mc-left,.mc-right{pointer-events:auto}
-.mc-left{display:flex;flex-direction:column;align-items:center;gap:6px}
-#joyZone{width:150px;height:150px;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none}
-#joyBase{width:128px;height:128px;border-radius:50%;background:rgba(10,16,34,.55);border:1px solid rgba(125,211,252,.28);
-  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);position:relative;backdrop-filter:blur(6px)}
-#joyKnob{width:56px;height:56px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 35% 35%, #a5f3fc, #38bdf8 45%, #1e3a5f 100%);
-  border:1px solid rgba(186,230,253,.7);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.joyHint{font-size:10px;letter-spacing:.16em;color:#93a8d8;margin-top:2px}
-.mc-right{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.mc-row{display:flex;gap:8px}
-.mc-btn{min-width:72px;padding:10px 10px;border-radius:12px;border:1px solid rgba(125,211,252,.25);
-  background:rgba(12,20,42,.72);color:#e8efff;font:700 12px/1 system-ui;backdrop-filter:blur(6px);
-  box-shadow:0 8px 18px rgba(0,0,0,.28);touch-action:none;user-select:none;-webkit-user-select:none}
-.mc-btn:active,.mc-btn.held{transform:translateY(1px);background:rgba(30,58,110,.9);border-color:rgba(125,211,252,.6)}
-.mc-btn.mc-accent{background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(30,41,90,.82));border-color:rgba(125,211,252,.55)}
-.mc-btn.mc-warn{background:rgba(90,28,28,.55);border-color:rgba(251,113,133,.45)}
-@media (max-width: 700px){
-  #joyZone{width:132px;height:132px} #joyBase{width:112px;height:112px}
-  .mc-btn{min-width:64px;padding:9px 8px;font-size:11px}
+@media(max-height:500px) and (pointer:coarse){
+  #flightHeader{flex-wrap:nowrap}.headerNav{width:auto;flex:1}.location{display:none}
+  #panelDock{left:8px;right:auto;width:200px}
+  .flight-panel{top:54px;max-height:calc(100dvh - 115px)!important;max-width:300px}
+  body.is-mobile .flight-panel.active-panel{max-height:calc(100dvh - 100px)!important}
+  body.is-mobile #warpBox{bottom:8px;width:220px}
+  #mobileControls{bottom:8px;left:12px;right:12px}
+  .mc-btn{min-width:55px;min-height:27px;padding:6px}
+  #toast,#travelWrap{top:55px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#btnCourse:not(.on):not(:disabled){background:var(--accent);color:#06242a}
+#btnCourse.on{background:#553d2a;color:#ffdda5;border-color:#b58a53}
+@media (min-width:851px) and (pointer:fine){#planetList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:500px) and (pointer:coarse){
+  #mobileControls{bottom:46px}
+  body.is-mobile #warpBox{bottom:8px}
+  #panelDock{width:200px}
+  #panelDock button{font-size:9px}
 }

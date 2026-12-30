@@ -21,6 +21,7 @@ function loadContext() {
   };
   ctx._store = store;
   vm.createContext(ctx);
+  vm.runInContext(read('js/catalog.js'), ctx);
   vm.runInContext(
     read('js/data.js') +
       '\nthis.SYSTEMS=SYSTEMS; this._hashSeed=_hashSeed; this._rand=_rand; this.DEG=DEG;',

@@ -3,104 +3,101 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Stellar Voyage 3D — Warp-Drive Universe Simulator</title>
+<title>Warp Drive — Stellar Voyage</title>
+<meta name="theme-color" content="#070a12">
+<meta name="description" content="Explore a flyable 3D universe: navigate real star systems, scan alien worlds and chart the cosmos.">
+<link rel="stylesheet" href="css/panels.css" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
 <canvas id="scene" aria-label="3D space view of the current star system"></canvas>
 
-<!-- ===== HUD (top-left) ===== -->
-<div id="hud" class="glass">
-  <div class="kicker">✦ STELLAR VOYAGE · 3D</div>
-  <h1 id="sysName">Sol — Solar System</h1>
-  <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b> · warp-class explorer</div>
-  <button id="btnGalaxyTop">🌌 Galaxy Map — warp to another star system (M)</button>
-  <div class="hudRow">
-    <button id="btnSettings">⚙ Settings</button>
-    <button id="btnLogbook">🗂 Logbook (B)</button>
-  </div>
-  <div class="stats">
-    <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
-    <div class="stat"><div class="lab">Warp Factor</div><div class="val" id="warpStat">1.0</div></div>
-    <div class="stat"><div class="lab">Nearest body</div><div class="val" id="nearestVal" style="font-size:12.5px;padding-top:3px">—</div></div>
-    <div class="stat"><div class="lab">Mission clock</div><div class="val" id="clockVal" style="font-size:12.5px;padding-top:3px">Year 0.0</div></div>
-  </div>
-</div>
+<header id="flightHeader" class="glass">
+  <div class="brand"><span class="brandmark" aria-hidden="true">✦</span><div><strong>WARP<span>DRIVE</span></strong><span class="brandSub">Stellar Voyage</span></div></div>
+  <div class="location"><span class="eyebrow"><span class="signal"></span> CURRENT SYSTEM</span><h1 id="sysName">Sol — Solar System</h1></div>
+  <nav class="headerNav" aria-label="Flight navigation">
+    <button id="btnGalaxyTop" class="primary">⌘ <span>Galaxy map</span> <kbd>M</kbd></button>
+    <button id="btnLogbook">▤ <span>Codex</span> <kbd>B</kbd></button>
+    <button id="btnSettings">⚙ <span>Settings</span></button>
+    <button id="btnPhotoMode" title="Toggle cinematic view (P)" aria-pressed="false">◫ <span>Photo</span> <kbd>P</kbd></button>
+  </nav>
+</header>
 
-<!-- ===== Mission (left) ===== -->
-<div id="mission" class="glass">
-  <h3><span id="missionTitle" style="color:var(--muted)">Mission</span> <span id="progText">0/8</span></h3>
-  <div id="progWrap"><div id="prog"></div></div>
-  <div id="missionNote"></div>
-  <div class="subLab">★ Stars in this system</div>
-  <div id="starList"></div>
-  <div class="subLab" id="planetListLab">◉ Worlds to discover here</div>
-  <div id="planetList"></div>
-  <div class="subLab">🌀 Interstellar warp destination</div>
-  <select id="sysSelect" aria-label="Interstellar warp destination"></select>
-</div>
+<main id="flightDeck" aria-label="Flight deck">
+  <div class="rail leftRail">
+    <section id="mission" class="glass flight-panel" aria-label="Discovery mission">
+      <div class="panel-head"><div><span class="eyebrow">EXPLORATION</span><h2>System atlas</h2></div><span class="panel-symbol" aria-hidden="true">◉</span></div>
+      <h3><span id="missionTitle">Mission</span><span id="progText">0/8</span></h3>
+      <div id="progWrap"><div id="prog"></div></div>
+      <div id="missionNote"></div>
+      <div class="subLab">Stars</div>
+      <div id="starList"></div>
+      <div class="subLab" id="planetListLab">Worlds to discover</div>
+      <div id="planetList"></div>
+      <div class="subLab">Interstellar destination</div>
+      <select id="sysSelect" aria-label="Interstellar warp destination"></select>
+    </section>
+    <section id="mapBox" class="glass flight-panel" aria-label="System map">
+      <h3>Orbital radar <span id="mapSysName">Sol</span></h3>
+      <canvas id="minimap" width="384" height="304" aria-label="Top-down system map"></canvas>
+      <div class="focusrow">
+        <button data-focus="ship" class="on">Ship</button>
+        <button data-focus="body">Target</button>
+        <button data-focus="overview">System</button>
+      </div>
+      <div class="mapbtns">
+        <button id="btnZoomOut">− Zoom</button><button id="btnZoomIn">+ Zoom</button>
+        <button id="btnGalaxyMap">Galaxy</button><button id="btnShot">PNG</button>
+      </div>
+      <div class="maprow" id="timeRow">
+        <button data-t="0">Pause</button><button data-t="1" class="on">1×</button><button data-t="6">6×</button><button data-t="20">20×</button>
+      </div>
+      <div class="maprow triple">
+        <button id="btnSound">Sound off</button><button id="btnRestartSys">Reset scans</button><button id="btnHelp">Help</button>
+      </div>
+    </section>
+  </div>
 
-<!-- ===== Inspector (right) ===== -->
-<div id="info" class="glass">
-  <div id="infoKick" style="color:#7dd3fc">NOW VIEWING</div>
-  <div id="infoName">Earth</div>
-  <div id="infoType">Terrestrial planet</div>
-  <div id="infoDesc"></div>
-  <div class="grid" id="infoGrid"></div>
-  <div id="distShip"></div>
-  <div class="btnrow">
-    <button class="act" id="btnCourse">🎯 Set course</button>
-    <button class="act" id="btnFocusBody">📷 Follow body</button>
+  <div class="rail rightRail">
+    <section id="info" class="glass flight-panel" aria-label="Target inspector">
+      <div class="panel-head"><span class="eyebrow" id="infoKick">TARGET ANALYSIS</span><span id="targetDot" class="target-dot" aria-hidden="true"></span></div>
+      <h2 id="infoName">Earth</h2><div id="infoType">Terrestrial planet</div>
+      <div id="infoDesc"></div>
+      <div class="grid" id="infoGrid"></div>
+      <div id="distShip"></div>
+      <div class="btnrow"><button class="act primary" id="btnCourse">Set course</button><button class="act" id="btnFocusBody">Follow body</button></div>
+    </section>
+    <section id="hud" class="glass flight-panel" aria-label="Flight telemetry">
+      <div class="panel-head"><div><span class="eyebrow">TELEMETRY</span><h2>Flight status</h2></div><span id="flightStatus" class="flight-status">IMPULSE</span></div>
+      <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b></div>
+      <div class="stats">
+        <div class="stat"><div class="lab">Velocity</div><div class="val" id="speedVal">0 <small>km/s</small></div></div>
+        <div class="stat"><div class="lab">Warp factor</div><div class="val" id="warpStat">1.0</div></div>
+        <div class="stat"><div class="lab">Nearest body</div><div class="val" id="nearestVal">—</div></div>
+        <div class="stat"><div class="lab">Mission clock</div><div class="val" id="clockVal">Year 0.0</div></div>
+      </div>
+      <button id="btnShipModel">Ship: BC-304 Odyssey</button>
+    </section>
   </div>
-</div>
 
-<!-- ===== Warp gauge (bottom centre) ===== -->
-<div id="warpBox" class="glass">
-  <div id="warpRow">
-    <span id="warpLab">WARP DRIVE</span>
-    <span id="warpVal" data-t="">WF 1.0</span>
+  <div class="centerHUD" aria-hidden="true">
+    <div class="aim"><span></span><span></span><i></i></div>
+    <div id="aimLabel" class="aim-label">FREE FLIGHT</div>
   </div>
-  <div id="warpTrack"><div id="warpFill"></div></div>
-  <div id="warpHint">Drag to orbit camera · <b>W</b> fly where you look · <b>A/D</b> strafe · <b>E/Q</b> up/down · hold <b>SHIFT</b> warp · <b>SPACE</b> brake · <b>F</b> autopilot · <b>M</b> galaxy map · aim your warp at a coloured star to fly there manually</div>
-  <button id="btnWarpTouch">🌀 HOLD TO ENGAGE WARP</button>
-  <button id="btnShipModel">🚀 Ship: BC-304 Odyssey</button>
-</div>
-
-<!-- ===== Minimap (bottom right) ===== -->
-<div id="mapBox" class="glass">
-  <h3>System map <span id="mapSysName">Sol</span></h3>
-  <canvas id="minimap" width="384" height="304"></canvas>
-  <div class="focusrow">
-    <button data-focus="ship" class="on">⌖ Ship cam</button>
-    <button data-focus="body">◉ Body cam</button>
-    <button data-focus="overview">▦ Overview</button>
-  </div>
-  <div class="mapbtns">
-    <button id="btnZoomOut">− Zoom</button>
-    <button id="btnGalaxyMap">🌌 Galaxy</button>
-    <button id="btnZoomIn">+ Zoom</button>
-    <button id="btnShot">📸 PNG</button>
-  </div>
-  <div class="maprow" id="timeRow">
-    <button data-t="0">⏸ Pause</button>
-    <button data-t="1" class="on">1× Orbits</button>
-    <button data-t="6">6× Orbits</button>
-    <button data-t="20">20× Orbits</button>
-  </div>
-  <div class="maprow triple">
-    <button id="btnSound">🔇 Sound off</button>
-    <button id="btnRestartSys">↺ Reset scans</button>
-    <button id="btnHelp">? Help</button>
-  </div>
-</div>
-
-<div id="keysHint">
-  <b>W A S D</b> fly where you look · <b>E/Q</b> up/down<br>
-  <b>SHIFT</b> warp · <b>SPACE</b> brake · <b>F</b> autopilot<br>
-  <b>C</b> ship/body cam · <b>O</b> overview · <b>M</b> galaxy map<br>
-  <b>B</b> logbook · <b>L</b> cycle ship · drag = orbit · wheel = zoom
-</div>
+  <section id="warpBox" class="glass" aria-label="Warp drive controls">
+    <div id="warpRow"><span id="warpLab">WARP DRIVE</span><span id="warpVal" data-t="">WF 1.0</span></div>
+    <div id="warpTrack"><div id="warpFill"></div></div>
+    <div class="warp-ticks" aria-hidden="true"><span>IMPULSE</span><span>ENGAGED</span><span>MAX</span></div>
+    <div class="command-row"><button id="btnWarpTouch" class="primary">HOLD TO ENGAGE WARP</button><button id="btnAutoFlight" title="Autopilot (F)">⌖ Auto <kbd>F</kbd></button><button id="btnBrakeFlight" title="Hold to brake">■ Brake</button></div>
+    <div id="warpHint"><kbd>W A S D</kbd> Fly <kbd>SHIFT</kbd> Warp <kbd>SPACE</kbd> Brake <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom</div>
+  </section>
+  <nav id="panelDock" aria-label="Mobile panels">
+    <button data-panel="mission" aria-pressed="false">◉ Atlas</button><button data-panel="info" aria-pressed="false">⌖ Target</button><button data-panel="mapBox" aria-pressed="false">▦ Radar</button><button data-panel="hud" aria-pressed="false">◇ Status</button>
+  </nav>
+  <button id="btnReturnPhoto" class="glass" aria-label="Exit photo mode">◫ Exit photo <kbd>P</kbd></button>
+  <button id="btnPhotoShot" class="glass">Save PNG</button>
+</main>
 
 <!-- ===== Interstellar travel bar ===== -->
 <div id="travelWrap" class="glass">
@@ -119,6 +116,11 @@
         <button id="galViewGalaxy">🌀 Galaxy structure</button>
       </div>
       <div class="sub" id="galHint">Charted destinations</div>
+      <div class="galSearchRow">
+        <input id="galSearch" type="search" placeholder="Find a star, planet or deep-sky site…" aria-label="Find a destination" autocomplete="off">
+        <select id="galFilter" aria-label="Destination type"><option value="all">All destinations</option><option value="system">Star systems</option><option value="site">Deep-sky sites</option><option value="saved">Bookmarked</option><option value="unvisited">Unvisited</option></select>
+      </div>
+      <div id="galResults" class="gal-results" aria-label="Matching destinations" hidden></div>
       <canvas id="galaxyCanvas" width="920" height="560" aria-label="Galaxy map — select a destination"></canvas>
     </div>
     <div id="galRight">
@@ -128,6 +130,7 @@
       <div id="galDesc"></div>
       <div class="subLab">Worlds in this system</div>
       <div id="galPlanets"></div>
+      <button class="act" id="btnBookmark" aria-pressed="false">☆ Bookmark destination</button>
       <button class="act" id="btnGalRandom">🎲 Surprise me — random destination</button>
       <button class="act" id="btnGalWarp">🌀 Warp</button>
       <button class="act" id="btnGalClose">Close map</button>
@@ -155,6 +158,7 @@
       <tr><td><b class="key">B</b></td><td>🗂 Discovery Logbook — search all worlds, jump to the nearest undiscovered one, stats &amp; achievements</td></tr>
       <tr><td><b class="key">L</b></td><td>🚀 Quick-cycle ship hulls (customise in the hangar)</td></tr>
       <tr><td><b class="key">ESC</b></td><td>Cancel autopilot / abort interstellar warp / close menus</td></tr>
+      <tr><td><b class="key">P</b></td><td>Toggle cinematic photo mode (save a PNG without the interface)</td></tr>
       <tr><td>Click a world</td><td>Inspect it (real data panel, top-right)</td></tr>
       <tr><td>Manual warp</td><td>Aim at a coloured sky marker and hold SHIFT. Releasing SHIFT <b>holds</b> your progress; flying away from the target slowly bleeds it.</td></tr>
       <tr><td>Save data</td><td>Progress saves automatically. ⚙ Settings → Export/Import save moves your logbook, ship &amp; settings between browsers.</td></tr>
@@ -290,10 +294,10 @@
 <div id="mobileWarn" role="dialog" aria-modal="true" aria-labelledby="mobileWarnTitle">
   <div class="mwCard">
     <div class="mwIcon">📱</div>
-    <h2 id="mobileWarnTitle">Mobile controls enabled</h2>
-    <p><b>Stellar Voyage</b> is best on a laptop/desktop, but mobile controls are now active.</p>
+    <h2 id="mobileWarnTitle">Your flight deck is ready</h2>
+    <p>Explore the universe with touch controls. Open Atlas, Target, Radar or Status to manage your flight.</p>
     <p>Drag to look around, use the joystick to fly, pinch to zoom, and hold <b>WARP</b> for faster-than-light travel.</p>
-    <button id="btnMobileOk">Continue</button>
+    <button id="btnMobileOk" class="primary">Begin voyage</button>
   </div>
 </div>
 
@@ -301,8 +305,8 @@
 
 <!-- Classic scripts (works from file:// — no server or build needed),
      loaded in dependency order. -->
-<script src="js/data.js"></script>
 <script src="js/catalog.js"></script>
+<script src="js/data.js"></script>
 <script src="js/state.js"></script>
 <script src="js/sites.js"></script>
 <script src="js/ships.js"></script>
@@ -311,5 +315,6 @@
 <script src="js/input.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
+<script src="js/flightdeck.js"></script>
 </body>
 </html>

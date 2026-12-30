@@ -268,7 +268,7 @@ function ringPasses(p, pr){
   const col = p.ringColor || '214,190,145';
   const back=[], front=[];
   for(let bi=0;bi<bands.length;bi++){
-    const fr=bands[bi], rr=p.r*fr;
+    const fr=bands[bi], rr=(p.rVis||0.001)*fr;
     ctx.lineWidth=Math.max(1, pr.r*0.15);
     ctx.strokeStyle=`rgba(${col},${p.name==='Uranus'?0.55:0.7-bi*0.07})`;
     let prev=null;
@@ -380,6 +380,7 @@ function drawStarBody(s, pr, now){
 
 /* ---------- major-site scenery: nebula gas, cluster stars,
    black-hole accretion disk, pulsar beams ---------- */
+const SITE_VIS_SCALE=0.003;
 function drawSiteExtras(now){
   const sys=G.system;
   if(!sys) return;
@@ -390,9 +391,9 @@ function drawSiteExtras(now){
     ctx.globalCompositeOperation='lighter';
     // first pass: soft outer glow layers
     for(let gi=0;gi<sys.gasClouds.length;gi+=G.perf.stride){ const c=sys.gasClouds[gi];
-      const pr=project({x:c.x,y:c.y,z:c.z});
+      const pr=project({x:c.x*SITE_VIS_SCALE,y:c.y*SITE_VIS_SCALE,z:c.z*SITE_VIS_SCALE});
       if(!pr || pr.x<-400 || pr.x>VW+400 || pr.y<-400 || pr.y>VH+400) continue;
-      const rr=clamp(c.r*pr.s*1.6, 20, 520);
+      const rr=clamp(c.r*SITE_VIS_SCALE*pr.s*1.6, 20, 520);
       const g=ctx.createRadialGradient(pr.x,pr.y,rr*0.35,pr.x,pr.y,rr);
       g.addColorStop(0,`rgba(${c.col},${c.a*0.35})`);
       g.addColorStop(0.55,`rgba(${c.col},${c.a*0.12})`);
@@ -402,9 +403,9 @@ function drawSiteExtras(now){
     }
     // second pass: denser cores with slight elongation (filament hint)
     for(let gi=0;gi<sys.gasClouds.length;gi+=G.perf.stride){ const c=sys.gasClouds[gi];
-      const pr=project({x:c.x,y:c.y,z:c.z});
+      const pr=project({x:c.x*SITE_VIS_SCALE,y:c.y*SITE_VIS_SCALE,z:c.z*SITE_VIS_SCALE});
       if(!pr || pr.x<-360 || pr.x>VW+360 || pr.y<-360 || pr.y>VH+360) continue;
-      const rr=clamp(c.r*pr.s, 10, 340);
+      const rr=clamp(c.r*SITE_VIS_SCALE*pr.s, 10, 340);
       ctx.save();
       ctx.translate(pr.x,pr.y);
       ctx.rotate(c.rot||(gi*0.13));
@@ -423,13 +424,13 @@ function drawSiteExtras(now){
     ctx.save();
     ctx.globalCompositeOperation='lighter';
     for(let gi=0;gi<sys.galaxyParticles.length;gi+=G.perf.stride){ const gp=sys.galaxyParticles[gi];
-      const pr=project({x:gp.x,y:gp.y,z:gp.z});
+      const pr=project({x:gp.x*SITE_VIS_SCALE,y:gp.y*SITE_VIS_SCALE,z:gp.z*SITE_VIS_SCALE});
       if(!pr || pr.x<-12 || pr.x>VW+12 || pr.y<-12 || pr.y>VH+12) continue;
       gp.tw+=0.018;
       ctx.globalAlpha=clamp(gp.a*(0.72+0.28*Math.sin(gp.tw)),0,1);
       ctx.fillStyle=gp.tint;
       ctx.beginPath();
-      ctx.arc(pr.x,pr.y,clamp(gp.r*pr.s*1.3,0.55,3.4),0,TAU);
+      ctx.arc(pr.x,pr.y,clamp(gp.r*SITE_VIS_SCALE*pr.s*1.3,0.55,3.4),0,TAU);
       ctx.fill();
     }
     ctx.restore();
@@ -440,12 +441,12 @@ function drawSiteExtras(now){
     // silhouetted dust lane: dark specks laid over the galaxy glow
     ctx.save();
     for(let gi=0;gi<sys.dustParticles.length;gi+=G.perf.stride){ const dp=sys.dustParticles[gi];
-      const pr=project({x:dp.x,y:dp.y,z:dp.z});
+      const pr=project({x:dp.x*SITE_VIS_SCALE,y:dp.y*SITE_VIS_SCALE,z:dp.z*SITE_VIS_SCALE});
       if(!pr || pr.x<-14 || pr.x>VW+14 || pr.y<-14 || pr.y>VH+14) continue;
       ctx.globalAlpha=clamp(dp.a,0,1);
       ctx.fillStyle='rgb(34,20,14)';
       ctx.beginPath();
-      ctx.arc(pr.x,pr.y,clamp(dp.r*pr.s*1.2,0.7,4.2),0,TAU);
+      ctx.arc(pr.x,pr.y,clamp(dp.r*SITE_VIS_SCALE*pr.s*1.2,0.7,4.2),0,TAU);
       ctx.fill();
     }
     ctx.restore();
@@ -454,13 +455,13 @@ function drawSiteExtras(now){
 
   if(sys.clusterStars){
     for(let ci=0;ci<sys.clusterStars.length;ci+=G.perf.stride){ const cs=sys.clusterStars[ci];
-      const pr=project({x:cs.x,y:cs.y,z:cs.z});
+      const pr=project({x:cs.x*SITE_VIS_SCALE,y:cs.y*SITE_VIS_SCALE,z:cs.z*SITE_VIS_SCALE});
       if(!pr || pr.x<-10 || pr.x>VW+10 || pr.y<-10 || pr.y>VH+10) continue;
       cs.tw+=0.015;
       ctx.globalAlpha=clamp(cs.a*(0.7+0.3*Math.sin(cs.tw)),0,1);
       ctx.fillStyle=cs.tint;
       ctx.beginPath();
-      ctx.arc(pr.x,pr.y,clamp(cs.r*pr.s,0.6,3),0,TAU);
+      ctx.arc(pr.x,pr.y,clamp(cs.r*SITE_VIS_SCALE*pr.s,0.6,3),0,TAU);
       ctx.fill();
     }
     ctx.globalAlpha=1;
@@ -473,8 +474,8 @@ function drawSiteExtras(now){
     const nrm=sys.diskNormal||[0,1,0];
     const camP=G.cam.pos;
     const posOf=(dp,ang)=>{
-      const ca=Math.cos(ang)*dp.r, sa=Math.sin(ang)*dp.r;
-      const dy=dp.dy||0;
+      const ca=Math.cos(ang)*dp.r*SITE_VIS_SCALE, sa=Math.sin(ang)*dp.r*SITE_VIS_SCALE;
+      const dy=(dp.dy||0)*SITE_VIS_SCALE;
       return {
         x:ctr.x+e1[0]*ca+e2[0]*sa+nrm[0]*dy,
         y:ctr.y+e1[1]*ca+e2[1]*sa+nrm[1]*dy,
@@ -508,7 +509,7 @@ function drawSiteExtras(now){
       // short streak along the orbit — flowing plasma, not static dots
       const prPrev=project(posOf(dp,ang-0.14));
       ctx.strokeStyle=`rgba(${col},${alpha})`;
-      ctx.lineWidth=clamp(dp.size*pr.s*0.55,0.7,3.2);
+      ctx.lineWidth=clamp(dp.size*SITE_VIS_SCALE*pr.s*0.55,0.7,3.2);
       ctx.beginPath();
       if(prPrev){ ctx.moveTo(prPrev.x,prPrev.y); ctx.lineTo(pr.x,pr.y); }
       else { ctx.moveTo(pr.x,pr.y); ctx.lineTo(pr.x+0.1,pr.y+0.1); }
@@ -517,7 +518,7 @@ function drawSiteExtras(now){
       if(dop>0.35){
         ctx.fillStyle=`rgba(210,228,255,${(dop-0.35)*0.85*alpha})`;
         ctx.beginPath();
-        ctx.arc(pr.x,pr.y,clamp(dp.size*pr.s*0.5,0.7,3),0,TAU);
+        ctx.arc(pr.x,pr.y,clamp(dp.size*SITE_VIS_SCALE*pr.s*0.5,0.7,3),0,TAU);
         ctx.fill();
       }
     }
@@ -527,9 +528,9 @@ function drawSiteExtras(now){
     /* lensed far-side disk halo (arcs bent over & under the shadow) + polar jets */
     const bhPr=c0._proj;
     if(bhPr){
-      const a1=project({x:ctr.x+e1[0]*280,y:ctr.y+e1[1]*280,z:ctr.z+e1[2]*280});
-      const a2=project({x:ctr.x+e2[0]*280,y:ctr.y+e2[1]*280,z:ctr.z+e2[2]*280});
-      const nEnd=project({x:ctr.x+nrm[0]*160,y:ctr.y+nrm[1]*160,z:ctr.z+nrm[2]*160});
+      const a1=project({x:ctr.x+e1[0]*280*SITE_VIS_SCALE,y:ctr.y+e1[1]*280*SITE_VIS_SCALE,z:ctr.z+e1[2]*280*SITE_VIS_SCALE});
+      const a2=project({x:ctr.x+e2[0]*280*SITE_VIS_SCALE,y:ctr.y+e2[1]*280*SITE_VIS_SCALE,z:ctr.z+e2[2]*280*SITE_VIS_SCALE});
+      const nEnd=project({x:ctr.x+nrm[0]*160*SITE_VIS_SCALE,y:ctr.y+nrm[1]*160*SITE_VIS_SCALE,z:ctr.z+nrm[2]*160*SITE_VIS_SCALE});
       if(a1&&a2&&nEnd){
         const ax={x:a1.x-bhPr.x,y:a1.y-bhPr.y}, bx={x:a2.x-bhPr.x,y:a2.y-bhPr.y};
         let nx=nEnd.x-bhPr.x, ny=nEnd.y-bhPr.y;
@@ -555,7 +556,7 @@ function drawSiteExtras(now){
         const jetLen=1150;
         const flicker=0.85+Math.sin(now*0.004)*0.15;
         for(const sgn of [1,-1]){
-          const end=project({x:ctr.x+nrm[0]*jetLen*sgn,y:ctr.y+nrm[1]*jetLen*sgn,z:ctr.z+nrm[2]*jetLen*sgn});
+          const end=project({x:ctr.x+nrm[0]*jetLen*SITE_VIS_SCALE*sgn,y:ctr.y+nrm[1]*jetLen*SITE_VIS_SCALE*sgn,z:ctr.z+nrm[2]*jetLen*SITE_VIS_SCALE*sgn});
           if(!end) continue;
           const toward=sgn*(nrm[0]*(camP.x-ctr.x)+nrm[1]*(camP.y-ctr.y)+nrm[2]*(camP.z-ctr.z));
           const ja=(toward>0?0.5:0.2)*flicker;
@@ -613,7 +614,7 @@ function drawDestMarkers(now){
     if(dest.id===G.systemId) continue;
     const dir=galaxyDirection(dest);
     if(!dir) continue;
-    const far={x:ship.galaxyPos.x+dir.x*5200, y:ship.galaxyPos.y+dir.y*5200, z:ship.galaxyPos.z+dir.z*5200};
+    const far=V3.add(G.cam.pos,V3.scale(dir,5200));
     const pr=project(far);
     // Only mark destinations that are actually in front of the camera. Anything
     // behind it (project() === null) or well outside the viewport is skipped, so
@@ -677,7 +678,7 @@ function drawDestMarkers(now){
       const nm=dest.name.split('—')[0].trim();
       ctx.font='700 11.5px system-ui, sans-serif';
       const lyTxt=dest.ly===0?'home':fmtLy(dest.ly);
-      const remTxt=fmtLy(manualWarpRemainingLy(dest.ly, prog));
+      const remTxt=fmtLy(V3.len(V3.sub(dest.galaxyPos,G.ship.galaxyPos))/LY_AU);
       const lyOff=Math.max(16,rr2+12);
       ctx.fillStyle='rgba(0,0,0,.6)';
       ctx.fillText(nm, mx+1, my-lyOff+1);
@@ -699,12 +700,13 @@ function shipBasis(){
   const U=V3.cross(R,F);
   return {F,R,U};
 }
+const SHIP_VIS_SCALE=0.00014; // artistically enlarged hull in the AU-based scene
 function shipWorldPoint(local, basis){
   const p=G.ship.pos;
   return {
-    x:p.x + basis.F.x*local[0] + basis.U.x*local[1] + basis.R.x*local[2],
-    y:p.y + basis.F.y*local[0] + basis.U.y*local[1] + basis.R.y*local[2],
-    z:p.z + basis.F.z*local[0] + basis.U.z*local[1] + basis.R.z*local[2]
+    x:p.x + (basis.F.x*local[0] + basis.U.x*local[1] + basis.R.x*local[2])*SHIP_VIS_SCALE,
+    y:p.y + (basis.F.y*local[0] + basis.U.y*local[1] + basis.R.y*local[2])*SHIP_VIS_SCALE,
+    z:p.z + (basis.F.z*local[0] + basis.U.z*local[1] + basis.R.z*local[2])*SHIP_VIS_SCALE
   };
 }
 function nearestStarPos(){
@@ -836,7 +838,7 @@ function drawShip(now){
     ctx.save(); ctx.translate(can.x,can.y);
     ctx.fillStyle='rgba(140,240,255,.95)';
     ctx.shadowColor='#67e8f9'; ctx.shadowBlur=10;
-    ctx.beginPath(); ctx.ellipse(0,0,Math.max(2,can.s*3.2),Math.max(1.2,can.s*1.8),0,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,0,clamp(can.s*3.2*SHIP_VIS_SCALE,1,9),clamp(can.s*1.8*SHIP_VIS_SCALE,0.8,6),0,0,TAU); ctx.fill();
     ctx.restore();
   }
 
@@ -856,14 +858,14 @@ function drawShip(now){
     if(M.win) for(const idx of M.win){
       const s=projs[idx]; if(!s) continue;
       ctx.fillStyle='rgba(255,214,140,.9)';
-      ctx.beginPath(); ctx.arc(s.x,s.y,clamp(s.s*0.55,0.8,2.3),0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x,s.y,clamp(s.s*0.55*SHIP_VIS_SCALE,0.8,2.3),0,TAU); ctx.fill();
     }
     if(M.lights) for(const L of M.lights){
       const s=projs[L.v]; if(!s) continue;
       const steady=L.ph<0;
       const on=steady || (((now*0.001+L.ph)%1.6)<0.85);
       if(!on) continue;
-      const lr=clamp(s.s*(L.size||1.1),1.1,4.2);
+      const lr=clamp(s.s*(L.size||1.1)*SHIP_VIS_SCALE,1.1,4.2);
       ctx.save();
       ctx.fillStyle=L.col; ctx.shadowColor=L.col; ctx.shadowBlur=8;
       ctx.beginPath(); ctx.arc(s.x,s.y,lr,0,TAU); ctx.fill();
@@ -880,7 +882,7 @@ function drawShip(now){
       if(puffs.length>=70) break;
       const wp=verts[idx]; if(!wp) continue;
       puffs.push({p:{x:wp.x,y:wp.y,z:wp.z},
-        v:{x:-basis.F.x*16+(Math.random()-0.5)*10, y:-basis.F.y*16+(Math.random()-0.5)*10, z:-basis.F.z*16+(Math.random()-0.5)*10},
+        v:V3.scale({x:-basis.F.x*16+(Math.random()-0.5)*10, y:-basis.F.y*16+(Math.random()-0.5)*10, z:-basis.F.z*16+(Math.random()-0.5)*10},SHIP_VIS_SCALE),
         born:now});
     }
   }
@@ -892,7 +894,7 @@ function drawShip(now){
       pf.p.x+=pf.v.x*dtS; pf.p.y+=pf.v.y*dtS; pf.p.z+=pf.v.z*dtS;
       const pr=project(pf.p); if(!pr) continue;
       ctx.fillStyle=`rgba(205,230,255,${(0.34*(1-age)).toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(pr.x,pr.y,clamp((2.5+age*10)*pr.s*0.35,0.8,7),0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,clamp((2.5+age*10)*pr.s*0.35*SHIP_VIS_SCALE,0.8,7),0,TAU); ctx.fill();
     }
   }
 
@@ -927,15 +929,15 @@ function render(now){
   _focal=(VH*0.5)/Math.tan(fov/2);
 
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle='#02020a'; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='#02060e'; ctx.fillRect(0,0,VW,VH);
 
   /* nebula backdrop tinted by camera direction (parallax) */
   ctx.save();
   const nbx=Math.sin(cam.yaw)*120, nby=Math.sin(cam.pitch)*-80;
   const nebs=[
-    [VW*0.25+nbx, VH*0.32+nby, Math.max(VW,VH)*0.42,'rgba(76,29,149,0.10)'],
-    [VW*0.78+nbx*0.6, VH*0.68+nby*0.5, Math.max(VW,VH)*0.5,'rgba(8,145,178,0.08)'],
-    [VW*0.55-nbx*0.8, VH*0.10-nby, Math.max(VW,VH)*0.34,'rgba(190,24,93,0.05)'],
+    [VW*0.25+nbx, VH*0.32+nby, Math.max(VW,VH)*0.42,'rgba(69,43,142,0.21)'],
+    [VW*0.78+nbx*0.6, VH*0.68+nby*0.5, Math.max(VW,VH)*0.5,'rgba(10,105,132,0.17)'],
+    [VW*0.55-nbx*0.8, VH*0.10-nby, Math.max(VW,VH)*0.34,'rgba(155,69,89,0.10)'],
   ];
   for(const [x,y,r,c] of nebs){
     const g=ctx.createRadialGradient(x,y,0,x,y,r);
@@ -952,7 +954,7 @@ function render(now){
   let bhP=null, bhRpx=0, bhLensR=0;
   if(bhStar){
     const pr0=project({x:bhStar.x,y:bhStar.y,z:bhStar.z});
-    if(pr0){ bhP=pr0; bhRpx=bhStar.size*pr0.s; bhLensR=Math.max(135,bhRpx*7); }
+    if(pr0){ bhP=pr0; bhRpx=clamp((bhStar.rAU||0.05)*pr0.s,1.5,260); bhLensR=Math.max(135,bhRpx*7); }
   }
   ctx.lineCap='round';
   for(let wi=0;wi<skyStars.length;wi+=G.perf.stride){ const s=skyStars[wi];
@@ -973,8 +975,8 @@ function render(now){
     }
     s.tw+=0.02;
     ctx.globalAlpha=clamp(s.a*(0.65+0.35*Math.sin(s.tw)),0,1);
-    if(camSpeed>60 && ship.warp>1.4){
-      const streak=clamp(camSpeed*0.045*Math.min(ship.warp,30),18,2800);
+    if(camSpeed>0.005 && ship.warp>1.4){
+      const streak=clamp(Math.log10(1+camSpeed)*400*Math.min(ship.warp,30),18,2800);
       const ux=camVel.x/camSpeed, uy=camVel.y/camSpeed, uz=camVel.z/camSpeed;
       const end=project({x:px-ux*streak, y:py-uy*streak, z:pz-uz*streak});
       if(end){
@@ -984,7 +986,11 @@ function render(now){
       }
     }
     ctx.fillStyle=s.tint;
-    ctx.beginPath(); ctx.arc(sx,sy,s.r,0,TAU); ctx.fill();
+    if(s.layer===2&&G.perf.stride===1&&s.r>2.4){
+      ctx.save();ctx.globalAlpha*=.23;ctx.shadowColor=s.tint;ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(sx,sy,s.r*1.5,0,TAU);ctx.fill();ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(sx,sy,s.r*.78,0,TAU); ctx.fill();
   }
   ctx.globalAlpha=1;
   // Einstein ring: lensed light of distant stars smeared into a ring
@@ -1044,7 +1050,7 @@ function render(now){
   drawSiteExtras(now);
 
   /* orbit lines (3D) */
-  for(const p of sys.planets){
+  for(const p of G.photoMode?[]:sys.planets){
     const parent = p.parent<0?{x:0,y:0,z:0}:starPosOf(sys,p.parent);
     const isSel=G.selected===p, isAuto=G.autopilot===p;
     ctx.strokeStyle= isAuto?'rgba(125,211,252,.8)':(isSel?p.color:'rgba(255,255,255,.14)');
@@ -1073,7 +1079,7 @@ function render(now){
       if(!pr||pr.x<-10||pr.x>VW+10||pr.y<-10||pr.y>VH+10) continue;
       ctx.globalAlpha=0.85;
       ctx.fillStyle=`rgba(${140*a.shade+40|0},${120*a.shade+35|0},${100*a.shade+30|0},.9)`;
-      ctx.beginPath(); ctx.arc(pr.x,pr.y,Math.max(0.7,a.s*pr.s*2),0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(pr.x,pr.y,clamp(a.s*pr.s*0.0008,0.6,3),0,TAU); ctx.fill();
     }
     ctx.globalAlpha=1;
   }
@@ -1095,18 +1101,18 @@ function render(now){
     // Earth moon
     if(b.moon && b.moonPos){
       const mp=project(b.moonPos);
-      if(mp){ ctx.fillStyle='#c9ced6'; ctx.beginPath(); ctx.arc(mp.x,mp.y,Math.max(1.1,2.6*mp.s),0,TAU); ctx.fill(); }
+      if(mp){ ctx.fillStyle='#c9ced6'; ctx.beginPath(); ctx.arc(mp.x,mp.y,clamp((b.rVis||0.001)*0.27*mp.s,1,60),0,TAU); ctx.fill(); }
     }
 
     // discovery marker
-    if(isDiscovered(b)){
+    if(!G.photoMode && isDiscovered(b)){
       ctx.strokeStyle='rgba(110,255,190,.8)'; ctx.lineWidth=1.3;
       ctx.setLineDash([5,4]);
       ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r+5+Math.sin(now*0.004)*1.5,0,TAU); ctx.stroke();
       ctx.setLineDash([]);
     }
     // selection reticle
-    if(G.selected===b){
+    if(!G.photoMode && G.selected===b){
       const rr=pr.r+11+Math.sin(now*0.005)*2;
       ctx.strokeStyle=b.color; ctx.lineWidth=1.8;
       ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,TAU); ctx.stroke();
@@ -1118,7 +1124,7 @@ function render(now){
         ctx.stroke();
       }
     }
-    if(G.autopilot===b){
+    if(!G.photoMode && G.autopilot===b){
       ctx.strokeStyle='#7dd3fc'; ctx.lineWidth=2;
       ctx.setLineDash([8,5]);
       ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r+19+Math.sin(now*0.008)*2,0,TAU); ctx.stroke();
@@ -1127,7 +1133,7 @@ function render(now){
   }
 
   /* autopilot guidance line (3D) */
-  if(G.autopilot){
+  if(!G.photoMode && G.autopilot){
     const a=project(ship.pos), b=project(bodyPos(G.autopilot));
     if(a&&b){
       ctx.strokeStyle='rgba(125,211,252,.4)'; ctx.lineWidth=1.4;
@@ -1142,7 +1148,7 @@ function render(now){
   /* labels */
   ctx.textAlign='center';
   const labeledBodies=new Set();
-  for(const rec of G.screenBodies){
+  for(const rec of G.photoMode?[]:G.screenBodies){
     const b=rec.body;
     // Guard against the same body being registered more than once in
     // G.screenBodies, which would draw its label twice (a stray duplicate).
@@ -1165,7 +1171,7 @@ function render(now){
       ctx.fillText(fmtDist(dShip,b), rec.x, ly-13);
     }
   }
-  if(shipCentre){
+  if(shipCentre&&!G.photoMode){
     const shipLabel=G.shipName||'SSV Aurora';
     ctx.font='800 11px system-ui, sans-serif';
     ctx.fillStyle='rgba(0,0,0,.55)';
@@ -1175,7 +1181,7 @@ function render(now){
   }
 
   /* coloured markers for every other destination in the sky */
-  drawDestMarkers(now);
+  if(!G.photoMode)drawDestMarkers(now);
 
   /* warp vignette */
   if(ship.warp>2){

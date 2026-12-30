@@ -121,7 +121,7 @@ function blackHoleOf(sys){
 /* direction (in local world axes) from the current system toward another destination */
 /* remaining light-years for a manual-warp trip at fractional progress pct (0..1) */
 function manualWarpRemainingLy(ly, pct){
-  return Math.max(0, ly||0) * Math.pow(Math.max(0, 1 - clamp(pct||0,0,1)), 1/0.6);
+  return Math.max(0, ly||0) * Math.max(0, 1 - clamp(pct||0,0,1));
 }
 /* human-readable ly string shared by travel bar and sky markers */
 function fmtLy(ly){
@@ -134,7 +134,7 @@ function fmtLy(ly){
     const s=(ly/1000).toFixed(ly>=10000?0:1);
     return s.replace(/\.0$/,'')+'k ly';
   }
-  return Math.round(ly)+' ly';
+  return (ly<100?Number(ly.toFixed(2)):Math.round(ly))+' ly';
 }
 function destDirection(dest){
   const cur=G.system;
@@ -363,7 +363,7 @@ function updatePositions(dtSim, dtReal){
   // asteroids
   if(sys.asteroids && dtSim>0){
     for(const a of sys.asteroids){
-      const per = 95*Math.pow(a.r/560,1.5);
+      const per = Math.max(20,120*Math.pow(a.r,1.5));
       a.a=(a.a + dtSim*TAU/per)%TAU;
     }
   }
@@ -372,9 +372,9 @@ function updatePositions(dtSim, dtReal){
   if(earth){
     const ma=earth.moonAngle||0;
     earth.moonPos = earth.moonPos || V3.make();
-    earth.moonPos.x=earth.x+Math.cos(ma)*earth.r*2.4;
-    earth.moonPos.y=earth.y+Math.sin(ma)*earth.r*0.9;
-    earth.moonPos.z=earth.z+Math.sin(ma)*earth.r*2.4;
+    earth.moonPos.x=earth.x+Math.cos(ma)*earth.rVis*2.4;
+    earth.moonPos.y=earth.y+Math.sin(ma)*earth.rVis*0.9;
+    earth.moonPos.z=earth.z+Math.sin(ma)*earth.rVis*2.4;
   }
 }
 function bodyPos(b){
@@ -390,6 +390,7 @@ function parentStarOf(p){
   }
   return sys.stars[p.parent];
 }
+function scanRadius(body){ return Math.max((body.rVis||0.001)*8,0.025); }
 function nearestBody(){
   let best=null, bestD=Infinity;
   const sp=G.ship.pos;
@@ -431,7 +432,7 @@ function placeShipNear(body, distAU){
   G.ship.pos.z=bp.z+Math.sin(ang)*off;
   const tang={x:-Math.sin(ang), y:0, z:Math.cos(ang)};
   // gentle orbital nudge ~10 km/s in AU/s
-  G.ship.vel=V3.scale(tang, 10000/149597870.7);
+  G.ship.vel=V3.scale(tang, 10/149597870.7);
   G.ship.heading=V3.norm(tang);
   G.ship.trail.length=0;
 }
@@ -445,6 +446,7 @@ function loadSystem(id, opts){
   G.autopilot=null;
   G.travel=null;
   G.manualWarp=null;
+  G.manualArrivalPending=false;
   G.mode='system';
   updatePositions(0,0);
   const homeName=G.system.habitable;
