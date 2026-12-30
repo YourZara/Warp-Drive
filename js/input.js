@@ -48,8 +48,10 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyM') toggleGalaxy();
   if(e.code==='KeyB' && typeof toggleLogbook==='function') toggleLogbook();
   if(e.code==='KeyL') cycleShip();
+  if(e.code==='BracketLeft')changeWarpPreset(-1);
+  if(e.code==='BracketRight')changeWarpPreset(1);
   if(e.code==='Escape'){
-    if(G.mode==='travel'){ abortTravel(); }
+    if(G.mode==='travel'||G.manualWarp){ abortTravel(); }
     else { autopilotOff(); document.getElementById('galaxyModal')?.classList.remove('open'); document.getElementById('shipModal')?.classList.remove('open'); document.getElementById('settingsModal')?.classList.remove('open'); document.getElementById('helpModal')?.classList.remove('open'); document.getElementById('logbookModal')?.classList.remove('open'); }
   }
   if(e.code==='KeyH') toggleHelp();

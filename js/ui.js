@@ -17,6 +17,7 @@ function toast(msg, ms){
 /* ---------- selection & info panel ---------- */
 function selectBody(b, silent){
   if(!b) return;
+  if(G.cam.focus==='body' && G.selected!==b)G.cam.dist=clamp((b.rVis||b.rAU||.005)*6,.002,500000);
   G.selected=b;
   const star=b.kind==='star', sys=getSystem(b.systemId);
   $('infoKick').textContent = star ? '★ STAR' : '◉ WORLD UNDER INSPECTION';
@@ -365,7 +366,7 @@ function initLogbookUI(){
 
 /* ---------- HUD ---------- */
 function updateHUD(){
-  const ship=G.ship, spd=V3.len(G.mode==='travel'?ship.galaxyVel:ship.vel);
+  const ship=G.ship, spd=V3.len(G.mode==='travel'||G.manualWarp?ship.galaxyVel:ship.vel);
   const kmps = spd * 149597870.7;
   const cFrac = kmps/299792.458;
   if(ship.warp>1.05){
@@ -406,7 +407,7 @@ function updateWarpGauge(){
   const logScale=maxW>9.9;
   $('warpFill').style.width=(logScale
     ? clamp(Math.log10(Math.max(w,1))/Math.log10(maxW)*100,0,100)
-    : clamp((w-1)/8.9*100,0,100))+'%';
+    : clamp((w-1)/Math.max(maxW-1,.2)*100,0,100))+'%';
   const maxTxt=maxW>=100?String(Math.round(maxW)):maxW.toFixed(1);
   const txt = G.mode==='travel' ? `INTERSTELLAR · WF ${wfTxt}`
     : (logScale ? `WF ${wfTxt}` : `WF ${wfTxt} / ${maxTxt}`);
@@ -415,60 +416,82 @@ function updateWarpGauge(){
 }
 function updateWarpTouchLabel(){
   const btn=$('btnWarpTouch'); if(!btn) return;
+  syncWarpControls();
   btn.textContent = G.mode==='travel' ? '🌀 WARP IN PROGRESS…' : '🌀 HOLD TO ENGAGE WARP';
 }
 
 /* ---------- minimap (top-down, current system) ---------- */
+function radarView(){
+  const c=$('minimap'), w=c.width,h=c.height;
+  const radius=Math.max(.00001,_sextent()*1.15/G.radarZoom);
+  // At auto range show the whole system; zooming follows the ship.
+  const center=G.radarZoom>1.01?G.ship.pos:{x:0,z:0};
+  const scale=(Math.min(w,h)/2-17)/radius;
+  return {w,h,radius,center,scale,mx:x=>w/2+(x-center.x)*scale,my:z=>h/2+(z-center.z)*scale};
+}
+function setRadarZoom(z){
+  G.radarZoom=clamp(z,.25,1048576); saveSettings();drawMinimap();
+}
+function bindRadarControls(){
+  $('radarIn').onclick=()=>setRadarZoom(G.radarZoom*2);
+  $('radarOut').onclick=()=>setRadarZoom(G.radarZoom/2);
+  $('radarReset').onclick=()=>setRadarZoom(1);
+  $('radarZoom').oninput=e=>setRadarZoom(2**Number(e.target.value));
+  $('minimap').addEventListener('wheel',e=>{e.preventDefault();setRadarZoom(G.radarZoom*(e.deltaY<0?1.5:1/1.5));},{passive:false});
+  $('minimap').addEventListener('click',e=>{
+    const c=$('minimap'),r=c.getBoundingClientRect(),v=radarView();
+    const x=(e.clientX-r.left)*v.w/r.width,y=(e.clientY-r.top)*v.h/r.height;
+    const b=[...G.system.stars,...G.system.planets].map(b=>({b,d:Math.hypot(v.mx(b.x)-x,v.my(b.z)-y)})).sort((a,b)=>a.d-b.d)[0];
+    if(b&&b.d<18) selectBody(b.b);
+  });
+}
 function drawMinimap(){
   const c=$('minimap'); if(!c||!G.system) return;
-  const mctx=c.getContext('2d');
-  const W2=c.width, H2=c.height;
-  mctx.fillStyle='rgba(2,4,14,.94)'; mctx.fillRect(0,0,W2,H2);
-  // extent from planet positions
-  let ext=_sextent();
-  const scale=(Math.min(W2,H2)/2-14)/Math.max(ext,0.01);
-  const mx=x=>W2/2+x*scale, my=z=>H2/2+z*scale;
-  // orbits
-  mctx.strokeStyle='rgba(255,255,255,.12)'; mctx.lineWidth=1;
+  const mctx=c.getContext('2d'),{w:W2,h:H2,radius,center,scale,mx,my}=radarView();
+  mctx.fillStyle='#050e1b';mctx.fillRect(0,0,W2,H2);
+  const cx=W2/2,cy=H2/2,rr=Math.min(W2,H2)/2-17;
+  mctx.save();mctx.beginPath();mctx.arc(cx,cy,rr,0,TAU);mctx.clip();
+  const bg=mctx.createRadialGradient(cx,cy,0,cx,cy,rr);
+  bg.addColorStop(0,'#142c38');bg.addColorStop(1,'#061220');
+  mctx.fillStyle=bg;mctx.fillRect(0,0,W2,H2);
+  mctx.strokeStyle='rgba(103,217,219,.17)';mctx.lineWidth=1;
+  for(let i=1;i<=4;i++){mctx.beginPath();mctx.arc(cx,cy,rr*i/4,0,TAU);mctx.stroke();}
+  mctx.beginPath();mctx.moveTo(cx-rr,cy);mctx.lineTo(cx+rr,cy);mctx.moveTo(cx,cy-rr);mctx.lineTo(cx,cy+rr);mctx.stroke();
+  const visible=(x,y)=>Math.hypot(x-cx,y-cy)<=rr;
   for(const p of G.system.planets){
-    const par = p.parent<0?{x:0,z:0}:(()=>{const s=G.system.stars[p.parent];return{x:s.x,z:s.z};})();
-    mctx.beginPath(); mctx.arc(mx(par.x),my(par.z),p.orbit*scale,0,TAU); mctx.stroke();
+    const par=p.parent<0?{x:0,z:0}:G.system.stars[p.parent];
+    const px=mx(par.x),py=my(par.z),r=p.orbit*scale,d=Math.hypot(px-cx,py-cy);
+    if(Math.abs(d-r)>rr && d>rr) continue;
+    if(r>1e6)continue;
+    mctx.strokeStyle=G.selected===p?'rgba(110,231,220,.65)':'rgba(150,192,210,.17)';
+    mctx.beginPath();mctx.arc(px,py,r,0,TAU);mctx.stroke();
   }
-  // stars
-  for(const s of G.system.stars){
-    mctx.fillStyle=s.color; mctx.shadowColor=s.glow; mctx.shadowBlur=7;
-    mctx.beginPath(); mctx.arc(mx(s.x),my(s.z),clamp((s.rAU||0.01)*scale,2.4,8),0,TAU); mctx.fill();
-    mctx.shadowBlur=0;
+  for(const b of [...G.system.stars,...G.system.planets]){
+    const x=mx(b.x), y=my(b.z);if(!visible(x,y))continue;
+    const star=b.kind==='star';mctx.fillStyle=star?b.color:isDiscovered(b)?'#6ee7b7':b.color;
+    mctx.shadowColor=mctx.fillStyle;mctx.shadowBlur=star?8:0;
+    mctx.beginPath();mctx.arc(x,y,clamp((b.rAU||b.rVis||.001)*scale,star?3:2,8),0,TAU);mctx.fill();mctx.shadowBlur=0;
+    if(G.selected===b){mctx.strokeStyle='#a7fff2';mctx.beginPath();mctx.arc(x,y,10,0,TAU);mctx.stroke();}
+    if(G.selected===b||star||G.radarZoom>=4){
+      mctx.font='11px monospace';mctx.fillStyle='#a8c9cd';mctx.fillText(b.name.slice(0,18),x+9,y-5);
+    }
   }
-  // planets
-  for(const p of G.system.planets){
-    mctx.fillStyle=isDiscovered(p)?'#6ee7b7':p.color;
-    mctx.beginPath(); mctx.arc(mx(p.x),my(p.z),clamp((p.rVis||0.001)*scale,2,5),0,TAU); mctx.fill();
-    if(G.selected===p){ mctx.strokeStyle='#fff'; mctx.stroke(); }
-  }
-  // autopilot course
   if(G.autopilot){
-    mctx.strokeStyle='rgba(125,211,252,.75)'; mctx.setLineDash([4,3]);
-    mctx.beginPath(); mctx.moveTo(mx(G.ship.pos.x),my(G.ship.pos.z));
-    mctx.lineTo(mx(G.autopilot.x),my(G.autopilot.z)); mctx.stroke(); mctx.setLineDash([]);
+    mctx.strokeStyle='rgba(125,211,252,.8)';mctx.setLineDash([5,4]);mctx.beginPath();mctx.moveTo(mx(G.ship.pos.x),my(G.ship.pos.z));mctx.lineTo(mx(G.autopilot.x),my(G.autopilot.z));mctx.stroke();mctx.setLineDash([]);
   }
-  // camera sight line
-  mctx.strokeStyle='rgba(255,255,255,.25)';
-  mctx.beginPath();
-  mctx.moveTo(mx(G.cam.pos.x),my(G.cam.pos.z));
-  const ft=focusTarget();
-  mctx.lineTo(mx(ft.x),my(ft.z)); mctx.stroke();
-  // ship triangle (heading in x-z plane)
-  mctx.save();
-  mctx.translate(mx(G.ship.pos.x),my(G.ship.pos.z));
-  mctx.rotate(Math.atan2(G.ship.heading.z, G.ship.heading.x));
-  mctx.fillStyle=G.ship.warp>1.5?'#7dd3fc':'#fbbf24';
-  mctx.shadowColor=mctx.fillStyle; mctx.shadowBlur=6;
-  mctx.beginPath(); mctx.moveTo(6,0); mctx.lineTo(-4,-3.4); mctx.lineTo(-2.2,0); mctx.lineTo(-4,3.4); mctx.closePath(); mctx.fill();
-  mctx.restore();
+  let sx=mx(G.ship.pos.x),sy=my(G.ship.pos.z);
+  const dist=Math.hypot(sx-cx,sy-cy);
+  if(dist>rr-10){sx=cx+(sx-cx)/dist*(rr-10);sy=cy+(sy-cy)/dist*(rr-10);}
+  mctx.save();mctx.translate(sx,sy);mctx.rotate(Math.atan2(G.ship.heading.z,G.ship.heading.x));
+  mctx.fillStyle='#f7c477';mctx.shadowColor='#f7c477';mctx.shadowBlur=7;
+  mctx.beginPath();mctx.moveTo(9,0);mctx.lineTo(-6,-5);mctx.lineTo(-2,0);mctx.lineTo(-6,5);mctx.closePath();mctx.fill();mctx.restore();mctx.restore();
+  mctx.strokeStyle='#48777d';mctx.beginPath();mctx.arc(cx,cy,rr,0,TAU);mctx.stroke();
+  mctx.fillStyle='#90c4c9';mctx.font='10px monospace';mctx.textAlign='center';mctx.fillText('N',cx,12);mctx.fillText('S',cx,H2-4);mctx.textAlign='left';
+  $('radarZoom').value=String(Math.log2(G.radarZoom));
+  $('radarRange').textContent=fmtDist(radius)+' radius · '+(G.radarZoom>1.01?'SHIP CENTERED':'SYSTEM CENTERED');
 }
 function _sextent(){
-  let ext=0.01;
+  let ext=Math.max(.01,...G.system.stars.map(s=>Math.hypot(s.x,s.z)+(s.rAU||.01)));
   for(const p of G.system.planets){
     const par = p.parent<0?0:Math.hypot(G.system.stars[p.parent].x,G.system.stars[p.parent].z);
     ext=Math.max(ext, par+p.orbit+(p.rVis||0.001));
@@ -911,12 +934,14 @@ function buildHangar(){
     cards.innerHTML=SHIP_ORDER.map(id=>{
       const m=SHIP_MODELS[id], sel=id===G.shipModel;
       return `<div class="shipCard${sel?' sel':''}" data-ship="${id}">
+        <canvas class="shipPreview" width="330" height="175" data-model="${id}" aria-label="${m.name} hull preview"></canvas>
         <div class="scName">${m.name}</div>
         <div class="scSpec">${m.len||''} · Crew ${m.crew||'?'} · ${m.spec||''}</div>
         <div class="scDesc">${m.desc}</div>
         <div class="scFoot"><span>${sel?'✓ CURRENT SHIP':''}</span><button class="scFly">${sel?'Flying':'Fly this ship'}</button></div>
       </div>`;
     }).join('');
+    cards.querySelectorAll('.shipPreview').forEach(c=>drawShipPreview(c,SHIP_MODELS[c.dataset.model]));
     cards.querySelectorAll('.shipCard').forEach(c=>c.onclick=()=>selectShip(c.dataset.ship));
   }
   const tr=$('tintRow');
@@ -961,14 +986,43 @@ function buildHangar(){
 
 /* ---------- settings menu (⚙): max warp, display, quality, data ---------- */
 function fmtWarpMax(v){ return v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(1); }
+const WARP_PRESETS=[1.2,2,4,6,9.9];
+function syncWarpControls(){
+  const sel=$('warpFactorSelect');if(!sel)return;
+  sel.value=WARP_PRESETS.includes(G.warpMax)?String(G.warpMax):'custom';
+  const b=$('warpRangeToggle');b.textContent=G.warpRange==='deep'?'DEEP':'LOCAL';
+  b.setAttribute('aria-pressed',String(G.warpRange==='deep'));
+  $('warpRangeNote').textContent=G.mode==='travel'?'ADAPTIVE SLIPSTREAM · ROUTE LOCKED':G.warpRange==='deep'?'DEEP SPACE · aim at a destination marker':'LOCAL FLIGHT · proximity limiter active';
+}
+function changeWarpPreset(step){
+  const w=G.warpMax;
+  const next=step>0?WARP_PRESETS.find(v=>v>w):[...WARP_PRESETS].reverse().find(v=>v<w);
+  if(next!=null)applyWarpMax(next,false);
+}
+function bindWarpControls(){
+  $('warpFactorSelect').onchange=e=>{if(e.target.value==='custom'){openSettings();syncWarpControls();}else applyWarpMax(+e.target.value,false);};
+  $('warpRangeToggle').onclick=()=>{
+    if(G.mode==='travel'){toast('Route transit uses adaptive slipstream automatically.');return;}
+    G.warpRange=G.warpRange==='local'?'deep':'local';
+    if(G.warpRange==='local') G.manualWarp=null;
+    saveSettings();syncWarpControls();updateTravelBar();
+  };
+  syncWarpControls();
+}
+function formatETA(seconds){
+  if(!Number.isFinite(seconds)||seconds>86400) return '—';
+  const n=Math.ceil(seconds);
+  if(n<60)return n+'s';
+  return Math.floor(n/60)+'m '+n%60+'s';
+}
 function applyWarpMax(v,announce=true){
   const raw=Number(v);
-  v=Number.isFinite(raw)&&raw>0 ? clamp(Math.round(raw*10)/10,2,100000) : 9.9;
+  v=Number.isFinite(raw)&&raw>0 ? clamp(Math.round(raw*10)/10,1.2,100000) : 9.9;
   G.warpMax=v;
   if(G.ship.warp>v) G.ship.warp=v; // clamp immediately if the new cap is lower
   saveSettings();
   if(announce) toast(`♾ Max warp set to WF ${fmtWarpMax(v)} — hold SHIFT to spool up to it`);
-  syncSettingsUI();
+  syncSettingsUI(); syncWarpControls();
   AudioEngine.pluck(740);
 }
 function openSettings(){
@@ -1005,34 +1059,36 @@ function updateTravelBar(){
     const dest=getSystem(G.travel.toId);
     const dp=dest?dest.galaxyPos:null;
     const sp=G.ship.galaxyPos;
-    let pct=0, remTxt=G.travel.ly+' ly';
+    let pct=0, remTxt=G.travel.ly+' ly',eta='—';
     if(dp){
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
       const effD=Math.max(1,G.travel?.totalDistAu||G.manualWarp?.totalDistAu||effDist(dest.ly||0));
       pct=clamp((effD-distRem)/effD*100,0,100);
       const remLy=distRem>0 ? distRem/LY_AU : 0;
       remTxt=fmtLy(remLy);
+      eta=formatETA(distRem/Math.max(slipstreamSpeed(G.warpMax,effD)*.98,1e-12));
     }
     wrap.classList.add('show');
     $('travelFill').style.width=pct+'%';
-    $('travelText').textContent=`🌀 Interstellar warp → ${G.travel.toName} · ≈${remTxt} to go · ${Math.round(pct)}% · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}`;
+    $('travelText').textContent=`🌀 Slipstream → ${G.travel.toName} · ${remTxt} · ETA ${eta} · ${Math.round(pct)}% · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}`;
   } else if(G.manualWarp){
     wrap.classList.add('show');
     const dest=getSystem(G.manualWarp.id);
     const mw=G.manualWarp;
     const dp=dest?dest.galaxyPos:null;
     const sp=G.ship.galaxyPos;
-    let pct=0, remTxt=dest?dest.ly+' ly':'';
+    let pct=0, remTxt=dest?dest.ly+' ly':'',eta='—';
     if(dp){
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
       const effD=Math.max(1,G.travel?.totalDistAu||G.manualWarp?.totalDistAu||effDist(dest.ly||0));
       pct=clamp((effD-distRem)/effD*100,0,100);
       const remLy=distRem>0 ? distRem/LY_AU : 0;
       remTxt=fmtLy(remLy);
+      if(mw.state==='advancing')eta=formatETA(distRem/Math.max(slipstreamSpeed(G.warpMax,effD),1e-12));
     }
     const stateTxt=mw.state==='paused'?' · ⏸ progress held':(mw.state==='offcourse'?' · ⚠ off-course':' — keep heading at the star');
     $('travelFill').style.width=pct+'%';
-    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}${stateTxt}`;
+    $('travelText').textContent=`🧭 Manual warp → ${dest?dest.name:mw.id} · ${Math.round(pct)}% · ≈${remTxt} to go · ETA ${eta} · WF ${G.ship.warp>=100?Math.round(G.ship.warp):G.ship.warp.toFixed(1)}${stateTxt}`;
   } else {
     wrap.classList.remove('show');
   }

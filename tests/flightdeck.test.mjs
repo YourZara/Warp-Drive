@@ -9,7 +9,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 // A dependency-free VM integration harness: exercises classic-script boot and
 // renderer API calls; visual layout/real pointer behavior still need a browser.
-function boot({mobile=false}={}){
+function boot({mobile=false,raster=false}={}){
   const all=new Map(), memory=new Map(), handlers=new Map(), frames=[];
   const drawCalls=[];
   const gradient={addColorStop(){}};
@@ -19,6 +19,8 @@ function boot({mobile=false}={}){
         assert.ok(args.every(Number.isFinite), 'non-finite canvas gradient: '+args);
         return gradient;
       };
+      if(k==='createImageData'&&raster) return (w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)});
+      if(k==='putImageData'||k==='drawImage')return ()=>drawCalls.push(k);
       if(k==='measureText') return s=>({width:String(s).length*6});
       if(k==='arc'||k==='ellipse') return (...args)=>{assert.ok(args.every(Number.isFinite), 'non-finite '+k+': '+args); assert.ok(args[2]>=0);drawCalls.push(k);};
       return k in o?o[k]:()=>{};
@@ -123,4 +125,67 @@ test('AU-scaled scan radius and ship geometry no longer use legacy scene distanc
   assert.ok(app.run('G.discovered.size')<8);
   assert.ok(app.run('V3.len(V3.sub(shipWorldPoint([24,0,0],shipBasis()),G.ship.pos))')<.01);
   assert.ok(app.run('_sextent()')<40);
+});
+
+test('quick warp factors are selectable and local proximity protection limits close flight',()=>{
+  const app=boot();
+  const select=app.all.get('warpFactorSelect');
+  select.value='1.2';select.onchange({target:select});
+  assert.equal(app.run('G.warpMax'),1.2);
+  assert.equal(app.run('localSpeedCap(1.2,1)<localSpeedCap(4,1)'),true);
+  assert.ok(app.run('localSpeedCap(9.9,0.001)')<.00028);
+  app.run('changeWarpPreset(1)');assert.equal(app.run('G.warpMax'),2);
+  app.all.get('warpRangeToggle').click();assert.equal(app.run('G.warpRange'),'deep');
+  app.all.get('warpRangeToggle').click();assert.equal(app.run('G.warpRange'),'local');
+  assert.equal(JSON.parse(app.memory.get('sol3d-settings-v1')).warpMax,2);
+});
+
+test('adaptive slipstream makes both nearby and very distant journeys playable',()=>{
+  const app=boot();
+  for(const dest of ['alpha','andromeda']){
+    app.run('loadSystem("sol");G.warpMax=9.9;startInterstellarWarp("'+dest+'");');
+    assert.ok(app.run('slipstreamSpeed(9.9,G.travel.totalDistAu)>warpSpeedCap(9.9)'));
+    const seconds=app.run('(()=>{let t=0;while(G.mode==="travel"&&t<100){updateTravel(.05);t+=.05;}return t;})()');
+    assert.ok(seconds>15&&seconds<95, dest+' travel seconds: '+seconds);
+    assert.equal(app.run('G.systemId'),dest);
+    assert.equal(app.run('G.warpRange'),'local');
+    assert.equal(app.run('G.ship.warp'),1);
+  }
+});
+
+test('orbital radar zoom is independent of camera and tracks ship when zoomed',()=>{
+  const app=boot();
+  const before=app.run('radarView().radius'),camera=app.run('G.cam.dist');
+  app.all.get('radarIn').click();
+  assert.equal(app.run('G.radarZoom'),2);
+  assert.equal(app.run('radarView().radius'),before/2);
+  assert.equal(app.run('G.cam.dist'),camera);
+  assert.equal(app.run('radarView().mx(G.ship.pos.x)'),192);
+  app.all.get('radarOut').click();
+  assert.equal(app.run('G.radarZoom'),1);
+  app.run('setRadarZoom(1e10)');assert.equal(app.run('G.radarZoom'),1048576);
+  assert.ok(Number.isFinite(app.run('radarView().scale')));
+  app.all.get('radarReset').click();assert.equal(app.run('G.radarZoom'),1);
+});
+
+test('expanded fleet has unique original detailed models and preview paths',()=>{
+  const app=boot();
+  assert.equal(app.run('SHIP_ORDER.length'),12);
+  for(const id of ['horizon','kestrel','atlas','peregrine','sanctuary','nomad']){
+    app.run('selectShip("'+id+'");updateCamera(.016);render(1200);drawShipPreview(document.createElement("canvas"),SHIP_MODELS["'+id+'"])');
+    assert.ok(app.run('SHIP_MODELS["'+id+'"].faces.length')>100);
+    assert.equal(app.run('G.shipModel'),id);
+  }
+});
+
+test('photometric surface maps are deterministic, cached, and rendered with lighting',()=>{
+  const app=boot({raster:true});
+  app.run('const earthTest=G.system.planets.find(p=>p.name==="Earth"); const tileA=litSphere(earthTest,false,0,[.5,-.4,.76],20); const tileB=litSphere(earthTest,false,0,[.5,-.4,.76],20)');
+  assert.ok(app.run('tileA===tileB'));
+  assert.equal(app.run('visualStats.maps'),1);
+  assert.equal(app.run('visualStats.spheres'),1);
+  assert.ok(app.drawCalls.includes('putImageData'));
+  assert.equal(app.run('entityKind({type:"Spiral galaxy structure"})'),'galaxy');
+  assert.equal(app.run('entityKind({type:"Reflection nebula"})'),'cloud');
+  assert.equal(app.run('entityKind({type:"Star · orbits the black hole"})'),'star');
 });

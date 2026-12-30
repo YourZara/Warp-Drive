@@ -39,7 +39,7 @@ const skyStars=[];
   const n=V3.norm({x:0.35,y:1,z:0.22});
   const u=V3.norm(V3.cross(n,{x:1,y:0,z:0}));
   const v=V3.cross(n,u);
-  for(let i=0;i>0-1400;i--){
+  for(let i=0;i<1400;i++){
     const th=Math.random()*TAU;
     const off=((Math.random()+Math.random()-1)*0.14);
     let d=V3.add(V3.add(V3.scale(u,Math.cos(th)), V3.scale(v,Math.sin(th))), V3.scale(n,off));
@@ -117,6 +117,8 @@ function project(p){
 
 /* ---------- planet sphere ---------- */
 function drawPlanetSphere(p, pr, now){
+  if(G.system.siteKind && drawDeepEntity(p,pr,now)) return;
+  if(drawDetailedWorld(p,pr,now)) return;
   const rPx=Math.max(pr.r, 1.1);
   const star=parentStarOf(p);
   const sp = star._proj;
@@ -264,13 +266,13 @@ function drawPlanetSphere(p, pr, now){
 
 /* rings drawn as true 3D circle bands in the planet's orbital plane */
 function ringPasses(p, pr){
-  const bands = p.name==='Uranus' ? [1.45,1.65,1.85] : [1.35,1.62,1.9,2.15,2.38];
-  const col = p.ringColor || '214,190,145';
+  const bands = p.name==='Uranus' ? [1.45,1.55,1.65,1.85,1.95] : [1.30,1.35,1.40,1.52,1.58,1.64,1.87,1.93,2.03,2.10,2.16,2.22,2.38];
+  const col = p.ringColor ? p.ringColor.replace(/^rgba?\(/,'').replace(/\)$/,'').split(',').slice(0,3).join(',') : '214,190,145';
   const back=[], front=[];
   for(let bi=0;bi<bands.length;bi++){
     const fr=bands[bi], rr=(p.rVis||0.001)*fr;
-    ctx.lineWidth=Math.max(1, pr.r*0.15);
-    ctx.strokeStyle=`rgba(${col},${p.name==='Uranus'?0.55:0.7-bi*0.07})`;
+    ctx.lineWidth=Math.max(.55, pr.r*(p.name==='Uranus'?.026:.055));
+    ctx.strokeStyle=`rgba(${col},${p.name==='Uranus'?0.55:Math.max(.18,.76-bi*.034)})`;
     let prev=null;
     for(let i=0;i<=56;i++){
       const t=i/56*TAU, ca=Math.cos(t)*rr, sa=Math.sin(t)*rr;
@@ -300,7 +302,7 @@ function drawStarBody(s, pr, now){
   const R=rPx*pulse;
   const tempCol = s.color||'#ffffff';
 
-  if(s.blackHole){
+  if(s.blackHole||/black hole/i.test(s.type||'')){
     // accretion glow ambient — hotter inner, cooler outer
     const halo=ctx.createRadialGradient(pr.x,pr.y,R*0.4,pr.x,pr.y,R*4.2);
     halo.addColorStop(0,'rgba(255,180,90,.35)');
@@ -309,6 +311,13 @@ function drawStarBody(s, pr, now){
     halo.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=halo;
     ctx.beginPath(); ctx.arc(pr.x,pr.y,R*4.2,0,TAU); ctx.fill();
+    // Tilted, multitemperature disk seen through gravitational lensing.
+    ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(-.28);
+    for(let i=8;i>=0;i--){
+      ctx.strokeStyle=`rgba(255,${128+i*10},${65+i*7},${.12+(8-i)*.045})`;ctx.lineWidth=Math.max(.7,R*.09);
+      ctx.beginPath();ctx.ellipse(0,0,R*(1.38+i*.22),R*(.34+i*.07),0,0,TAU);ctx.stroke();
+    }
+    ctx.restore();
     // the event horizon: a perfect black disc
     ctx.fillStyle='#020205';
     ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
@@ -322,6 +331,9 @@ function drawStarBody(s, pr, now){
     ctx.shadowColor='#ff9a3d'; ctx.shadowBlur=12;
     ctx.beginPath(); ctx.arc(pr.x,pr.y,R*1.22,0,TAU); ctx.stroke();
     ctx.shadowBlur=0;
+    ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(-.28);
+    ctx.strokeStyle='rgba(255,218,156,.8)';ctx.lineWidth=Math.max(.7,R*.1);
+    ctx.beginPath();ctx.ellipse(0,0,R*1.85,R*.46,0,0,Math.PI);ctx.stroke();ctx.restore();
     return;
   }
   if(s.pulsar){
@@ -376,6 +388,7 @@ function drawStarBody(s, pr, now){
   ctx.shadowColor=s.glow||tempCol; ctx.shadowBlur=R>2?24:14;
   ctx.beginPath(); ctx.arc(pr.x,pr.y,R,0,TAU); ctx.fill();
   ctx.shadowBlur=0;
+  drawStellarSurface(s,pr,now);
 }
 
 /* ---------- major-site scenery: nebula gas, cluster stars,
@@ -416,6 +429,16 @@ function drawSiteExtras(now){
       ctx.fillStyle=g;
       ctx.beginPath(); ctx.ellipse(0,0,rr*1.15,rr*0.75,0,0,TAU); ctx.fill();
       ctx.restore();
+    }
+    // Faint structured dust/ionization texture over the smooth volume.
+    const dust=entitySprite({systemId:sys.id,name:'gas volume',color:sys.stars[0]?.glow||'#8eaed4'},'cloud');
+    ctx.globalCompositeOperation='screen';
+    for(let gi=0;gi<sys.gasClouds.length;gi+=Math.max(5,5*G.perf.stride)){
+      const c=sys.gasClouds[gi],pr=project({x:c.x*SITE_VIS_SCALE,y:c.y*SITE_VIS_SCALE,z:c.z*SITE_VIS_SCALE});
+      if(!pr||pr.x<-300||pr.x>VW+300||pr.y<-300||pr.y>VH+300)continue;
+      const rr=clamp(c.r*SITE_VIS_SCALE*pr.s*1.3,20,380);
+      ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(c.rot||gi*.77);ctx.globalAlpha=clamp(c.a*.7,.025,.23);
+      ctx.drawImage(dust,-rr,-rr*.72,rr*2,rr*1.44);ctx.restore();
     }
     ctx.restore();
   }
@@ -606,10 +629,15 @@ function _hexRgb(h){
   return [(n>>16)&255,(n>>8)&255,n&255];
 }
 function drawDestMarkers(now){
-  if(G.mode!=='system' || !G.system) return;
+  if(G.mode!=='system' || !G.system || (G.warpRange!=='deep'&&!G.destNames&&!G.manualWarp)) return;
   const ship=G.ship;
   ctx.save();
   ctx.textAlign='center';
+  let aimed=null,bestAlign=.97;
+  if(G.warpRange==='deep')for(const d of allDestinations()){
+    if(d.id===G.systemId)continue;const dir=galaxyDirection(d);if(!dir)continue;
+    const a=V3.dot(dir,G.cam.fwd);if(a>bestAlign){bestAlign=a;aimed=d.id;}
+  }
   for(const dest of allDestinations()){
     if(dest.id===G.systemId) continue;
     const dir=galaxyDirection(dest);
@@ -674,7 +702,7 @@ function drawDestMarkers(now){
     }
     ctx.restore();
     // labels: only when toggled on — except the destination being warped toward, always labelled
-    if(G.destNames || targeted){
+    if(G.destNames || targeted || dest.id===aimed){
       const nm=dest.name.split('—')[0].trim();
       ctx.font='700 11.5px system-ui, sans-serif';
       const lyTxt=dest.ly===0?'home':fmtLy(dest.ly);
@@ -771,7 +799,7 @@ function drawShip(now){
   }
 
   // engine glow at the model's drive points (customisable colour, flickers with power)
-  if(ship.warp>1.2){
+  if(ship.warp>1.2 || ship.thrusting){
     const ec=_hexRgb(G.engineColor||'#7dd3fc');
     for(const idx of M.engines){
       const s=projs[idx]; if(!s) continue;
@@ -818,19 +846,40 @@ function drawShip(now){
     const centroid={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3,z:(A.z+B.z+C.z)/3};
     const ld=V3.norm(V3.sub(lightPos,centroid));
     const diff=Math.abs(V3.dot(n,ld));
+    const eye=V3.norm(V3.sub(G.cam.pos,centroid));
+    const spec=Math.pow(Math.abs(V3.dot(n,V3.norm(V3.add(ld,eye)))),18);
     const emis=f[3][0]==='!'; // '!' prefix = emissive glow strip (unshaded, ignores tint)
     faces.push({pts:[a,b,c], depth:(a.depth+b.depth+c.depth)/3,
-      col:shadeColor(emis?f[3].slice(1):tintHex(f[3]), emis?0.18:-0.55+diff*0.62)});
+      col:shadeColor(emis?f[3].slice(1):tintHex(f[3]), emis?0.2:clamp(-.62+diff*.70+spec*.23,-.72,.33)), emis});
   }
   faces.sort((p,q)=>q.depth-p.depth);
   for(const fc of faces){
     ctx.fillStyle=fc.col;
-    ctx.strokeStyle='rgba(8,12,28,.4)'; ctx.lineWidth=0.7;
+    ctx.strokeStyle=fc.emis?'rgba(160,230,255,.28)':'rgba(8,15,24,.32)'; ctx.lineWidth=.55;
     ctx.beginPath();
     ctx.moveTo(fc.pts[0].x,fc.pts[0].y);
     ctx.lineTo(fc.pts[1].x,fc.pts[1].y);
     ctx.lineTo(fc.pts[2].x,fc.pts[2].y);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+    const [a,b,c]=fc.pts;
+    // Recessed panel seam, visible only at close range on large surfaces.
+    const area=Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))*.5;
+    if(!fc.emis&&area>115&&G.perf.stride===1){
+      ctx.strokeStyle='rgba(12,32,44,.34)';ctx.lineWidth=.65;
+      ctx.beginPath();ctx.moveTo(a.x*.24+b.x*.76,a.y*.24+b.y*.76);
+      ctx.lineTo(a.x*.24+c.x*.76,a.y*.24+c.y*.76);ctx.stroke();
+    }
+  }
+  // Recessed drive cores visible from astern, with a cool metallic rim.
+  if(V3.dot(V3.norm(V3.sub(G.cam.pos,ship.pos)),basis.F)<-.15){
+    for(const idx of M.engines){
+      const p=projs[idx];if(!p)continue;
+      const r=clamp(p.s*SHIP_VIS_SCALE*1.45,1.3,9);
+      ctx.save();ctx.fillStyle='#142737';ctx.strokeStyle='#6d9bb2';ctx.lineWidth=Math.max(.7,r*.16);
+      ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();ctx.stroke();
+      ctx.fillStyle=G.engineColor;ctx.shadowColor=G.engineColor;ctx.shadowBlur=ship.warp>1.05?10:4;
+      ctx.beginPath();ctx.arc(p.x,p.y,r*.55,0,TAU);ctx.fill();ctx.restore();
+    }
   }
   // canopy highlight
   const can=(M.canopy!=null)?projs[M.canopy]:null;
@@ -974,7 +1023,7 @@ function render(now){
       }
     }
     s.tw+=0.02;
-    ctx.globalAlpha=clamp(s.a*(0.65+0.35*Math.sin(s.tw)),0,1);
+    ctx.globalAlpha=clamp(s.a*(.93+.07*Math.sin(s.tw)),0,1);
     if(camSpeed>0.005 && ship.warp>1.4){
       const streak=clamp(Math.log10(1+camSpeed)*400*Math.min(ship.warp,30),18,2800);
       const ux=camVel.x/camSpeed, uy=camVel.y/camSpeed, uz=camVel.z/camSpeed;
@@ -1030,9 +1079,9 @@ function render(now){
   G.screenBodies.length=0;
   const drawables=[];
   for(const s of sys.stars){
-    const pr=project({x:s.x,y:s.y,z:s.z}); if(!pr) continue;
+    const pr=project({x:s.x,y:s.y,z:s.z}); if(!pr){s._proj=null;continue;}
     const baseR = (s.rAU || (s.size||20)*0.0015);
-    pr.r = Math.max(baseR*pr.s, (s.size||20)*0.15*pr.s*0.01); // AU->screen
+    pr.r = baseR*pr.s; // AU to screen
     pr.r = clamp(pr.r, 1.5, 260);
     s._proj=pr;
     const rec={body:s, x:pr.x,y:pr.y,r:pr.r,depth:pr.depth,star:true};
@@ -1079,7 +1128,8 @@ function render(now){
       if(!pr||pr.x<-10||pr.x>VW+10||pr.y<-10||pr.y>VH+10) continue;
       ctx.globalAlpha=0.85;
       ctx.fillStyle=`rgba(${140*a.shade+40|0},${120*a.shade+35|0},${100*a.shade+30|0},.9)`;
-      ctx.beginPath(); ctx.arc(pr.x,pr.y,clamp(a.s*pr.s*0.0008,0.6,3),0,TAU); ctx.fill();
+      const r=clamp(a.s*pr.s*.0008,.6,5);
+      ctx.beginPath();for(let i=0;i<6;i++){const t=i*TAU/6,rr=r*(.76+.22*Math.sin(i*3+a.shade*12));const x=pr.x+Math.cos(t)*rr,y=pr.y+Math.sin(t)*rr;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.fill();
     }
     ctx.globalAlpha=1;
   }
@@ -1101,7 +1151,11 @@ function render(now){
     // Earth moon
     if(b.moon && b.moonPos){
       const mp=project(b.moonPos);
-      if(mp){ ctx.fillStyle='#c9ced6'; ctx.beginPath(); ctx.arc(mp.x,mp.y,clamp((b.rVis||0.001)*0.27*mp.s,1,60),0,TAU); ctx.fill(); }
+      if(mp){
+        mp.r=clamp((b.rVis||0.001)*.27*mp.s,1,60);
+        const moon={...b,name:'Moon',feature:'mercury',color:'#bfc4ca',dark:'#555e68',rings:false,tilt:.1,rot:b.moonAngle||0,x:b.moonPos.x,y:b.moonPos.y,z:b.moonPos.z};
+        if(!drawDetailedWorld(moon,mp,now)){const gr=ctx.createRadialGradient(mp.x-mp.r*.3,mp.y-mp.r*.3,0,mp.x,mp.y,mp.r);gr.addColorStop(0,'#d9dce0');gr.addColorStop(1,'#515b64');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(mp.x,mp.y,mp.r,0,TAU);ctx.fill();}
+      }
     }
 
     // discovery marker

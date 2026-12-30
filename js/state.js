@@ -54,7 +54,8 @@ const G = {
   hover:null,
   shake:0,
   warpHeld:false,
-  warpMax:9.9,                  // user-chosen max warp (⚙ Settings: presets 10…10000, or custom)
+  warpMax:9.9,
+  warpRange:'local', radarZoom:1,                  // user-chosen max warp (⚙ Settings: presets 10…10000, or custom)
   manualWarp:null,              // {id, pct} — manual warp flight toward another system
   timeDilation:1,               // gravitational time dilation near a black hole (<=1)
   destNames:false,              // show names on destination sky markers (off = uncluttered sky)
@@ -92,6 +93,20 @@ function warpSpeedAuPerSec(w){
   let mult = Math.pow(w, 3.2);
   if(w>9.9) mult = Math.pow(9.9,3.2) * Math.pow(w/9.9, 1.8);
   return mult * C_AU_S;
+}
+// Adaptive slipstream is fictional: preserve AU distances and actual position,
+// but scale interstellar propulsion to a route's length so exploration is playable.
+function slipstreamSpeed(w, totalAu){
+  if(w<=1.05) return 0;
+  const ly=Math.max(totalAu/LY_AU,0.001);
+  const duration=clamp(24+Math.log10(1+ly)*8,24,85);
+  const factor=clamp((w-1)/8.9,0,100);
+  return Math.min(totalAu/3,Math.max(warpSpeedAuPerSec(w),totalAu/duration*Math.pow(factor,1.5)));
+}
+function localSpeedCap(w, nearDistance, targetDistance=Infinity){
+  if(w<=1.05) return C_AU_S*0.00025;
+  const throttle=w<=2?.002*(w-1)**2:.002*(w/2)**4;
+  return Math.min(warpSpeedCap(w), throttle, 1.2, Math.max(.000001,nearDistance*.27), Math.max(.000001,targetDistance*.35));
 }
 function warpSpeedCap(w){ return warpSpeedAuPerSec(w); } // AU/s cap
 function warpAccel(w){
@@ -208,7 +223,7 @@ function buildSaveObject(){
     version:1,
     exportedAt:new Date().toISOString(),
     discovered:[...G.discovered],
-    settings:{ warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality },
+    settings:{ warpMax:G.warpMax, warpRange:G.warpRange, radarZoom:G.radarZoom, destNames:G.destNames, quality:G.perfQuality },
     ship:{ model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
            name:G.shipName, lights:G.shipLights, trail:G.shipTrail },
     meta:{ visited:[...G.visited], achievements:[...G.achievements], stats:{...G.stats}, current:G.systemId }
@@ -242,7 +257,8 @@ function applySaveToLocalStorage(d){
         name:validName, lights:s.lights==null?true:!!s.lights, trail:s.trail==null?true:!!s.trail }));
     }
     if(d.settings) localStorage.setItem('sol3d-settings-v1', JSON.stringify({
-      warpMax:clamp(+d.settings.warpMax||9.9,2,100000),
+      warpMax:clamp(+d.settings.warpMax||9.9,+d.settings.warpMax>0?1.2:2,100000),
+      warpRange:d.settings.warpRange==='deep'?'deep':'local', radarZoom:clamp(+d.settings.radarZoom||1,.25,1048576),
       destNames:!!d.settings.destNames,
       quality:['auto','high','med','lite'].includes(d.settings.quality)?d.settings.quality:'auto' }));
     if(d.meta){
@@ -293,14 +309,16 @@ function loadShipCfg(){
 /* ---------- settings persistence (⚙ menu: warp max, names, quality) ---------- */
 function saveSettings(){
   try{ localStorage.setItem('sol3d-settings-v1', JSON.stringify({
-    warpMax:G.warpMax, destNames:G.destNames, quality:G.perfQuality })); }catch(e){}
+    warpMax:G.warpMax, warpRange:G.warpRange, radarZoom:G.radarZoom, destNames:G.destNames, quality:G.perfQuality })); }catch(e){}
 }
 function loadSettings(){
   try{
     const d=JSON.parse(localStorage.getItem('sol3d-settings-v1')||'null');
     if(!d || typeof d!=='object') return;
     const wm=Number(d.warpMax);
-    if(Number.isFinite(wm)) G.warpMax=clamp(wm,2,100000);
+    if(Number.isFinite(wm)) G.warpMax=clamp(wm,wm>0?1.2:2,100000);
+    G.warpRange=d.warpRange==='deep'?'deep':'local';
+    if(Number.isFinite(+d.radarZoom)) G.radarZoom=clamp(+d.radarZoom,.25,1048576);
     if(d.destNames!=null) G.destNames=!!d.destNames;
     if(['auto','high','med','lite'].includes(d.quality)) G.perfQuality=d.quality;
   }catch(e){}
@@ -440,6 +458,7 @@ function loadSystem(id, opts){
   opts=opts||{};
   const sys=getSystem(id);
   G.system=sys;
+  if(G.systemId!==sys.id) G.radarZoom=1;
   G.systemId=sys.id;
   G.visited.add(sys.id);
   saveMeta();

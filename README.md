@@ -35,8 +35,9 @@ Warp-Drive/
     │                   Cocoon, Pacman, Monkey Head, Seagull, M83, M94,
     │                   Needle Galaxy, M74, Thor's Helmet, Running Chicken,
     │                   M78, Messier 4, Cat's Paw, M15, NGC 1300
-    ├── ships.js      ← 6 playable low-poly ship hulls (hangar / L to cycle)
+    ├── ships.js      ← 12 playable 3D ship hulls (hangar / L to cycle)
     ├── audio.js      ← procedural warp hum + discovery chimes (optional)
+    ├── visuals.js    ← seeded planet/star imaging, deep-sky entities and hangar previews
     ├── render3d.js   ← perspective 3D engine: lit planets, rings, ship mesh,
     │                   accretion disk, nebula gas, cluster fields, pulsar beams,
     │                   galaxy fields, planetary nebulae, lava worlds
@@ -50,7 +51,7 @@ Warp-Drive/
 > Classic scripts share one global scope, so **load order matters** (it matches
 > the order above): `sites.js` uses `TAU` from `state.js` and the seeded helpers
 > `_hashSeed` / `_rand` / `DEG` from `data.js`. `ships.js` must load before
-> `render3d.js`, `ui.js`, and `main.js`.
+> `visuals.js`, `render3d.js`, `ui.js`, and `main.js`.
 
 
 ## Final edition — flight deck
@@ -71,16 +72,32 @@ dependencies, and retains the existing save keys.
   scan, radar and site visualization sizes, bounded warp arrival and actual
   origin-to-destination progress. Visual body/ship scales remain exaggerated
   for visibility, and deep-sky scenery is artistic.
-- Warp remains continuous with the existing speed curve. The default WF 9.9
-  can make real interstellar distances slow; set a larger maximum in Settings
-  if you want shorter journeys.
+- **Flight controls v2:** the cockpit factor selector (or **[ / ]**) sets
+  WF 1.2 / 2 / 4 / 6 / 9.9 immediately, with custom factors in Settings.
+  Local mode limits propulsion near stellar/planetary surfaces. Plot a route
+  in the galaxy map for adaptive slipstream and an estimated arrival time;
+  the default factor makes even distant galaxies reachable in roughly a
+  minute. DEEP enables manual heading-based interstellar flight.
+- Orbital radar's +/- buttons, slider and wheel change its range independently
+  of the camera. At wide range it shows the system; zoom in to center on your
+  ship. Click a contact to inspect it. Auto resets the range.
+- Twelve hulls including six original detailed models: Horizon LX, Kestrel R-7,
+  Atlas T-90, Peregrine S-4, Sanctuary H-12 and Nomad EX. Hangar cards preview
+  the actual 3D mesh; metallic lighting, seams, engines and navigation lights
+  enhance both existing and new hulls.
+- Seeded procedural surface textures, directional terminators, atmospheric
+  glow, gas-giant bands, stellar granulation/prominences, ring structure,
+  lensed black-hole disks and distinct galaxy/nebula/cluster/disk entities.
+  These are scientific-looking artistic interpretations, not photographic
+  measurements (especially for exoplanets and deep-sky features).
 
 ### Validation
 
 Run `node --test` and `for f in js/*.js; do node --check "$f"; done`.
 The additional flight-deck suite boots every script in HTML load order, exercises
 search/bookmarks and mobile/photo initialization, renders all 234 destinations
-against a Canvas API test harness, and checks warp arrival and scale regressions.
+against a Canvas API test harness, and checks warp arrival, scale, local safety,
+adaptive slipstream, independent radar zoom, ship meshes and cached surface generation.
 The harness is not a visual browser test.
 
 ## ▶ Open it
@@ -345,19 +362,18 @@ xdg-open index.html
   of the local systems around the Sun.
 
 Pick any marker and **warp there** through the interstellar tunnel — or fly
-there yourself, for real: every other destination is a tiny point of light
-in its main star's colour in your sky (with a small edge tick when it's
-behind you). **No teleporting** — line up your warp drive with a coloured
-point, hold **SHIFT**, and keep heading at it: travel time is set by the
-destination's distance and your actual speed, the point swells into a
+there yourself: switch LOCAL to DEEP and aim at a coloured destination
+marker in the sky. Hold **SHIFT**, and keep heading at it: position is
+integrated continuously along the route, using fictional adaptive slipstream
+speed to keep even million-light-year journeys playable, the point swells into a
 corona-bright star as the gap closes, and you drop out of warp at arrival
 behind a flash. Marker **names are off by default** to keep the sky
 uncluttered — toggle them in ⚙ Settings (the
 destination you're warping toward is always labelled). 604 worlds/features
 in total to fly to, scan and discover — progress is saved in your browser
 automatically, and your last visited destination is restored when you return. Releasing **SHIFT** during manual warp **holds** your progress
-(remaining distance never increases); only actively flying away from the
-target slowly bleeds it.
+(remaining distance never increases); steering away pauses the route.
+LOCAL or Abort cancels the manual route.
 
 Open the **🗂 Discovery Logbook (B)** for a searchable codex of all 604
 worlds — nearest destination first — with progress stats,
@@ -370,10 +386,10 @@ both map views.
 
 > ♾ **Max warp is yours to set** — in ⚙ **Settings** (top-left HUD) pick
 > **WF 10 / 100 / 1,000 / 10,000** or type any custom maximum up to 100,000.
-> The drive spools to exactly that cap (linear up to 9.9, exponential above,
-> with a log-scale gauge); speed, acceleration, FOV stretch and star-streaks
-> all scale with it, and distant manual-warp journeys genuinely take less
-> time at higher warp. Default remains the classic 9.9.
+> The target factor controls the spool, while local flight has a proximity
+> limiter and deep-space travel uses a route-dependent fictional slipstream
+> speed. The flight deck selector gives fast access to five everyday factors.
+> Default remains 9.9; custom values can shorten route transit further.
 
 ## 🚀 Flying in 3D
 
@@ -384,7 +400,9 @@ both map views.
 | **W / S** | Fly forward (where you look) / reverse |
 | **A / D** | Strafe left / right |
 | **E / Q** | Climb / dive out of the orbital plane |
-| **Hold SHIFT** | 🌀 Warp drive → spools to your max warp (default 9.9; change in ⚙ Settings) (FOV stretches, stars streak, warp bubble) |
+| **Hold SHIFT** | 🌀 Warp drive → spools to the selected factor, with local proximity limiter |
+| **[ / ]** | Decrease / increase warp factor preset |
+| Radar + / − / slider / scroll | Change orbital radar range independently of camera |
 | **SPACE** | Brake |
 | **F** | Autopilot to the selected planet (hold SHIFT to warp there) |
 | **C** / **V** / **O** | Camera: ship ↔ body · cycle views · system overview |
@@ -439,7 +457,7 @@ panel buttons.
   starfield (plus an Einstein ring), ship gravity, capture/spaghettification
   inside the horizon, and gravitational time dilation that slows orbital
   motion (and your mission clock) as you approach.
-- 2,200-star sky shell with a Milky Way band, warp star-streaks in-system,
+- Layered star sky shell with a Milky Way band, warp star-streaks in-system,
   and a star-tunnel sequence for interstellar jumps.
 - Orbital time controls (pause / 1× / 6× / 20×), live minimap, optional
   procedural engine audio, and PNG screenshots.

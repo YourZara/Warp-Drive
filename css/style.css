@@ -221,3 +221,20 @@ body.photo-mode #btnReturnPhoto,body.photo-mode #btnPhotoShot{display:block;posi
   #panelDock{width:200px}
   #panelDock button{font-size:9px}
 }
+
+/* Independent radar range and quick drive controls. */
+.radar-tools{display:grid;grid-template-columns:30px minmax(0,1fr) 30px 44px;align-items:center;gap:5px}
+.radar-tools button{padding:5px 3px;font-size:11px}
+#radarZoom{width:100%;padding:0;accent-color:var(--accent);cursor:ew-resize}
+.radar-range{font:10px/1.4 ui-monospace,monospace;color:var(--accent);text-align:center;margin:4px 0 7px}
+.warp-controls{display:grid;grid-template-columns:auto minmax(0,1fr) 64px;align-items:center;gap:6px;margin-bottom:5px}
+.warp-controls label{font:10px ui-monospace,monospace;color:var(--muted);text-transform:uppercase}
+#warpFactorSelect{padding:6px 7px;font-size:12px;width:100%;color:#e5f6f7}
+#warpRangeToggle{font:700 10px ui-monospace,monospace;padding:8px 4px;color:var(--accent)}
+#warpRangeToggle[aria-pressed=true]{background:#5a3d28;color:#ffdfad;border-color:#e6a962}
+#warpRangeNote{font:9px/1.3 ui-monospace,monospace;color:var(--muted);text-align:center;margin:2px 0 8px;letter-spacing:.035em}
+.shipPreview{display:block;width:100%;height:auto;aspect-ratio:330/175;border-radius:8px;margin-bottom:9px;background:#071521;border:1px solid #25404d}
+.shipCard{display:flex;flex-direction:column}
+.scFoot{margin-top:auto;padding-top:8px}
+@media(max-width:850px), (pointer:coarse){#warpRangeNote{font-size:8px;margin-bottom:2px}.warp-controls{margin-bottom:3px}.warp-ticks{margin-bottom:5px}}
+@media(max-height:500px) and (pointer:coarse){#warpRangeNote{display:none}#warpBox{padding:6px}.warp-ticks{display:none}#warpTrack{margin:2px 0 5px}}

@@ -39,15 +39,19 @@ function startInterstellarWarp(id){
   AudioEngine.pluck(392); setTimeout(()=>AudioEngine.pluck(587),180);
 }
 function abortTravel(){
-  if(G.mode!=='travel') return;
+  if(G.mode!=='travel'&&!G.manualWarp) return;
   G.mode='system'; G.travel=null; G.manualWarp=null; G.ship.warp=1;
+  G.ship.vel=V3.make();G.ship.galaxyVel=V3.make();
+  G.ship.galaxyPos=V3.add(G.system.galaxyPos,G.ship.pos);
+  G.warpRange='local';saveSettings();clearFlightInputs();
   updateWarpTouchLabel(); updateTravelBar();
-  toast('✖ Warp aborted — holding position in this system');
+  toast('✖ Warp aborted — returned to local flight');
 }
 /* ---------- continuous interstellar travel: ship flies through galaxy space
-   at real warp speed, no teleporting. Arrival when within threshold. ---------- */
+   at route-calibrated fictional slipstream speed. Arrival when within threshold. ---------- */
 function updateTravel(dt){
   const tr=G.travel; if(!tr) return;
+  if(isBraking()){abortTravel();return;}
   const dest=getSystem(tr.toId);
   if(!dest){ abortTravel(); return; }
   const dp=dest.galaxyPos||{x:0,y:0,z:0};
@@ -58,7 +62,7 @@ function updateTravel(dt){
   const held=true;
   spoolWarp(dt, held);
   const warping=G.ship.warp>1.05;
-  const speedCap=warping?warpSpeedCap(G.ship.warp): (C_AU_S*0.0002); // AU/s
+  const speedCap=warping?slipstreamSpeed(G.ship.warp,tr.totalDistAu):0; // route-calibrated slipstream, AU/s
   // physical travel: integrate galaxy position toward destination (real AU/s)
   const moveSpeed=Math.min(speedCap*0.98, V3.len(V3.sub(dp,sp))/Math.max(dt,1e-8));
   G.ship.galaxyVel=V3.scale(dir, moveSpeed);
@@ -66,8 +70,7 @@ function updateTravel(dt){
   // local ship pos stays near origin during travel (rendered in tunnel)
   const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
   const arrivalRadius=2.0; // AU (arrive when within 2 AU of destination star)
-  const effD=Math.max(1, galaxyDistTo(dest) + distRem); // total approx
-  // better: use initial distance stored
+  // Progress uses the initial route distance.
   const totalD = (tr.totalDistAu || effDist(dest.ly||0));
   const pct=clamp((1 - distRem/Math.max(totalD,1))*100,0,100);
   tr.t=pct/100*999; // keep travel bar time-like
@@ -76,7 +79,6 @@ function updateTravel(dt){
     const id=dest.id, name=dest.name, ly=dest.ly;
     G.stats.jumps++;
     // Seamless arrival: keep continuous position/velocity, just enter system context.
-    const prevWarp=G.ship.warp;
     const prevVel=V3.clone(G.ship.vel);
     const prevHeading=V3.clone(G.ship.heading);
     loadSystem(id, {seamless:true});
@@ -84,7 +86,7 @@ function updateTravel(dt){
     G.ship.pos=V3.make(2.0, 0.2, 2.0); // 2 AU out, safe
     G.ship.vel=V3.scale(V3.norm(prevVel),Math.min(V3.len(prevVel),C_AU_S*0.002));
     G.ship.heading=prevHeading;
-    G.ship.warp=Math.min(prevWarp, 2.0); G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true); // drop out of warp smoothly
+    G.ship.warp=1; G.warpRange='local'; saveSettings(); syncWarpControls(); G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true); // drop out of warp smoothly
     G.ship.galaxyPos.x=dest.galaxyPos.x + G.ship.pos.x;
     G.ship.galaxyPos.y=(dest.galaxyPos.y||0) + G.ship.pos.y;
     G.ship.galaxyPos.z=dest.galaxyPos.z + G.ship.pos.z;
@@ -96,14 +98,15 @@ function updateTravel(dt){
 }
 /* ---------- manual warp: fly toward a coloured destination star.
    Travel is physical — ship position integrates through galaxy space at
-   real warp speed toward the target. Arrival when within range, no pop. ---------- */
+   adaptive slipstream speed toward the target. Arrival when within range. ---------- */
 function updateManualWarp(dt){
   if(G.manualArrivalPending) return;
+  if(G.warpRange!=='deep' || G.autopilot){G.manualWarp=null;updateTravelBar();return;}
   const ship=G.ship;
   if(!G.manualWarp && G.system?.galaxyPos) ship.galaxyPos=V3.add(G.system.galaxyPos,ship.pos);
   const spd=V3.len(ship.vel);
   let best=null, bestAlign=0;
-  if(G.warpHeld && spd>(C_AU_S*0.0005) && ship.warp>1.4){
+  if(G.warpHeld && !isBraking() && spd>(C_AU_S*0.0005) && ship.warp>1.15){
     const vdir=V3.scale(ship.vel,1/spd);
     for(const dest of allDestinations()){
       if(dest.id===G.systemId) continue;
@@ -125,7 +128,7 @@ function updateManualWarp(dt){
     const sp=ship.galaxyPos;
     const dir=V3.norm(V3.sub(dp,sp));
     if(dir){
-      const moveSpeed=Math.min(clamp(spd*alignF, C_AU_S*0.001, warpSpeedCap(ship.warp)), V3.len(V3.sub(dp,sp))/Math.max(dt,1e-8));
+      const moveSpeed=Math.min(slipstreamSpeed(ship.warp,G.manualWarp.totalDistAu)*alignF, V3.len(V3.sub(dp,sp))/Math.max(dt,1e-8));
       ship.galaxyVel=V3.scale(dir, moveSpeed);
       sp.x+=ship.galaxyVel.x*dt; sp.y+=ship.galaxyVel.y*dt; sp.z+=ship.galaxyVel.z*dt;
       const distRem=Math.hypot(dp.x-sp.x, dp.y-sp.y, dp.z-sp.z);
@@ -145,11 +148,11 @@ function updateManualWarp(dt){
       away=V3.dot(vdir,dir)<0.2;
     }
     if(away){
-      G.manualWarp.pct-=dt*0.02;
       G.manualWarp.state='offcourse';
-      if(G.manualWarp.pct<=0.01) G.manualWarp=null;
+      ship.galaxyVel=V3.make();
     } else {
       G.manualWarp.state='paused';
+      ship.galaxyVel=V3.make();
     }
   }
   updateTravelBar();
@@ -170,7 +173,7 @@ function manualWarpArrive(dest){
     loadSystem(dest.id, {seamless:true});
     G.manualArrivalPending=false;
     G.ship.pos=V3.make(2.0,0.2,2.0);
-    G.ship.vel=V3.scale(V3.norm(prevVel),Math.min(V3.len(prevVel),C_AU_S*0.002)); G.ship.heading=prevH; G.ship.warp=1.2; G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true);
+    G.ship.vel=V3.scale(V3.norm(prevVel),Math.min(V3.len(prevVel),C_AU_S*0.002)); G.ship.heading=prevH; G.ship.warp=1; G.warpRange='local'; saveSettings(); syncWarpControls(); G.cam.focus='ship';G.cam.dist=0.03;setFocusMode('ship',true);
     G.ship.galaxyPos.x=dest.galaxyPos.x + G.ship.pos.x;
     G.ship.galaxyPos.y=(dest.galaxyPos.y||0) + G.ship.pos.y;
     G.ship.galaxyPos.z=dest.galaxyPos.z + G.ship.pos.z;
@@ -197,7 +200,9 @@ function updateFlight(dt){
   // warp spool (WF<=9.9 normally; up to WF10000 with the limit removed)
   spoolWarp(dt, held);
   const warping=ship.warp>1.05;
-  const speedCap=warping?warpSpeedCap(ship.warp): (C_AU_S*0.00025); // impulse ~0.00025c (~75 km/s)
+  const near=nearestBody();
+  const clearance=Math.max(0,near.dist-(near.body?.rVis||near.body?.rAU||0));
+  const speedCap=warping?localSpeedCap(ship.warp,clearance,G.autopilot?V3.len(V3.sub(bodyPos(G.autopilot),ship.pos)):Infinity):C_AU_S*0.00025;
 
   let thrusting=false;
 
@@ -214,9 +219,8 @@ function updateFlight(dt){
       const arrive=Math.max((tp.rVis||0.001)*6, 0.003); // AU
       if(dist<arrive){
         const nm=tp.name;
-        autopilotOff();
-        toast(`🛰 Arrived at ${nm} — welcome to orbit!`);
-        AudioEngine.pluck(880);
+        autopilotOff(); ship.vel=V3.make(0,0,0); ship.warp=1; ship.thrusting=false;
+        toast(`🛰 Arrived at ${nm} — welcome to orbit!`); AudioEngine.pluck(880); return;
       } else {
         // intercept course: aim where the planet will be
         const leadT=clamp(dist/Math.max(V3.len(ship.vel),C_AU_S*0.00001), 0, 600); // seconds
@@ -263,7 +267,7 @@ function updateFlight(dt){
   const spd=V3.len(ship.vel);
   if(spd>speedCap) ship.vel=V3.scale(ship.vel, speedCap/spd);
 
-  ship.pos=V3.add(ship.pos,V3.scale(ship.vel,dt));
+  if(!G.manualWarp) ship.pos=V3.add(ship.pos,V3.scale(ship.vel,dt));
 
   // --- black hole gravity, tidal warning & capture ---
   const bh=blackHoleOf(G.system);
@@ -452,7 +456,7 @@ function initUI(){
   if(smodSet) smodSet.addEventListener('pointerdown',e=>{ if(e.target===smodSet) closeSettings(); });
   document.querySelectorAll('.warpPresets button').forEach(b=>b.onclick=()=>applyWarpMax(+b.dataset.max));
   const bwa=$('btnWarpMaxApply');
-  if(bwa) bwa.onclick=()=>{ const inp=$('warpMaxIn'); const v=inp?+inp.value:NaN; if(Number.isFinite(v)&&v>=2&&v<=100000) applyWarpMax(v); else toast('♾ Enter a warp value between 2 and 100,000'); };
+  if(bwa) bwa.onclick=()=>{ const inp=$('warpMaxIn'); const v=inp?+inp.value:NaN; if(Number.isFinite(v)&&v>=1.2&&v<=100000) applyWarpMax(v); else toast('♾ Enter a warp value between 1.2 and 100,000'); };
   const bsn=$('setNames');
   if(bsn) bsn.onclick=()=>{ G.destNames=!G.destNames; saveSettings(); syncSettingsUI(); AudioEngine.pluck(G.destNames?880:440); };
   const bss=$('setSound');
@@ -474,7 +478,7 @@ function initUI(){
       G.achievements.clear();
       G.stats={jumps:0,manualTrips:0,maxWarp:1};
       G.manualWarp=null; G.autopilot=null; G.savedSystem=null;
-      G.warpMax=9.9; G.destNames=false; G.perfQuality='auto';
+      G.warpMax=9.9; G.warpRange='local'; G.radarZoom=1; G.destNames=false; G.perfQuality='auto';
       G.perf.fps=60; G.perf.stride=1;
       if(G.ship.warp>G.warpMax) G.ship.warp=G.warpMax;
       G.shipModel='odyssey'; G.shipTint=null; G.engineColor='#7dd3fc';
@@ -483,7 +487,7 @@ function initUI(){
       bsr.dataset.arm=''; bsr.textContent='Reset saved data';
       closeSettings();
       refreshMission();
-      syncSettingsUI();
+      syncSettingsUI(); syncWarpControls();
       syncShipBtn();
       updateHUD();
       updateWarpGauge();
@@ -544,6 +548,7 @@ function initUI(){
   const smodal=$('shipModal');
   if(smodal) smodal.addEventListener('pointerdown',e=>{ if(e.target===smodal) closeHangar(); });
 
+  bindRadarControls(); bindWarpControls();
   $('btnZoomIn').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*0.78,0.0005,500000); };
   $('btnZoomOut').onclick=()=>{ G.cam.dist=clamp(G.cam.dist*1.28,0.0005,500000); };
   $('btnShot').onclick=()=>{
