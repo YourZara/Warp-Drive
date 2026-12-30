@@ -32,8 +32,9 @@ jobs:
         run: |
           npm ci
           npm test
+      - uses: android-actions/setup-android@v3
       - name: Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
       - name: Build installable preview APK
         run: npm run android:apk
       - name: Verify APK and signing certificate
