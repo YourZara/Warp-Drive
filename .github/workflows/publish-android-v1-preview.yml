@@ -1,0 +1,58 @@
+name: Publish Android v1.0.0 preview
+
+# One-time publication of the already-verified APK; no rebuild or new signing key.
+on:
+  push:
+    branches: [android]
+    paths:
+      - '.github/workflows/publish-android-v1-preview.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[release-android-v1-preview]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download verified APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Warp-Drive-Android-preview
+          path: dist
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: '52763319797'
+      - name: Verify exact APK from the successful build
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          echo 'dd1b3896918c348284a3a566e7fb3ba5a7324d29fce514039c7f2e332163d14f  Warp-Drive-Android-preview.apk' | sha256sum -c -
+      - name: Publish APK and checksum to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=android-v1.0.0-preview
+          cat > release-notes.md <<'EOF'
+          ## Warp Drive for Android — v1.0.0 preview
+
+          Explore 234 destinations and 12 ships, fully offline from first launch. Includes the mobile cockpit, fullscreen play, native haptics, and save/screenshot exports.
+
+          ### Install
+          Download **Warp-Drive-Android-preview.apk** below and open it on your Android device. Android 6.0+ with an updated Android System WebView is required.
+
+          ### Verification
+          All 42 automated tests passed; the APK signature and all 24 packaged game assets were verified. This APK is from the successful Android build: https://github.com/YourZara/Warp-Drive/actions/runs/52763319797. Verify its SHA-256 using the attached checksum.
+
+          This is a debug-signed personal-testing prerelease, not a Play Store release. If you previously installed an APK signed with a different certificate, export saves before uninstalling it and installing this version. Physical-phone gameplay still needs testing.
+          EOF
+          gh release create "$tag" --target 2e576f5350896135b885c411e85f153fdd9a4064 --draft --prerelease \
+            --title "Warp Drive Android v1.0.0 (Preview)" --notes-file release-notes.md \
+            dist/Warp-Drive-Android-preview.apk dist/SHA256SUMS.txt
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx 'Warp-Drive-Android-preview.apk'
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx 'SHA256SUMS.txt'
+          gh release edit "$tag" --draft=false --prerelease
+          gh release view "$tag" --json url,tagName,isDraft,isPrerelease,assets
