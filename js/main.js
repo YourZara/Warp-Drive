@@ -4,9 +4,10 @@
    ============================================================ */
 const canvas=document.getElementById('scene');
 const ctx=canvas.getContext('2d');
-const DPR=Math.min(window.devicePixelRatio||1,1.75); // capped pixel ratio — keeps GPU load sane on hi-DPI screens
+let DPR=1; // updated with viewport and touch mode
 
 function resizeCanvas(){
+  DPR=Math.min(window.devicePixelRatio||1,isMobileDevice()?1.5:1.75);
   canvas.width=window.innerWidth*DPR;
   canvas.height=window.innerHeight*DPR;
   canvas.style.width=window.innerWidth+'px';
@@ -379,6 +380,7 @@ function initUI(){
   $('btnGalaxyTop').onclick=()=>toggleGalaxy(true);
   $('btnGalaxyMap').onclick=()=>toggleGalaxy(true);
   $('btnGalClose').onclick=()=>toggleGalaxy(false);
+  $('btnGalCloseTop').onclick=()=>toggleGalaxy(false);
   $('galaxyModal').addEventListener('click', e=>{ if(e.target===$('galaxyModal')) toggleGalaxy(false); });
   $('btnGalWarp').onclick=()=>startInterstellarWarp(galSelectedId);
   const bgr=$('btnGalRandom');
@@ -444,7 +446,10 @@ function initUI(){
         if(Math.hypot(p.x-x,p.y-y)<26){ best=hp; bd=0; }
       }
     }
-    if(best && bd<30){ galSelectedId=best.id; selectGalaxySystem(best.id); AudioEngine.pluck(740); drawGalaxy(performance.now()); }
+    if(best && bd<30){
+      galSelectedId=best.id;selectGalaxySystem(best.id);AudioEngine.pluck(740);drawGalaxy(performance.now());
+      if(touchState.active)$('galRight').scrollIntoView({block:'start',behavior:'instant'});
+    }
   });
 
   // ⚙ Settings menu: custom max warp, destination names, sound, quality, help, data reset
@@ -656,7 +661,7 @@ function loop(now){
 
   hudTimer+=dt; mapTimer+=dt; galTimer+=dt;
   if(hudTimer>0.12){ hudTimer=0; updateHUD(); }
-  if(mapTimer>0.09){ mapTimer=0; if(G.mode==='system') drawMinimap(); }
+  if(mapTimer>0.09){ mapTimer=0; if(G.mode==='system'&&(!touchState.active||G.mobilePanel==='mapBox')) drawMinimap(); }
   if(galTimer>0.15){
     galTimer=0;
     const m=$('galaxyModal');

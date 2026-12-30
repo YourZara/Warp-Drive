@@ -11,12 +11,13 @@ const touchState = { joyX:0, joyY:0, up:false, down:false, brake:false, warp:fal
 
 function isMobileDevice(){
   const coarse=!!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const small=Math.min(window.screen.width||9999, window.screen.height||9999)<900;
   const ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
-  return (coarse && small) || (ua && coarse);
+  const compact=window.innerWidth<=850;
+  return coarse || (compact && (ua || (navigator.maxTouchPoints||0)>0));
 }
-
+let resetMobileInputs=()=>{}, releaseVerticalControls=()=>{}, resetScenePointer=()=>{};
 function warpIsHeld(){
+  if(isBraking()) return false;
   return !!(keys['ShiftLeft']||keys['ShiftRight']||touchWarp||touchState.warp);
 }
 function isEditableTarget(t){
@@ -60,6 +61,7 @@ addEventListener('keyup', e=>{ keys[e.code]=false; });
 function clearFlightInputs(){
   for(const k in keys) keys[k]=false;
   touchWarp=false;
+  resetMobileInputs();resetScenePointer();
   Object.assign(touchState,{joyX:0,joyY:0,up:false,down:false,brake:false,warp:false});
   document.querySelectorAll('.held').forEach(el=>el.classList.remove('held'));
   const knob=document.getElementById('joyKnob');if(knob) knob.style.transform='translate(-50%,-50%)';
@@ -69,20 +71,29 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFlight
 
 function initPointer(canvas){
   // touch pinch-zoom state
-  const touches = new Map();
-  let pinchDist = null;
+  const touches=new Map(),captured=new Set();
+  let pinchDist=null;
+  const capture=id=>{try{canvas.setPointerCapture(id);captured.add(id);}catch(_){}};
+  resetScenePointer=()=>{
+    const owned=[...captured];captured.clear();touches.clear();pinchDist=null;
+    mouse.down=false;mouse.dragging=false;mouse.moved=0;
+    for(const id of owned){if(canvas.hasPointerCapture?.(id))try{canvas.releasePointerCapture(id);}catch(_){}}
+  };
 
   canvas.addEventListener('pointerdown', e=>{
-    if(e.pointerType==='touch') touches.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    if(e.pointerType==='touch'){
+      if(touches.size>=2)return;
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    }
     if(touches.size===2){
-      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+      capture(e.pointerId);
       const pts=[...touches.values()];
       pinchDist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
       mouse.down=false; mouse.dragging=true; return;
     }
     mouse.down=true; mouse.dragging=false; mouse.moved=0;
     mouse.lastX=e.clientX; mouse.lastY=e.clientY; mouse.sx=e.clientX; mouse.sy=e.clientY;
-    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    capture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType==='touch' && touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -109,6 +120,9 @@ function initPointer(canvas){
     mouse.lastX=e.clientX; mouse.lastY=e.clientY;
   });
   canvas.addEventListener('pointerup', e=>{
+    if(e.pointerType==='touch'&&!touches.has(e.pointerId))return;
+    if(!captured.has(e.pointerId)&&!touches.has(e.pointerId)&&!mouse.down&&!mouse.dragging)return;
+    captured.delete(e.pointerId);
     if(e.pointerType==='touch') touches.delete(e.pointerId);
     if(touches.size<2) pinchDist=null;
     if(touches.size===1){mouse.dragging=true;return;} // ignore lift during/after pinch
@@ -132,7 +146,8 @@ function initPointer(canvas){
     e.preventDefault();
     G.cam.dist=clamp(G.cam.dist*Math.exp(e.deltaY*0.0011), 0.0005, 500000); // AU
   }, {passive:false});
-  canvas.addEventListener('pointercancel', e=>{ touches.delete(e.pointerId); if(touches.size<2) pinchDist=null; mouse.down=false; mouse.dragging=false; });
+  const cancel=e=>{if(!captured.has(e.pointerId)&&!touches.has(e.pointerId))return;captured.delete(e.pointerId);touches.delete(e.pointerId);pinchDist=null;mouse.down=false;mouse.dragging=false;};
+  canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);
   canvas.addEventListener('contextmenu', e=>e.preventDefault());
 }
 
@@ -168,51 +183,99 @@ function readThrustVector(){
     y:cam.fwd.y*f + cam.right.y*r + cam.up.y*u,
     z:cam.fwd.z*f + cam.right.z*r + cam.up.z*u,
   };
-  return V3.norm(v);
+  return V3.scale(V3.norm(v),Math.min(1,Math.hypot(f,r,u)));
 }
 function isBraking(){ return !!(keys['Space'] || touchState.brake); }
 
-function initMobileControls(){
-  if(!isMobileDevice()) return;
-  document.body.classList.add('is-mobile');
-  touchState.active=true;
-  const warn=$('mobileWarn');
-  try{if(warn&&!localStorage.getItem('warp-drive-mobile-intro'))warn.classList.add('show');}
-  catch(_){if(warn)warn.classList.add('show');}
-
-  const bindHold = (id, prop, onTap) => {
-    const el=$(id); if(!el) return;
-    const on=e=>{ e.preventDefault(); try{el.setPointerCapture(e.pointerId);}catch(_){} touchState[prop]=true; el.classList.add('held'); };
-    const off=e=>{ e.preventDefault(); touchState[prop]=false; el.classList.remove('held'); if(onTap && e.type==='pointerup'){} };
-    el.addEventListener('pointerdown', on);
-    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev, off));
-  };
-  bindHold('mcUp','up');
-  bindHold('mcDown','down');
-  bindHold('mcBrake','brake');
-  bindHold('mcWarp','warp');
-
-  const tap = (id, fn)=>{ const el=$(id); if(!el) return; el.addEventListener('click', e=>{ e.preventDefault(); fn(); }); };
-  tap('mcAuto', ()=>toggleAutopilot(G.selected && G.selected.kind==='planet'?G.selected:null));
-  tap('mcCam', ()=>cycleFocus());
-  tap('mcMap', ()=>toggleGalaxy());
-  tap('mcLog', ()=>{ if(typeof toggleLogbook==='function') toggleLogbook(); });
-
-  // joystick
-  const zone=$('joyZone'), knob=$('joyKnob');
-  if(zone && knob){
-    let joyId=null, cx=0, cy=0, radius=42;
-    const place=(dx,dy)=>{
-      const d=Math.hypot(dx,dy);
-      const cl=d>radius?radius/d:1;
-      const x=dx*cl, y=dy*cl;
-      knob.style.transform=`translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-      touchState.joyX = x/radius;
-      touchState.joyY = y/radius;
-    };
-    const reset=()=>{ knob.style.transform='translate(-50%,-50%)'; touchState.joyX=0; touchState.joyY=0; joyId=null; };
-    zone.addEventListener('pointerdown', e=>{ e.preventDefault(); joyId=e.pointerId; const r=zone.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; radius=Math.min(r.width,r.height)*0.33; place(e.clientX-cx, e.clientY-cy); zone.setPointerCapture(e.pointerId); });
-    zone.addEventListener('pointermove', e=>{ if(e.pointerId!==joyId) return; place(e.clientX-cx, e.clientY-cy); });
-    ['pointerup','pointercancel','pointerleave'].forEach(ev=>zone.addEventListener(ev, e=>{ if(joyId!=null && (ev==='pointerleave'?false:true)) reset(); if(ev==='pointerleave' && e.pointerId===joyId) reset(); }));
+function setMobileTools(open){
+  const tools=$('mobileTools'), toggle=$('mcToolsToggle');
+  tools.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  if(!open){
+    releaseVerticalControls();
+    touchState.up=touchState.down=false;
+    for(const id of ['mcUp','mcDown'])$(id).classList.remove('held');
   }
+}
+function initMobileControls(){
+  // Bind once even if a keyboard/mouse device later switches to touch.
+  const resets=[];
+  const warn=$('mobileWarn');
+  let wasMobile=false;
+  const updateMode=()=>{
+    const mobile=isMobileDevice();
+    document.body.classList.toggle('is-mobile',mobile);
+    touchState.active=mobile;
+    if(!mobile){clearFlightInputs();setMobileTools(false);}
+    if(mobile&&!wasMobile){
+      try{if(warn&&!localStorage.getItem('warp-drive-mobile-intro'))warn.classList.add('show');}
+      catch(_){if(warn)warn.classList.add('show');}
+    }
+    wasMobile=mobile;
+  };
+
+  const bindHold = (id, prop) => {
+    const el=$(id);if(!el)return;
+    let pointer=null;
+    const reset=()=>{
+      const old=pointer;pointer=null;touchState[prop]=false;el.classList.remove('held');
+      if(old!==null&&el.hasPointerCapture?.(old))try{el.releasePointerCapture(old);}catch(_){}
+    };
+    resets.push(reset);
+    el.addEventListener('pointerdown', e=>{
+      if(!touchState.active||pointer!==null)return;
+      e.preventDefault();pointer=e.pointerId;
+      try{el.setPointerCapture(pointer);}catch(_){}
+      touchState[prop]=true;el.classList.add('held');
+      if(prop==='brake')autopilotOff();
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{
+      if(pointer!==e.pointerId)return;
+      if(e.cancelable)e.preventDefault();reset();
+    }));
+    return reset;
+  };
+  const upReset=bindHold('mcUp','up'),downReset=bindHold('mcDown','down');
+  releaseVerticalControls=()=>{upReset?.();downReset?.();};
+  bindHold('mcBrake','brake');bindHold('mcWarp','warp');
+
+  const tap=(id,fn)=>{const el=$(id);if(el)el.addEventListener('click',e=>{e.preventDefault();fn();});};
+  tap('mcAuto',()=>{toggleAutopilot(G.selected?.kind==='planet'?G.selected:null);setMobileTools(false);});
+  tap('mcCam',()=>{cycleFocus();setMobileTools(false);});
+  tap('mcToolsToggle',()=>setMobileTools($('mobileTools').hidden));
+  tap('mcToolsClose',()=>setMobileTools(false));
+
+  // Pointer ownership and an analog deadzone prevent accidental full thrust.
+  const zone=$('joyZone'),knob=$('joyKnob');
+  if(zone&&knob){
+    let joyId=null,cx=0,cy=0,radius=36;
+    const place=(dx,dy)=>{
+      const d=Math.hypot(dx,dy),cl=d>radius?radius/d:1;
+      const x=dx*cl,y=dy*cl,amount=clamp(d/radius,0,1);
+      knob.style.transform=`translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+      const thrust=clamp((amount-.12)/.88,0,1);
+      touchState.joyX=d>0?dx/d*thrust:0;touchState.joyY=d>0?dy/d*thrust:0;
+    };
+    const reset=()=>{
+      const old=joyId;joyId=null;touchState.joyX=touchState.joyY=0;
+      knob.style.transform='translate(-50%,-50%)';
+      if(old!==null&&zone.hasPointerCapture?.(old))try{zone.releasePointerCapture(old);}catch(_){}
+    };
+    resets.push(reset);
+    zone.addEventListener('pointerdown',e=>{
+      if(!touchState.active||joyId!==null)return;
+      e.preventDefault();joyId=e.pointerId;
+      const r=zone.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;radius=Math.max(12,Math.min(r.width,r.height)*.28);
+      place(e.clientX-cx,e.clientY-cy);
+      try{zone.setPointerCapture(e.pointerId);}catch(_){}
+      if(G.autopilot&&(Math.abs(touchState.joyX)+Math.abs(touchState.joyY)>.05))autopilotOff();
+    });
+    zone.addEventListener('pointermove',e=>{if(e.pointerId===joyId)place(e.clientX-cx,e.clientY-cy);});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>zone.addEventListener(ev,e=>{if(e.pointerId===joyId)reset();}));
+  }
+  resetMobileInputs=()=>resets.forEach(fn=>fn());
+  matchMedia('(pointer: coarse)').addEventListener?.('change',updateMode);
+  addEventListener('resize',updateMode);
+  addEventListener('orientationchange',()=>{clearFlightInputs();setMobileTools(false);});
+  updateMode();
 }

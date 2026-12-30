@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Warp Drive — Stellar Voyage</title>
 <meta name="theme-color" content="#070a12">
 <meta name="description" content="Explore a flyable 3D universe: navigate real star systems, scan alien worlds and chart the cosmos.">
 <link rel="stylesheet" href="css/panels.css" />
 <link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
 
@@ -15,18 +16,20 @@
 
 <header id="flightHeader" class="glass">
   <div class="brand"><span class="brandmark" aria-hidden="true">✦</span><div><strong>WARP<span>DRIVE</span></strong><span class="brandSub">Stellar Voyage</span></div></div>
-  <div class="location"><span class="eyebrow"><span class="signal"></span> CURRENT SYSTEM</span><h1 id="sysName">Sol — Solar System</h1></div>
+  <div class="location"><span class="eyebrow"><span class="signal"></span> CURRENT SYSTEM</span><h1 id="sysName">Sol — Solar System</h1><span id="mobileTelemetry">IMPULSE · 0 km/s</span></div>
   <nav class="headerNav" aria-label="Flight navigation">
-    <button id="btnGalaxyTop" class="primary">⌘ <span>Galaxy map</span> <kbd>M</kbd></button>
+    <button id="btnGalaxyTop" class="primary"><span class="gal-icon" aria-hidden="true">⌘</span> <span class="desktop-gal-label">Galaxy map</span><span class="mobile-gal-label">Galaxy</span> <kbd>M</kbd></button>
     <button id="btnLogbook">▤ <span>Codex</span> <kbd>B</kbd></button>
     <button id="btnSettings">⚙ <span>Settings</span></button>
     <button id="btnPhotoMode" title="Toggle cinematic view (P)" aria-pressed="false">◫ <span>Photo</span> <kbd>P</kbd></button>
+    <button id="btnMobileMenu" data-panel="mobileMenu" aria-label="Open flight menu" aria-controls="mobileMenu" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">☰</span><span>Menu</span></button>
   </nav>
 </header>
 
 <main id="flightDeck" aria-label="Flight deck">
   <div class="rail leftRail">
     <section id="mission" class="glass flight-panel" aria-label="Discovery mission">
+      <button class="sheet-close" data-close-sheet aria-label="Close atlas">×</button>
       <div class="panel-head"><div><span class="eyebrow">EXPLORATION</span><h2>System atlas</h2></div><span class="panel-symbol" aria-hidden="true">◉</span></div>
       <h3><span id="missionTitle">Mission</span><span id="progText">0/8</span></h3>
       <div id="progWrap"><div id="prog"></div></div>
@@ -39,6 +42,7 @@
       <select id="sysSelect" aria-label="Interstellar warp destination"></select>
     </section>
     <section id="mapBox" class="glass flight-panel" aria-label="System map">
+      <button class="sheet-close" data-close-sheet aria-label="Close radar">×</button>
       <h3>Orbital radar <span id="mapSysName">Sol</span></h3>
       <canvas id="minimap" width="384" height="304" aria-label="Top-down orbital radar, scroll to zoom"></canvas>
       <div class="radar-tools"><button id="radarOut" aria-label="Zoom radar out">−</button><input type="range" id="radarZoom" min="-2" max="20" step=".25" value="0" aria-label="Radar zoom"><button id="radarIn" aria-label="Zoom radar in">+</button><button id="radarReset" title="Reset radar range">Auto</button></div>
@@ -63,6 +67,7 @@
 
   <div class="rail rightRail">
     <section id="info" class="glass flight-panel" aria-label="Target inspector">
+      <button class="sheet-close" data-close-sheet aria-label="Close target inspector">×</button>
       <div class="panel-head"><span class="eyebrow" id="infoKick">TARGET ANALYSIS</span><span id="targetDot" class="target-dot" aria-hidden="true"></span></div>
       <h2 id="infoName">Earth</h2><div id="infoType">Terrestrial planet</div>
       <div id="infoDesc"></div>
@@ -71,6 +76,7 @@
       <div class="btnrow"><button class="act primary" id="btnCourse">Set course</button><button class="act" id="btnFocusBody">Follow body</button></div>
     </section>
     <section id="hud" class="glass flight-panel" aria-label="Flight telemetry">
+      <button class="sheet-close" data-close-sheet aria-label="Close status">×</button>
       <div class="panel-head"><div><span class="eyebrow">TELEMETRY</span><h2>Flight status</h2></div><span id="flightStatus" class="flight-status">IMPULSE</span></div>
       <div class="ship" id="shipNameHud">Ship: <b>SSV Aurora</b></div>
       <div class="stats">
@@ -98,8 +104,23 @@
     <div class="command-row"><button id="btnWarpTouch" class="primary">HOLD TO ENGAGE WARP</button><button id="btnAutoFlight" title="Autopilot (F)">⌖ Auto <kbd>F</kbd></button><button id="btnBrakeFlight" title="Hold to brake">■ Brake</button></div>
     <div id="warpHint"><kbd>W A S D</kbd> Fly <kbd>SHIFT</kbd> Warp <kbd>SPACE</kbd> Brake <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom</div>
   </section>
+  <section id="mobileMenu" class="glass flight-panel mobile-only-panel" aria-label="Flight menu">
+    <button class="sheet-close" data-close-sheet aria-label="Close flight menu">×</button>
+    <div class="panel-head"><h2>Flight menu</h2></div>
+    <div class="mobile-menu-grid">
+      <button id="menuHangar"><span aria-hidden="true">◇</span><span>Hangar<small>Choose your ship</small></span></button>
+      <button id="menuCodex"><span aria-hidden="true">▤</span><span>Codex<small>Discovery log</small></span></button>
+      <button id="menuSettings"><span aria-hidden="true">⚙</span><span>Settings<small>Drive and display</small></span></button>
+      <button id="menuPhoto"><span aria-hidden="true">◫</span><span>Photo mode<small>Unobstructed view</small></span></button>
+      <button id="menuHelp"><span aria-hidden="true">?</span><span>Help<small>Flight instructions</small></span></button>
+    </div>
+  </section>
   <nav id="panelDock" aria-label="Mobile panels">
-    <button data-panel="mission" aria-pressed="false">◉ Atlas</button><button data-panel="info" aria-pressed="false">⌖ Target</button><button data-panel="mapBox" aria-pressed="false">▦ Radar</button><button data-panel="hud" aria-pressed="false">◇ Status</button>
+    <button id="dockFlight" data-panel="flight" aria-pressed="true"><span aria-hidden="true">✦</span>Flight</button>
+    <button id="dockAtlas" data-panel="mission" aria-controls="mission" aria-pressed="false"><span aria-hidden="true">◉</span>Atlas</button>
+    <button id="dockTarget" data-panel="info" aria-controls="info" aria-pressed="false"><span aria-hidden="true">⌖</span>Target</button>
+    <button id="dockRadar" data-panel="mapBox" aria-controls="mapBox" aria-pressed="false"><span aria-hidden="true">▦</span>Radar</button>
+    <button id="dockStatus" data-panel="hud" aria-controls="hud" aria-pressed="false"><span aria-hidden="true">◇</span>Status</button>
   </nav>
   <button id="btnReturnPhoto" class="glass" aria-label="Exit photo mode">◫ Exit photo <kbd>P</kbd></button>
   <button id="btnPhotoShot" class="glass">Save PNG</button>
@@ -115,6 +136,7 @@
 <!-- ===== Galaxy map modal ===== -->
 <div class="modal" id="galaxyModal" role="dialog" aria-modal="true" aria-labelledby="galaxyTitle">
   <div class="glass" id="galaxyCard">
+    <div id="galaxyMobileTop"><strong>Galaxy map</strong><button id="btnGalCloseTop" aria-label="Close galaxy map">×</button></div>
     <div id="galLeft">
       <h2 id="galaxyTitle">🌌 Stellar Neighbourhood &amp; Galaxy</h2>
       <div class="galViewBtns">
@@ -150,7 +172,18 @@
     <h2 id="helpTitle">🚀 How to fly — Stellar Voyage 3D</h2>
     <p>You pilot the warp-drive ship <b>SSV Aurora</b> through <b>162 real star systems</b> and <b>72 major galactic sites</b> — 604 worlds &amp; features — in true 3D.
        Fly to each world to scan and discover it, track your progress in the <b>Discovery Logbook</b>, warp between stars from the galaxy map, and customise your fleet in the hangar.</p>
-    <table>
+    <div id="touchHelp">
+      <h3>Touch controls</h3>
+      <dl>
+        <dt>Joystick</dt><dd>Move at the strength of your thumb movement. Drag the scene to steer and pinch to zoom.</dd>
+        <dt>Warp / Brake</dt><dd>Hold Warp to accelerate to the selected factor. Hold Brake to slow or stop.</dd>
+        <dt>Tools</dt><dd>Ascend, descend, toggle autopilot or change the camera view.</dd>
+        <dt>Radar</dt><dd>Use the zoom buttons or pinch the map to change range.</dd>
+        <dt>Galaxy</dt><dd>Plot a route to another system, or select Deep to fly toward a destination marker.</dd>
+        <dt>Flight / Menu</dt><dd>Close open sheets with Flight. Menu contains Hangar, Settings, Codex and Photo mode.</dd>
+      </dl>
+    </div>
+    <table id="keyboardHelp">
       <tr><td>Drag mouse</td><td>Orbit the 3D camera around your ship / target</td></tr>
       <tr><td>Mouse wheel</td><td>Zoom the camera in and out</td></tr>
       <tr><td><b class="key">W</b> / <b class="key">S</b></td><td>Fly forward (where you look) / reverse</td></tr>
@@ -269,30 +302,37 @@
 
 <div id="warpFlash"></div>
 
-<!-- Mobile-only flight controls (shown only when coarse/mobile device detected) -->
+<!-- Touch cockpit: only thumb controls and drive selector are always visible. -->
 <div id="mobileControls" aria-label="Mobile flight controls">
+  <div id="mobileDriveBar" class="glass" aria-label="Quick warp settings">
+    <button id="mcFactorDown" aria-label="Decrease warp factor">−</button>
+    <label class="mc-factor-label" for="mcFactor">WF<select id="mcFactor" aria-label="Select warp factor">
+      <option value="1.2">1.2</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9.9">9.9</option><option id="mcCustomFactor" value="custom">Custom</option>
+    </select></label>
+    <button id="mcFactorUp" aria-label="Increase warp factor">+</button>
+    <button id="mcRange" aria-pressed="false" aria-label="Switch local or deep-space warp">LOCAL</button>
+    <div id="mobileWarpTrack" aria-hidden="true"><div id="mobileWarpFill"></div></div>
+  </div>
   <div class="mc-left">
     <div id="joyZone" aria-label="Move joystick">
-      <div id="joyBase"><div id="joyKnob"></div></div>
-      <div class="joyHint">MOVE</div>
+      <div id="joyBase"><span class="joy-cross" aria-hidden="true"></span><div id="joyKnob"></div></div>
+      <span class="joyHint">MOVE</span>
     </div>
   </div>
+  <div class="mc-middle">
+    <button id="mcToolsToggle" aria-expanded="false" aria-controls="mobileTools"><span aria-hidden="true">⋯</span>Tools</button>
+  </div>
   <div class="mc-right">
-    <div class="mc-row">
-      <button class="mc-btn" id="mcUp">▲ UP</button>
-      <button class="mc-btn" id="mcDown">▼ DOWN</button>
-    </div>
-    <div class="mc-row">
-      <button class="mc-btn mc-warn" id="mcBrake">■ BRAKE</button>
-      <button class="mc-btn mc-accent" id="mcWarp">🌀 WARP</button>
-    </div>
-    <div class="mc-row">
-      <button class="mc-btn" id="mcAuto">🎯 AUTO</button>
-      <button class="mc-btn" id="mcCam">📷 CAM</button>
-    </div>
-    <div class="mc-row">
-      <button class="mc-btn" id="mcMap">🌌 MAP</button>
-      <button class="mc-btn" id="mcLog">🗂 LOG</button>
+    <button class="mc-btn mc-accent" id="mcWarp" aria-label="Hold to engage warp"><span aria-hidden="true">✦</span>Warp</button>
+    <button class="mc-btn mc-warn" id="mcBrake" aria-label="Hold to brake"><span aria-hidden="true">■</span>Brake</button>
+  </div>
+  <div id="mobileTools" class="glass" hidden aria-label="Additional flight controls">
+    <div class="mobile-tools-head"><span>FLIGHT TOOLS</span><button id="mcToolsClose" aria-label="Close flight tools">×</button></div>
+    <div class="mobile-tools-grid">
+      <button class="mc-btn" id="mcUp"><span aria-hidden="true">↑</span>Ascend</button>
+      <button class="mc-btn" id="mcDown"><span aria-hidden="true">↓</span>Descend</button>
+      <button class="mc-btn" id="mcAuto" aria-pressed="false"><span aria-hidden="true">⌖</span>Auto</button>
+      <button class="mc-btn" id="mcCam"><span aria-hidden="true">◫</span>Camera</button>
     </div>
   </div>
 </div>
@@ -301,8 +341,8 @@
   <div class="mwCard">
     <div class="mwIcon">📱</div>
     <h2 id="mobileWarnTitle">Your flight deck is ready</h2>
-    <p>Explore the universe with touch controls. Open Atlas, Target, Radar or Status to manage your flight.</p>
-    <p>Drag to look around, use the joystick to fly, pinch to zoom, and hold <b>WARP</b> for faster-than-light travel.</p>
+    <p>Drag to look, pinch to zoom, and use the joystick to move. Hold Warp to accelerate. Tools contains camera, autopilot and vertical movement.</p>
+    <p>Open Atlas, Target, Radar or Status when you need them. Tap Flight to return to the cockpit.</p>
     <button id="btnMobileOk" class="primary">Begin voyage</button>
   </div>
 </div>

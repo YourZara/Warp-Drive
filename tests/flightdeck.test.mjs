@@ -189,3 +189,153 @@ test('photometric surface maps are deterministic, cached, and rendered with ligh
   assert.equal(app.run('entityKind({type:"Reflection nebula"})'),'cloud');
   assert.equal(app.run('entityKind({type:"Star · orbits the black hole"})'),'star');
 });
+
+function pointer(el,type,id,x=0,y=0){
+  el.events.get(type)?.({pointerId:id,pointerType:'touch',clientX:x,clientY:y,cancelable:true,preventDefault(){}});
+}
+test('mobile sheets and menu replace flight overlays rather than stacking on top',()=>{
+  const app=boot({mobile:true});
+  assert.equal(app.all.get('dockFlight').getAttribute('aria-pressed'),'true');
+  assert.equal(app.all.get('mobileTools').hidden,true);
+  app.all.get('mcToolsToggle').click();
+  assert.equal(app.all.get('mobileTools').hidden,false);
+  pointer(app.all.get('mcUp'),'pointerdown',7);
+  assert.equal(app.run('touchState.up'),true);
+  app.all.get('dockAtlas').click();
+  assert.equal(app.run('G.mobilePanel'),'mission');
+  assert.ok(app.body.classList.contains('mobile-sheet-open'));
+  assert.ok(app.all.get('mission').classList.contains('active-panel'));
+  assert.equal(app.all.get('mobileTools').hidden,true);
+  assert.equal(app.run('touchState.up'),false);
+  app.all.get('dockRadar').click();
+  assert.equal(app.run('G.mobilePanel'),'mapBox');
+  assert.equal(app.all.get('mission').classList.contains('active-panel'),false);
+  assert.ok(app.all.get('mapBox').classList.contains('active-panel'));
+  app.all.get('dockFlight').click();
+  assert.equal(app.run('G.mobilePanel'),null);
+  assert.equal(app.body.classList.contains('mobile-sheet-open'),false);
+  app.all.get('btnMobileMenu').click();
+  assert.equal(app.all.get('btnMobileMenu').getAttribute('aria-expanded'),'true');
+  app.all.get('menuPhoto').click();
+  assert.equal(app.run('G.mobilePanel'),null);
+  assert.ok(app.body.classList.contains('photo-mode'));
+  app.all.get('btnReturnPhoto').click();
+  assert.equal(app.body.classList.contains('photo-mode'),false);
+});
+
+test('mobile warp selector mirrors desktop and stays adjustable during plotted travel',()=>{
+  const app=boot({mobile:true});
+  assert.equal(app.all.get('mcFactor').value,'9.9');
+  app.all.get('mcFactorDown').click();
+  assert.equal(app.run('G.warpMax'),6);
+  assert.equal(app.all.get('warpFactorSelect').value,'6');
+  const factor=app.all.get('mcFactor');factor.value='1.2';
+  factor.onchange({target:factor});
+  assert.equal(app.run('G.warpMax'),1.2);
+  assert.equal(app.all.get('mcFactorDown').disabled,true);
+  app.all.get('mcFactorUp').click();
+  assert.equal(app.run('G.warpMax'),2);
+  app.all.get('mcRange').click();
+  assert.equal(app.run('G.warpRange'),'deep');
+  app.run('startInterstellarWarp("alpha")');
+  assert.equal(app.all.get('mcRange').disabled,true);
+  assert.equal(app.all.get('mcRange').textContent,'ROUTE');
+  assert.ok(app.body.classList.contains('mobile-transit'));
+  app.all.get('mcFactorUp').click();
+  assert.equal(app.run('G.warpMax'),4);
+  app.run('abortTravel()');
+  assert.equal(app.body.classList.contains('mobile-transit'),false);
+  assert.equal(app.all.get('mcRange').disabled,false);
+  assert.equal(app.all.get('mcRange').textContent,'LOCAL');
+});
+
+test('touch joystick has deadzone, analog strength and exclusive pointer ownership',()=>{
+  const app=boot({mobile:true}),joy=app.all.get('joyZone');
+  // Harness bounds: 384x304, so center is 192,152 and radius about 85.
+  pointer(joy,'pointerdown',1,194,152);
+  assert.equal(app.run('readThrustVector()===null'),true);
+  pointer(joy,'pointermove',1,232,152);
+  const strength=app.run('V3.len(readThrustVector())');
+  assert.ok(strength>.2&&strength<.7);
+  pointer(joy,'pointerdown',2,280,152);
+  pointer(joy,'pointerup',2,280,152);
+  assert.equal(app.run('V3.len(readThrustVector())'),strength);
+  pointer(joy,'lostpointercapture',1);
+  assert.equal(app.run('readThrustVector()===null'),true);
+  pointer(joy,'pointerdown',3,280,152);
+  assert.ok(app.run('V3.len(readThrustVector())')>.99);
+  app.run('clearFlightInputs()');
+  assert.equal(app.run('readThrustVector()===null'),true);
+  pointer(joy,'pointermove',3,295,152);
+  assert.equal(app.run('readThrustVector()===null'),true);
+});
+
+test('touch warp and brake support independent contacts and brake has priority',()=>{
+  const app=boot({mobile:true}),warp=app.all.get('mcWarp'),brake=app.all.get('mcBrake');
+  pointer(warp,'pointerdown',1);
+  assert.equal(app.run('warpIsHeld()'),true);
+  pointer(brake,'pointerdown',2);
+  assert.equal(app.run('isBraking()'),true);
+  assert.equal(app.run('warpIsHeld()'),false);
+  pointer(brake,'pointerup',2);
+  assert.equal(app.run('warpIsHeld()'),true);
+  pointer(warp,'pointercancel',1);
+  assert.equal(app.run('warpIsHeld()'),false);
+  app.all.get('mcToolsToggle').click();
+  const down=app.all.get('mcDown');
+  pointer(down,'pointerdown',3);
+  assert.equal(app.run('touchState.down'),true);
+  app.all.get('mcToolsClose').click();
+  assert.equal(app.run('touchState.down'),false);
+  app.all.get('mcToolsToggle').click();
+  pointer(down,'pointerdown',4);
+  assert.equal(app.run('touchState.down'),true);
+  app.run('clearFlightInputs()');
+  assert.equal(app.run('touchState.down'),false);
+});
+
+test('pinching orbital radar changes radar range without changing camera zoom',()=>{
+  const app=boot({mobile:true}),radar=app.all.get('minimap'),camera=app.run('G.cam.dist');
+  app.all.get('dockRadar').click();
+  pointer(radar,'pointerdown',1,100,100);
+  pointer(radar,'pointerdown',2,200,100);
+  pointer(radar,'pointermove',2,300,100);
+  assert.equal(app.run('G.radarZoom'),2);
+  assert.equal(app.run('G.cam.dist'),camera);
+  pointer(radar,'pointerup',2);
+  pointer(radar,'pointerup',1);
+  assert.equal(JSON.parse(app.memory.get('sol3d-settings-v1')).radarZoom,2);
+});
+
+test('mobile header, sheets and tools preserve desktop fallback and narrow landscape support',()=>{
+  const html=read('index.html'), css=read('css/mobile.css');
+  assert.ok(html.includes('viewport-fit=cover'));
+  assert.ok(html.includes('css/mobile.css'));
+  assert.match(css,/body\.is-mobile #warpBox\{display:none!important\}/);
+  assert.match(css,/body\.is-mobile\.mobile-sheet-open #mobileControls/);
+  assert.match(css,/\(orientation:landscape\).*\(pointer:coarse\)/);
+  assert.match(css,/env\(safe-area-inset-bottom,0px\)/);
+  const desktop=boot();
+  assert.equal(desktop.body.classList.contains('is-mobile'),false);
+  desktop.run('keys.KeyW=true');
+  assert.ok(Math.abs(desktop.run('V3.len(readThrustVector())')-1)<1e-9);
+  const mobile=boot({mobile:true});
+  mobile.all.get('btnGalaxyTop').click();
+  assert.ok(mobile.all.get('galaxyModal').classList.contains('open'));
+  mobile.all.get('btnGalCloseTop').click();
+  assert.equal(mobile.all.get('galaxyModal').classList.contains('open'),false);
+});
+
+test('opening a mobile sheet cancels scene gestures and clears held flight input',()=>{
+  const app=boot({mobile:true}),scene=app.all.get('scene');
+  pointer(scene,'pointerdown',1,100,100);
+  pointer(scene,'pointerdown',2,200,100);
+  pointer(scene,'pointermove',2,300,100);
+  const zoom=app.run('G.cam.dist');
+  assert.ok(zoom<.03);
+  app.all.get('dockTarget').click();
+  pointer(scene,'pointermove',2,450,100);
+  assert.equal(app.run('G.cam.dist'),zoom);
+  assert.equal(app.run('mouse.down'),false);
+  assert.equal(app.run('mouse.dragging'),false);
+});

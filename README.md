@@ -67,7 +67,18 @@ dependencies, and retains the existing save keys.
   locally in the browser.
 - Press **P** (or choose **Photo**) to remove the interface, map markers,
   reticles and orbit lines. Save a clean PNG and return to flight.
-- Responsive touch controls, pointer capture and input reset on focus loss.
+- **Mobile cockpit:** a single compact header and a five-tab bottom dock.
+  Joystick, Warp and Brake are the only permanent flight controls; tap Tools
+  for ascend/descend, autopilot and camera. The warp selector stays in reach,
+  including during plotted jumps. Touch Atlas, Target, Radar or Status to
+  open a single scrollable bottom sheet; Flight closes it. Menu opens the
+  hangar, codex, settings, photo mode and help. Fewer duplicate controls,
+  safe-area spacing and a dedicated landscape layout preserve the view.
+- True analog joystick with a deadzone, independent pointer ownership,
+  brake priority, and reset on orientation change/blur/panel open.
+  Pinch the scene for camera zoom or the radar for radar range; these gestures
+  are independent. Mobile rendering skips the hidden radar and uses a lower
+  pixel-density cap to save battery and improve responsiveness.
 - Corrected astronomical-catalogue load order, AU-scaled ship, ring, moon,
   scan, radar and site visualization sizes, bounded warp arrival and actual
   origin-to-destination progress. Visual body/ship scales remain exaggerated
@@ -411,8 +422,11 @@ both map views.
 | **L** | Quick-cycle ship hulls (customise in the 🚀 Hangar) |
 | Click a star or planet | Inspect it — real data + live distance from your ship |
 
-Touch: drag to orbit the camera, use the on-screen **WARP** button, and the
-panel buttons.
+Touch: drag to orbit the camera and pinch to zoom. Use the left joystick,
+hold **Warp** or **Brake**, adjust the factor with the quick selector, and
+open **Tools** for extra maneuvers. Open one sheet from the bottom dock;
+**Flight** returns to the cockpit. The Menu offers Hangar, Settings, Codex,
+Photo and Help.
 
 ## ✨ What's real 3D here
 

@@ -14,15 +14,25 @@ function searchDestinations(destinations, query, filter, saved, visited){
     return words.every(word=>hay.includes(word));
   }).sort((a,b)=>a.ly-b.ly);
 }
+const MOBILE_SHEETS=['mission','info','mapBox','hud','mobileMenu'];
+const MOBILE_DOCK={flight:'dockFlight',mission:'dockAtlas',info:'dockTarget',mapBox:'dockRadar',hud:'dockStatus',mobileMenu:'btnMobileMenu'};
 function setMobilePanel(id){
-  document.querySelectorAll('.flight-panel').forEach(el=>el.classList.toggle('active-panel',el.id===id));
-  document.querySelectorAll('[data-panel]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.panel===id)));
+  const next=MOBILE_SHEETS.includes(id)?id:null;
+  G.mobilePanel=next;
+  for(const sheet of MOBILE_SHEETS)$(sheet).classList.toggle('active-panel',sheet===next);
+  for(const [key,buttonId] of Object.entries(MOBILE_DOCK)){
+    const el=$(buttonId),active=key===(next||'flight');
+    el.setAttribute('aria-pressed',String(active));
+    if(key==='mobileMenu'){el.setAttribute('aria-expanded',String(active));el.setAttribute('aria-label',active?'Close flight menu':'Open flight menu');}
+  }
+  document.body.classList.toggle('mobile-sheet-open',!!next);
+  if(next){setMobileTools(false);clearFlightInputs();if(next==='mapBox'&&G.system)drawMinimap();}
 }
 function photoMode(on){
   document.body.classList.toggle('photo-mode',on);
   G.photoMode=on;
   $('btnPhotoMode').setAttribute('aria-pressed',String(on));
-  if(on) setMobilePanel(null);
+  if(on){setMobilePanel(null);setMobileTools(false);clearFlightInputs();}
 }
 function applyBookmarkButton(){
   const button=$('btnBookmark');
@@ -55,10 +65,18 @@ function renderDestinationResults(){
   }
 }
 function bindFlightDeck(){
-  document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{
-    const active=b.getAttribute('aria-pressed')==='true';
-    setMobilePanel(active?null:b.dataset.panel);
-  }));
+  for(const [key,id] of Object.entries(MOBILE_DOCK))$(id).addEventListener('click',()=>{
+    setMobilePanel(key==='flight'||G.mobilePanel===key?null:key);
+  });
+  document.querySelectorAll('[data-close-sheet]').forEach(b=>b.addEventListener('click',()=>setMobilePanel(null)));
+  const menuAction=(id,fn)=>$(id).addEventListener('click',()=>{setMobilePanel(null);fn();});
+  menuAction('menuHangar',openHangar);
+  menuAction('menuCodex',()=>toggleLogbook(true));
+  menuAction('menuSettings',openSettings);
+  menuAction('menuPhoto',()=>photoMode(true));
+  menuAction('menuHelp',()=>toggleHelp(true));
+  setMobilePanel(null);
+  setMobileTools(false);
   $('btnPhotoMode').onclick=()=>photoMode(true);
   $('btnReturnPhoto').onclick=()=>photoMode(false);
   $('btnPhotoShot').onclick=()=>{render(performance.now());$('btnShot').click();};
@@ -93,7 +111,7 @@ function bindFlightDeck(){
     if(modal===lastModal) return;
     if(modal){
       if(!lastModal) returnFocus=document.activeElement;
-      setMobilePanel(null); clearFlightInputs();
+      setMobilePanel(null); setMobileTools(false); clearFlightInputs();
       // Move focus into new dialog without scrolling the document.
       const control=modal.querySelector('button,input,select');
       if(control) control.focus({preventScroll:true});
@@ -112,7 +130,7 @@ function bindFlightDeck(){
     if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}
   });
   const mq=matchMedia('(max-width:850px), (pointer:coarse)');
-  mq.addEventListener?.('change',()=>setMobilePanel(null));
+  mq.addEventListener?.('change',()=>{setMobilePanel(null);setMobileTools(false);clearFlightInputs();});
   applyBookmarkButton();
 }
 bindFlightDeck();

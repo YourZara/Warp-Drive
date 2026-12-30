@@ -157,71 +157,10 @@ body.photo-mode #btnReturnPhoto,body.photo-mode #btnPhotoShot{display:block;posi
   #btnAutoFlight,#btnBrakeFlight{font-size:10px;padding:8px 6px}
   #btnWarpTouch{white-space:normal}
 }
-@media(max-width:850px), (pointer:coarse){
-  #flightHeader{top:8px;left:8px;right:8px;gap:8px;padding:8px;flex-wrap:wrap;min-height:0}
-  .brandmark{width:28px;height:28px;font-size:20px}.brand strong{font-size:14px}.brandSub{display:none}
-  .location h1{font-size:14px}.location .eyebrow{font-size:8px}
-  .headerNav{width:100%;justify-content:space-between;gap:4px}
-  .headerNav button{flex:1;font-size:11px;padding:8px 4px}
-  .rail{display:contents}
-  .flight-panel{display:none!important;position:fixed;top:106px;left:8px;right:8px;bottom:auto;max-height:calc(100dvh - 265px)!important;z-index:45;padding:12px;overflow:auto}
-  .flight-panel.active-panel{display:block!important}
-  #planetList,#starList{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #panelDock{position:fixed;z-index:48;bottom:9px;left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-  #panelDock button{font-size:11px;padding:9px 4px;background:#0d1c28;border-color:#3a5461}
-  #panelDock button[aria-pressed=true]{background:var(--accent);color:#08272c;border-color:var(--accent)}
-  #warpBox{bottom:54px;width:calc(100vw - 16px);padding:9px;max-width:480px}
-  #warpVal{font-size:16px}.warp-ticks{margin-bottom:7px}.command-row button{padding:7px}
-  #travelWrap{top:105px;width:calc(100vw - 16px);max-width:480px}
-  #toast{top:105px;font-size:12px}
-  #galaxyCard{display:flex;flex-direction:column;overflow:auto}
-  #galLeft,#galRight{overflow:visible;padding:12px}
-  #galRight{border-left:0;border-top:1px solid var(--border)}
-  #galLeft h2{font-size:18px}
-  #mobileControls{position:fixed;left:8px;right:8px;bottom:54px;z-index:39;align-items:end;justify-content:space-between;pointer-events:none}
-  body.is-mobile #mobileControls{display:flex}
-  body.is-mobile #warpBox{bottom:201px}
-  body.is-mobile .command-row{display:none}
-  .mc-left,.mc-right{pointer-events:auto}
-  .mc-right{display:grid;gap:5px}
-  .mc-row{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-  .mc-btn{min-width:65px;padding:8px 6px;font-size:10px;min-height:30px;touch-action:none;background:#112333dd}
-  .mc-accent{background:#153d3b;color:var(--bright);border-color:#559d98}
-  .mc-warn{background:#40262c;color:#ffb9ad;border-color:#86515a}
-  #joyZone{position:relative;width:127px;height:127px;display:grid;place-items:center;touch-action:none}
-  #joyBase{width:112px;height:112px;border:1px solid #6ee7dc66;background:radial-gradient(circle,#193e47aa,#081321cc);border-radius:50%;position:relative}
-  #joyKnob{width:48px;height:48px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#b0f6ee,#4c9ba0 60%,#24414e);border:1px solid #a9fff1}
-  .joyHint{position:absolute;bottom:0;font:9px ui-monospace,monospace;color:var(--muted)}
-  body.is-mobile .flight-panel.active-panel{max-height:calc(100dvh - 320px)!important}
-  .centerHUD{top:46%}
-  #minimap{max-height:130px}
-  .shipPanel,.settingsPanel,.logbookPanel,#helpCard{width:100%;padding:14px}
-  .logStats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #logSearch{min-width:0;width:100%;flex-basis:100%}
-  #shipCards{grid-template-columns:1fr}
-  .scRow{gap:8px}
-}
-@media(max-height:500px) and (pointer:coarse){
-  #flightHeader{flex-wrap:nowrap}.headerNav{width:auto;flex:1}.location{display:none}
-  #panelDock{left:8px;right:auto;width:200px}
-  .flight-panel{top:54px;max-height:calc(100dvh - 115px)!important;max-width:300px}
-  body.is-mobile .flight-panel.active-panel{max-height:calc(100dvh - 100px)!important}
-  body.is-mobile #warpBox{bottom:8px;width:220px}
-  #mobileControls{bottom:8px;left:12px;right:12px}
-  .mc-btn{min-width:55px;min-height:27px;padding:6px}
-  #toast,#travelWrap{top:55px}
-}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #btnCourse:not(.on):not(:disabled){background:var(--accent);color:#06242a}
 #btnCourse.on{background:#553d2a;color:#ffdda5;border-color:#b58a53}
 @media (min-width:851px) and (pointer:fine){#planetList{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:500px) and (pointer:coarse){
-  #mobileControls{bottom:46px}
-  body.is-mobile #warpBox{bottom:8px}
-  #panelDock{width:200px}
-  #panelDock button{font-size:9px}
-}
-
 /* Independent radar range and quick drive controls. */
 .radar-tools{display:grid;grid-template-columns:30px minmax(0,1fr) 30px 44px;align-items:center;gap:5px}
 .radar-tools button{padding:5px 3px;font-size:11px}
@@ -236,5 +175,3 @@ body.photo-mode #btnReturnPhoto,body.photo-mode #btnPhotoShot{display:block;posi
 .shipPreview{display:block;width:100%;height:auto;aspect-ratio:330/175;border-radius:8px;margin-bottom:9px;background:#071521;border:1px solid #25404d}
 .shipCard{display:flex;flex-direction:column}
 .scFoot{margin-top:auto;padding-top:8px}
-@media(max-width:850px), (pointer:coarse){#warpRangeNote{font-size:8px;margin-bottom:2px}.warp-controls{margin-bottom:3px}.warp-ticks{margin-bottom:5px}}
-@media(max-height:500px) and (pointer:coarse){#warpRangeNote{display:none}#warpBox{padding:6px}.warp-ticks{display:none}#warpTrack{margin:2px 0 5px}}

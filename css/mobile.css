@@ -1,0 +1,210 @@
+/* Compact touch cockpit. Desktop rules stay in style.css. */
+#btnMobileMenu,#mobileTelemetry,.mobile-gal-label,.sheet-close,.mobile-only-panel,#galaxyMobileTop,#touchHelp{display:none}
+@media (max-width:850px), (pointer:coarse){
+  :root{
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+    --mobile-edge:8px;
+    --dock-h:58px;
+    --header-h:58px;
+  }
+  #flightHeader{
+    top:calc(var(--safe-t) + 6px);left:calc(var(--safe-l) + var(--mobile-edge));right:calc(var(--safe-r) + var(--mobile-edge));
+    gap:8px;padding:6px 7px;min-height:var(--header-h);flex-wrap:nowrap;border-radius:13px;
+  }
+  .brand{flex:none;gap:0}
+  .brandmark{width:28px;height:28px;font-size:20px}
+  .brand>div{display:none}
+  .location{flex:1;min-width:0}
+  .location .eyebrow,.brandSub{display:none}
+  .location h1{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mobileTelemetry{display:block;font:600 9px/1.3 ui-monospace,monospace;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .headerNav{flex:none;gap:5px;width:auto}
+  .headerNav button{min-height:44px;padding:5px 8px;font-size:11px;white-space:nowrap}
+  .headerNav kbd,#btnLogbook,#btnSettings,#btnPhotoMode,.desktop-gal-label{display:none}
+  .mobile-gal-label{display:inline}
+  #btnMobileMenu{display:flex;align-items:center;justify-content:center;gap:4px}
+  #btnMobileMenu[aria-expanded=true]{background:#143f3b;color:var(--bright);border-color:var(--accent)}
+  #btnGalaxyTop{display:flex;align-items:center;gap:3px}
+  .gal-icon{font-size:15px;line-height:1}
+  .rail{display:contents}
+  /* Only one sheet at a time. Controls are not behind or over the sheet. */
+  .flight-panel{
+    display:none!important;position:fixed;z-index:46;
+    left:calc(var(--safe-l) + var(--mobile-edge));right:calc(var(--safe-r) + var(--mobile-edge));
+    top:auto;bottom:calc(var(--safe-b) + var(--dock-h) + 12px);
+    max-height:min(66dvh,calc(100dvh - var(--safe-t) - var(--safe-b) - var(--header-h) - var(--dock-h) - 30px))!important;
+    padding:17px 15px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+    border-radius:18px;background:rgba(9,18,29,.97);box-shadow:0 -8px 45px #0008;
+    pointer-events:auto;min-width:0;width:auto;animation:sheet-in .18s ease-out;
+  }
+  .flight-panel.active-panel{display:block!important}
+  .sheet-close{display:grid;place-items:center;position:absolute;right:10px;top:9px;width:44px;height:44px;padding:0;font-size:24px;color:var(--muted);background:#122534}
+  .flight-panel .panel-head,#mapBox h3{padding-right:50px;min-height:34px}
+  #info .panel-head{min-height:30px}
+  #mission .panel-symbol{display:none}
+  #mapBox h3{font-size:14px;color:var(--text);}
+  #mapBox h3 #mapSysName{font-size:11px}
+  #mapBox{padding:15px}
+  #mission,#info,#hud{flex:none}
+  .flight-panel .plist,.flight-panel button:not(.sheet-close),.flight-panel select{min-height:44px}
+  #planetList,#starList{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .flight-panel .plist{padding:8px;font-size:12px}
+  .flight-panel .panel-head h2{font-size:20px}
+  #infoName{font-size:27px}
+  #minimap{touch-action:none;width:min(100%,278px);height:auto;max-height:none;object-fit:fill;margin:8px auto 10px}
+  .radar-tools{grid-template-columns:44px minmax(0,1fr) 44px 50px;gap:7px}
+  .radar-tools button{font-size:14px}
+  .radar-tools input{height:44px;padding:0;touch-action:pan-y}
+  .focusrow,.mapbtns,.maprow{gap:6px;margin-top:7px}
+  .mapbtns button,.maprow button,.focusrow button{font-size:11px}
+  #panelDock{
+    position:fixed;z-index:48;bottom:calc(var(--safe-b) + 6px);
+    left:calc(var(--safe-l) + var(--mobile-edge));right:calc(var(--safe-r) + var(--mobile-edge));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;
+    background:#0a1724ee;border:1px solid #304653;border-radius:15px;backdrop-filter:blur(14px);
+  }
+  #panelDock button{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:48px;padding:3px 0;border:1px solid transparent;border-radius:10px;background:transparent;color:#afd0d6;font-size:10px;font-weight:650;line-height:1.2}
+  #panelDock button span{font-size:19px;line-height:1}
+  #panelDock button[aria-pressed=true]{background:#153d3b;color:#aaffef;border-color:#43877e}
+  .mobile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mobile-menu-grid button{display:flex;gap:9px;align-items:center;text-align:left;min-height:69px!important;background:#101f2c;padding:10px;font-size:13px}
+  .mobile-menu-grid button>span:first-child{font-size:22px;color:var(--accent);flex:none}
+  .mobile-menu-grid small{display:block;color:var(--muted);font-size:10px;margin-top:2px;font-weight:400}
+  /* Narrow keyboard/mouse windows retain the desktop warp controls. */
+  #warpBox{bottom:calc(var(--safe-b) + var(--dock-h) + 12px);width:min(480px,calc(100vw - 20px));padding:9px}
+  #warpVal{font-size:16px}
+  .warp-ticks{margin-bottom:7px}
+  .command-row button{padding:7px}
+  body.mobile-sheet-open #warpBox{display:none!important}
+  body.mobile-sheet-open .centerHUD{display:none}
+  .centerHUD{top:50%;transform:translate(-50%,-25px);gap:4px;opacity:.85}
+  .centerHUD .aim{transform:scale(.77)}
+  .aim-label{font-size:9px}
+  #travelWrap,#toast{top:calc(var(--safe-t) + var(--header-h) + 15px);width:min(480px,calc(100vw - var(--safe-l) - var(--safe-r) - 16px))}
+  #travelWrap{font-size:11px;gap:5px;padding:8px}
+  #travelText{font-size:11px;line-height:1.35}
+  #btnAbortTravel{min-height:44px}
+  #toast{font-size:12px}
+  #galaxyCard{display:flex;flex-direction:column;overflow:auto}
+  #galLeft,#galRight{overflow:visible;padding:12px}
+  #galRight{border-left:0;border-top:1px solid var(--border)}
+  #galaxyMobileTop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;z-index:2;top:0;padding:8px 12px;background:#0b1621;border-bottom:1px solid #2e4351}
+  #galaxyMobileTop strong{font-size:16px;font-weight:650}
+  #btnGalCloseTop{width:44px;height:44px;padding:0;font-size:24px}
+  #galLeft h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #galLeft{padding-top:6px}
+  .galSearchRow{gap:6px}
+  .galSearchRow input,.galSearchRow select{flex:1 1 100%;min-width:0;width:100%;min-height:44px}
+  #galRight{scroll-margin-top:65px}
+  #galaxyCanvas{max-width:100%;height:auto}
+  .modal{padding:calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l))}
+  .modal>.glass{max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 16px)}
+  .shipPanel,.settingsPanel,.logbookPanel,#helpCard{width:100%;padding:14px}
+  .modal button{min-height:44px}
+  .modal input:not([type=range]),.modal select{font-size:16px}
+  .modal .shipHead{position:sticky;top:-14px;z-index:2;background:#0b1621;padding:12px 0 10px;gap:8px}
+  .modal .shipHead h2{font-size:20px;overflow-wrap:anywhere}
+  .modal .shipHead .xBtn{flex:none}
+  .swRow{flex-wrap:wrap}
+  #touchHelp{display:block}
+  body.is-mobile #keyboardHelp{display:none}
+  body:not(.is-mobile) #touchHelp{display:none}
+  #touchHelp h3{font-size:15px;color:var(--accent);margin:10px 0}
+  #touchHelp dl{display:grid;gap:5px}
+  #touchHelp dt{font-size:12px;font-weight:750;color:var(--text);margin-top:7px}
+  #touchHelp dd{font-size:12px;color:var(--muted);line-height:1.5}
+  .mwCard button{min-height:44px}
+  .modal .sw{min-height:32px;width:32px}
+  .modal .xBtn{width:44px;height:44px}
+  .logStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #logSearch{min-width:0;width:100%;flex-basis:100%}
+  #shipCards{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+  .scRow{gap:8px}
+  #btnReturnPhoto,#btnPhotoShot{top:calc(var(--safe-t) + 8px)!important;min-height:44px}
+  #btnReturnPhoto{left:calc(var(--safe-l) + 8px)}
+  #btnPhotoShot{right:calc(var(--safe-r) + 8px)}
+  body.photo-mode #mobileMenu{display:none!important}
+  /* All thumb controls share one low-profile cockpit. */
+  body.is-mobile #warpBox{display:none!important}
+  body.is-mobile #mobileControls{
+    position:fixed;z-index:39;left:calc(var(--safe-l) + 12px);right:calc(var(--safe-r) + 12px);
+    bottom:calc(var(--safe-b) + var(--dock-h) + 15px);display:grid;grid-template-columns:1fr auto 1fr;
+    grid-template-areas:"drive drive drive" "stick tools actions";align-items:end;gap:7px 8px;pointer-events:none;
+  }
+  body.is-mobile.mobile-sheet-open #mobileControls,body.photo-mode #mobileControls{display:none!important}
+  #mobileDriveBar{
+    grid-area:drive;display:grid;grid-template-columns:44px minmax(58px,1fr) 44px auto;align-items:center;gap:3px;width:min(274px,100%);justify-self:center;
+    padding:4px 5px 6px;position:relative;pointer-events:auto;background:#0c1c2ce8;border-color:#325361;border-radius:13px;
+  }
+  #mobileDriveBar button{padding:5px 7px;min-width:44px;height:44px;font-size:17px;background:#132c38;color:#cbecef;border-color:#31515d}
+  #mobileDriveBar #mcRange{font:800 10px ui-monospace,monospace;min-width:62px;color:var(--accent)}
+  #mcRange[aria-pressed=true]{background:#4a392a;color:#ffdfad;border-color:#bd8a55}
+  .mc-factor-label{display:flex;align-items:center;justify-content:center;gap:3px;color:#8cbfc5;font:700 10px ui-monospace,monospace;min-width:0}
+  #mcFactor{width:100%;min-width:0;max-width:110px;height:44px;padding:3px 3px;color:#d5faf6;background:#0a1724;border-color:#25424e;text-align:center;font-size:16px;font-weight:800}
+  #mobileWarpTrack{position:absolute;bottom:0;left:9px;right:9px;height:3px;overflow:hidden;background:#263e45;border-radius:2px}
+  #mobileWarpFill{height:100%;width:0;background:linear-gradient(90deg,#459cc1,#6ee7dc,#f7c477)}
+  .mc-left{grid-area:stick;justify-self:start;pointer-events:auto}
+  .mc-middle{grid-area:tools;justify-self:center;align-self:end;pointer-events:auto;padding-bottom:2px}
+  .mc-right{grid-area:actions;display:flex;flex-direction:column;gap:6px;justify-self:end;pointer-events:auto}
+  #joyZone{position:relative;width:clamp(94px,28vw,122px);height:clamp(94px,28vw,122px);display:grid;place-items:center;touch-action:none;user-select:none}
+  #joyBase{width:100%;height:100%;border:1px solid #6ee7dc70;background:radial-gradient(circle,#24495650,#091522a8);border-radius:50%;position:relative;box-shadow:inset 0 0 0 8px #152c3b40}
+  .joy-cross{position:absolute;top:15%;left:15%;width:70%;height:70%;border:1px dashed #6ee7dc35;border-radius:50%}
+  .joy-cross:before,.joy-cross:after{content:"";position:absolute;background:#6ee7dc26}
+  .joy-cross:before{height:100%;width:1px;left:50%}
+  .joy-cross:after{width:100%;height:1px;top:50%}
+  #joyKnob{width:43%;height:43%;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#b0f6ee,#4c9ba0 60%,#24414e);border:1px solid #a9fff1;box-shadow:0 2px 10px #0009}
+  .joyHint{position:absolute;bottom:9%;left:0;right:0;text-align:center;pointer-events:none;font:600 9px ui-monospace,monospace;letter-spacing:.09em;color:#d4eeef}
+  .mc-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:91px;min-height:49px;padding:8px 9px;font-size:13px;font-weight:750;touch-action:none;background:#112333dd;border-radius:12px;user-select:none}
+  .mc-btn span{font-size:15px}
+  .mc-accent{background:#184640e8;color:#b7fff1;border-color:#559d98}
+  .mc-warn{background:#40262ce8;color:#ffb9ad;border-color:#86515a}
+  #mcToolsToggle{display:grid;justify-items:center;min-width:50px;min-height:48px;padding:5px 7px;font-size:10px;color:#b4ced5;background:#0b1a28db}
+  #mcToolsToggle span{font-size:20px;line-height:16px}
+  #mcToolsToggle[aria-expanded=true]{color:var(--bright);background:#16403d;border-color:var(--accent)}
+  #mobileTools{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(328px,100%);padding:8px;pointer-events:auto;background:#0b1a28f5;border-color:#39636c}
+  .mobile-tools-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;padding-left:5px;color:var(--muted);font:700 10px ui-monospace,monospace}
+  .mobile-tools-head button{width:44px;height:44px;padding:0;font-size:19px;border-color:transparent;background:transparent}
+  .mobile-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .mobile-tools-grid .mc-btn{flex-direction:column;gap:4px;min-width:0;min-height:54px;padding:6px 2px;font-size:10px}
+  .mobile-tools-grid .mc-btn[aria-pressed=true]{background:#16403d;color:#b7fff1;border-color:var(--accent)}
+  /* Automated journeys need only the current factor; abort stays in travel panel. */
+  body.is-mobile.mobile-transit #mobileControls{grid-template-areas:"drive drive drive"}
+  body.mobile-transit .mc-left,body.mobile-transit .mc-middle,body.mobile-transit .mc-right,body.mobile-transit #mobileTools{display:none!important}
+}
+@media (max-width:350px){
+  #flightHeader{gap:5px}.brandmark{width:24px;height:24px;font-size:17px}
+  .headerNav button{padding:6px}.gal-icon{display:none}
+  .location h1{font-size:12px}#mobileTelemetry{font-size:8px}
+  .mobile-menu-grid{grid-template-columns:1fr}
+  #mobileDriveBar{width:min(260px,100%)}
+  #joyZone{width:96px;height:96px}
+  .mc-btn{min-width:83px;min-height:45px}
+  #mcToolsToggle{min-width:46px}
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  :root{--header-h:48px;--dock-h:56px}
+  #flightHeader{top:calc(var(--safe-t) + 4px);padding:3px 7px}
+  .headerNav button{min-height:44px}
+  #panelDock{left:50%;right:auto;transform:translateX(-50%);width:min(380px,calc(100vw - 220px - var(--safe-l) - var(--safe-r)));bottom:calc(var(--safe-b) + 4px)}
+  .flight-panel{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100vw - var(--safe-l) - var(--safe-r) - 24px));max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - var(--header-h) - var(--dock-h) - 24px)!important;bottom:calc(var(--safe-b) + var(--dock-h) + 10px)}
+  body.is-mobile #mobileControls{bottom:calc(var(--safe-b) + 9px);grid-template-areas:"stick drive actions";grid-template-columns:1fr minmax(0,280px) 1fr;gap:4px 7px}
+  #mobileDriveBar{margin-bottom:calc(var(--dock-h) + 2px);max-width:100%}
+  #joyZone{width:clamp(85px,16vw,112px);height:clamp(85px,16vw,112px)}
+  .mc-right .mc-btn{min-width:88px;min-height:48px;padding:6px 8px}
+  .mc-middle{position:absolute;grid-area:auto;right:0;bottom:108px;padding:0}
+  #mcToolsToggle{min-height:44px;padding:3px 6px}
+  #mobileTools{bottom:calc(100% + 5px);max-width:min(328px,60vw)}
+  .centerHUD{top:50%}
+  #travelWrap,#toast{top:calc(var(--safe-t) + var(--header-h) + 10px)}
+  body.is-mobile.mobile-transit #mobileControls{grid-template-areas:"drive drive drive"}
+  .mobile-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #minimap{width:min(100%,214px)}
+}
+@media (orientation:landscape) and (max-width:600px) and (max-height:500px) and (pointer:coarse){
+  #mobileDriveBar{grid-template-columns:minmax(0,1fr) auto;max-width:176px}
+  #mcFactorDown,#mcFactorUp{display:none}
+}
+@keyframes sheet-in{from{opacity:0}to{opacity:1}}

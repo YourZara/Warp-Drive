@@ -46,6 +46,7 @@ function selectBody(b, silent){
 }
 function syncCourseBtn(){
   const btn=$('btnCourse'); if(!btn) return;
+  $('mcAuto').setAttribute('aria-pressed',String(!!G.autopilot));
   if(!G.selected || G.selected.kind!=='planet'){
     btn.textContent='Set course'; btn.classList.remove('on'); btn.disabled=true; return;
   }
@@ -57,7 +58,7 @@ function toggleAutopilot(p){
   if(!p || p.kind!=='planet'){ toast('🎯 Select a planet first, then set course'); return; }
   if(G.autopilot===p){ autopilotOff(); toast('Autopilot disengaged — you have the con'); return; }
   G.autopilot=p;
-  toast(`🎯 Course set for ${p.name} — hold SHIFT to warp there`, 3800);
+  toast(`🎯 Course set for ${p.name} — hold ${touchState.active?'Warp':'SHIFT'} to accelerate`, 3800);
   AudioEngine.pluck(523);
   syncCourseBtn();
 }
@@ -381,6 +382,10 @@ function updateHUD(){
   $('clockVal').textContent='Mission yr '+G.simYears.toFixed(1)+(G.timeDilation<0.98?` · ⏳×${G.timeDilation.toFixed(2)}`:'');
 
   $('flightStatus').textContent=G.mode==='travel'?'TRANSIT':G.autopilot?'AUTOPILOT':ship.warp>1.05?'WARP ACTIVE':'IMPULSE';
+  const shortSpeed=cFrac>=1e6?(cFrac/1e6).toFixed(1)+'M c':cFrac>=1000?(cFrac/1000).toFixed(1)+'k c':cFrac>=1?cFrac.toFixed(1)+' c':kmps>=1000?(kmps/1000).toFixed(1)+'k km/s':Math.round(kmps)+' km/s';
+  const shortMode=G.mode==='travel'?'TRANSIT':G.autopilot?'AUTO':ship.warp>1.05?'WARP '+(ship.warp>=100?Math.round(ship.warp):ship.warp.toFixed(1)):'IMPULSE';
+  $('mobileTelemetry').textContent=shortMode+' · '+shortSpeed;
+  $('mcAuto').setAttribute('aria-pressed',String(!!G.autopilot));
   $('aimLabel').textContent=G.autopilot?'COURSE: '+G.autopilot.name.toUpperCase():G.cam.focus==='body'?'TARGET LOCK':G.cam.focus==='overview'?'SYSTEM VIEW':'FREE FLIGHT';
   $('btnAutoFlight').classList.toggle('on',!!G.autopilot);
   $('btnAutoFlight').setAttribute('aria-pressed',String(!!G.autopilot));
@@ -408,6 +413,7 @@ function updateWarpGauge(){
   $('warpFill').style.width=(logScale
     ? clamp(Math.log10(Math.max(w,1))/Math.log10(maxW)*100,0,100)
     : clamp((w-1)/Math.max(maxW-1,.2)*100,0,100))+'%';
+  $('mobileWarpFill').style.width=$('warpFill').style.width;
   const maxTxt=maxW>=100?String(Math.round(maxW)):maxW.toFixed(1);
   const txt = G.mode==='travel' ? `INTERSTELLAR · WF ${wfTxt}`
     : (logScale ? `WF ${wfTxt}` : `WF ${wfTxt} / ${maxTxt}`);
@@ -429,17 +435,42 @@ function radarView(){
   const scale=(Math.min(w,h)/2-17)/radius;
   return {w,h,radius,center,scale,mx:x=>w/2+(x-center.x)*scale,my:z=>h/2+(z-center.z)*scale};
 }
-function setRadarZoom(z){
-  G.radarZoom=clamp(z,.25,1048576); saveSettings();drawMinimap();
+function setRadarZoom(z,persist=true){
+  G.radarZoom=clamp(z,.25,1048576); if(persist)saveSettings();drawMinimap();
 }
 function bindRadarControls(){
   $('radarIn').onclick=()=>setRadarZoom(G.radarZoom*2);
   $('radarOut').onclick=()=>setRadarZoom(G.radarZoom/2);
   $('radarReset').onclick=()=>setRadarZoom(1);
   $('radarZoom').oninput=e=>setRadarZoom(2**Number(e.target.value));
-  $('minimap').addEventListener('wheel',e=>{e.preventDefault();setRadarZoom(G.radarZoom*(e.deltaY<0?1.5:1/1.5));},{passive:false});
-  $('minimap').addEventListener('click',e=>{
-    const c=$('minimap'),r=c.getBoundingClientRect(),v=radarView();
+  const radar=$('minimap'),touches=new Map();
+  let pinchDistance=0,ignoreClickUntil=-1;
+  const distance=()=>{const [a,b]=touches.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
+  radar.addEventListener('wheel',e=>{e.preventDefault();setRadarZoom(G.radarZoom*(e.deltaY<0?1.5:1/1.5));},{passive:false});
+  radar.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||touches.size>=2)return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{radar.setPointerCapture(e.pointerId);}catch(_){}
+    if(touches.size===2){pinchDistance=distance();ignoreClickUntil=Infinity;}
+  });
+  radar.addEventListener('pointermove',e=>{
+    if(!touches.has(e.pointerId))return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2){
+      const d=distance();if(pinchDistance>5&&d>5)setRadarZoom(G.radarZoom*d/pinchDistance,false);
+      pinchDistance=d;
+    }
+  });
+  const finish=e=>{
+    if(!touches.has(e.pointerId))return;
+    touches.delete(e.pointerId);
+    if(ignoreClickUntil===Infinity){saveSettings();if(!touches.size)ignoreClickUntil=performance.now()+300;}
+    pinchDistance=0;
+  };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>radar.addEventListener(ev,finish));
+  radar.addEventListener('click',e=>{
+    if(performance.now()<ignoreClickUntil)return;
+    const c=radar,r=c.getBoundingClientRect(),v=radarView();
     const x=(e.clientX-r.left)*v.w/r.width,y=(e.clientY-r.top)*v.h/r.height;
     const b=[...G.system.stars,...G.system.planets].map(b=>({b,d:Math.hypot(v.mx(b.x)-x,v.my(b.z)-y)})).sort((a,b)=>a.d-b.d)[0];
     if(b&&b.d<18) selectBody(b.b);
@@ -989,10 +1020,24 @@ function fmtWarpMax(v){ return v>=100?Math.round(v).toLocaleString('en-US'):v.to
 const WARP_PRESETS=[1.2,2,4,6,9.9];
 function syncWarpControls(){
   const sel=$('warpFactorSelect');if(!sel)return;
-  sel.value=WARP_PRESETS.includes(G.warpMax)?String(G.warpMax):'custom';
-  const b=$('warpRangeToggle');b.textContent=G.warpRange==='deep'?'DEEP':'LOCAL';
-  b.setAttribute('aria-pressed',String(G.warpRange==='deep'));
-  $('warpRangeNote').textContent=G.mode==='travel'?'ADAPTIVE SLIPSTREAM · ROUTE LOCKED':G.warpRange==='deep'?'DEEP SPACE · aim at a destination marker':'LOCAL FLIGHT · proximity limiter active';
+  const preset=WARP_PRESETS.includes(G.warpMax),transit=G.mode==='travel',deep=G.warpRange==='deep';
+  sel.value=preset?String(G.warpMax):'custom';
+  const b=$('warpRangeToggle');b.textContent=deep?'DEEP':'LOCAL';
+  b.setAttribute('aria-pressed',String(deep));
+  $('warpRangeNote').textContent=transit?'ADAPTIVE SLIPSTREAM · ROUTE LOCKED':deep?'DEEP SPACE · aim at a destination marker':'LOCAL FLIGHT · proximity limiter active';
+  $('mcFactor').value=sel.value;
+  $('mcCustomFactor').textContent=preset?'Custom':G.warpMax>=1000?(G.warpMax/1000).toFixed(G.warpMax%1000===0?0:1)+'k':fmtWarpMax(G.warpMax);
+  $('mcFactorDown').disabled=!WARP_PRESETS.some(v=>v<G.warpMax);
+  $('mcFactorUp').disabled=!WARP_PRESETS.some(v=>v>G.warpMax);
+  const mr=$('mcRange');
+  mr.textContent=transit?'ROUTE':deep?'DEEP':'LOCAL';
+  mr.disabled=transit;
+  mr.setAttribute('aria-pressed',String(!transit&&deep));
+  if(transit&&!document.body.classList.contains('mobile-transit')){
+    setMobileTools(false);
+    if(touchState.active)clearFlightInputs();
+  }
+  document.body.classList.toggle('mobile-transit',transit);
 }
 function changeWarpPreset(step){
   const w=G.warpMax;
@@ -1000,13 +1045,19 @@ function changeWarpPreset(step){
   if(next!=null)applyWarpMax(next,false);
 }
 function bindWarpControls(){
-  $('warpFactorSelect').onchange=e=>{if(e.target.value==='custom'){openSettings();syncWarpControls();}else applyWarpMax(+e.target.value,false);};
-  $('warpRangeToggle').onclick=()=>{
+  const select=e=>{if(e.target.value==='custom'){openSettings();syncWarpControls();}else applyWarpMax(+e.target.value,false);};
+  $('warpFactorSelect').onchange=select;
+  $('mcFactor').onchange=select;
+  $('mcFactorDown').onclick=()=>changeWarpPreset(-1);
+  $('mcFactorUp').onclick=()=>changeWarpPreset(1);
+  const switchRange=()=>{
     if(G.mode==='travel'){toast('Route transit uses adaptive slipstream automatically.');return;}
     G.warpRange=G.warpRange==='local'?'deep':'local';
     if(G.warpRange==='local') G.manualWarp=null;
     saveSettings();syncWarpControls();updateTravelBar();
   };
+  $('warpRangeToggle').onclick=switchRange;
+  $('mcRange').onclick=switchRange;
   syncWarpControls();
 }
 function formatETA(seconds){
