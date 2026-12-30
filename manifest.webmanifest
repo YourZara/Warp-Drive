@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Warp Drive — Stellar Voyage",
+  "short_name": "Warp Drive",
+  "description": "Pilot a starship and explore a flyable 3D universe, from nearby worlds to distant galaxies.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a12",
+  "theme_color": "#070a12",
+  "categories": ["games", "education", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

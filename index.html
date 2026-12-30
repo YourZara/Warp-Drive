@@ -6,9 +6,16 @@
 <title>Warp Drive — Stellar Voyage</title>
 <meta name="theme-color" content="#070a12">
 <meta name="description" content="Explore a flyable 3D universe: navigate real star systems, scan alien worlds and chart the cosmos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/panels.css" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/mobile.css" />
+<link rel="stylesheet" href="css/pwa.css" />
 </head>
 <body>
 
@@ -111,6 +118,7 @@
       <button id="menuHangar"><span aria-hidden="true">◇</span><span>Hangar<small>Choose your ship</small></span></button>
       <button id="menuCodex"><span aria-hidden="true">▤</span><span>Codex<small>Discovery log</small></span></button>
       <button id="menuSettings"><span aria-hidden="true">⚙</span><span>Settings<small>Drive and display</small></span></button>
+      <button id="menuPwa"><span aria-hidden="true">↓</span><span>Install &amp; offline<small>Play without internet</small></span></button>
       <button id="menuPhoto"><span aria-hidden="true">◫</span><span>Photo mode<small>Unobstructed view</small></span></button>
       <button id="menuHelp"><span aria-hidden="true">?</span><span>Help<small>Flight instructions</small></span></button>
     </div>
@@ -247,6 +255,18 @@
       <button id="btnSettingsClose" class="xBtn" aria-label="Close settings">✕</button>
     </div>
 
+    <div class="setSec" id="pwaSection">
+      <div class="setTitle">↓ Install &amp; offline</div>
+      <p class="pwa-status" id="pwaStatus" role="status" aria-live="polite">Preparing offline support…</p>
+      <p class="setHint">Install Warp Drive on your device. Once offline-ready, all ships, systems and flight features are available without an internet connection.</p>
+      <div class="pwa-actions">
+        <button id="btnPwaInstall" type="button">How to install</button>
+        <button id="btnPwaCheck" type="button">Check offline status</button>
+        <button id="btnPwaUpdate" type="button" hidden>Apply update &amp; reload</button>
+      </div>
+      <p class="setHint" id="pwaHelp" hidden></p>
+    </div>
+
     <div class="setSec">
       <div class="setTitle">♾ Maximum warp factor</div>
       <p class="setHint">How far the drive spools while you hold SHIFT. Use the cockpit presets for easy changes; local flight has proximity protection, while plotted routes use fictional adaptive slipstream for long distances.</p>
@@ -363,5 +383,6 @@
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 <script src="js/flightdeck.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

@@ -503,3 +503,45 @@ fields, ring galaxies, dust lanes, belts and site scenery generation), ship mesh
 paused binary stars, manual-warp remaining-distance math, system charting
 helpers, save validation/clamping round-trip, local loader sanitisation,
 unknown-system fallback, resume and visited-destination persistence.
+
+## Installable PWA edition (`pwa` branch)
+
+The PWA packages the complete game, catalogue, ships, UI and launcher icons
+in a versioned service-worker cache. No account, server-side simulation or
+internet connection is needed after the initial offline download.
+
+1. Serve this branch over **HTTPS** (or `http://localhost` for development).
+2. Open the game online; in **Settings → Install & offline**, wait for
+   **Offline ready**. On mobile, open **Menu → Install & offline**.
+3. Choose **Install Warp Drive** when offered. Otherwise use the browser's
+   installation menu; on iOS, use Safari's Share → Add to Home Screen.
+4. Launch the app from the home screen, including with airplane mode enabled.
+
+Installation is optional: the browser version can also work offline once
+its cache is ready. Opening `index.html` directly still plays the game,
+but cannot register the service worker. Browser storage limits or clearing
+site data may remove offline files and saves; keep backups with
+Settings → Export save.
+
+The app checks for new versions online; a downloaded update is applied
+only when you select **Apply update & reload**. Existing save keys are
+preserved. Offline cache versions are isolated by deployment URL and old
+versions are removed after successful activation.
+
+### Development
+
+No build tools or dependencies are required. For a local PWA test, run
+`python -m http.server 8080` from the project root and open
+`http://localhost:8080/`. After editing any shipped file, run:
+
+```sh
+node scripts/generate-precache.mjs
+node --test
+```
+
+Commit the generated `sw-precache.js` with the changes. The generator
+hashes the worker and every local page, script, stylesheet and launcher
+icon. The installer validates asset integrity before accepting a release.
+Automated tests exercise the offline lifecycle; for release verification,
+also install on a real Android/iOS browser, enable airplane mode, relaunch,
+then reconnect and test an update.
