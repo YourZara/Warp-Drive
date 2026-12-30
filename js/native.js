@@ -1,7 +1,11 @@
 /* Optional Android affordances. The browser and PWA retain their normal UI. */
 (() => {
   if (!window.Capacitor?.isNativePlatform?.()) return;
-  const device = window.Capacitor.registerPlugin('WarpDevice');
+  // Capacitor injects Plugins directly into classic-script pages. The
+  // registerPlugin helper exists only when the npm JS runtime is imported.
+  const device = window.Capacitor.Plugins?.WarpDevice ??
+    window.Capacitor.registerPlugin?.('WarpDevice');
+  if (!device) return;
   const el = id => document.getElementById(id);
   const pulse = () => { device.haptic().catch(() => {}); };
   for (const id of ['mcWarp', 'mcBrake']) el(id)?.addEventListener('pointerdown', pulse);

@@ -33,11 +33,12 @@ function nativeUI({native = true, saved = true} = {}) {
         addEventListener(event, cb) {this.listeners.set(event, cb);}});
       return nodes.get(id);
     }},
-    Capacitor: {isNativePlatform: () => native, registerPlugin(name) {
-      registrations++;
-      assert.equal(name, 'WarpDevice');
-      return {haptic: async () => {haptics++;},
-        exportFile: async data => {exports.push(data); return {saved};}};
+    Capacitor: {isNativePlatform: () => native, Plugins: {
+      get WarpDevice() {
+        registrations++;
+        return {haptic: async () => {haptics++;},
+          exportFile: async data => {exports.push(data); return {saved};}};
+      }
     }},
     navigator: {serviceWorker: {register() {swRegistrations++;}}},
     isSecureContext: true,
