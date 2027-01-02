@@ -12,13 +12,13 @@ const prefix = 'warp-drive-pwa:' + scope + ':';
 
 function worker({fail = '', online = true} = {}) {
   const handlers = new Map(), storage = new Map(), requested = [];
-  let claimed = 0, skipped = 0;
+  let claimed = 0, skipped = 0, changed = '', failWrites = false;
   const open = async name => {
     if (!storage.has(name)) storage.set(name, new Map());
     const data = storage.get(name);
     return {
       match: async key => data.get(key)?.clone(),
-      put: async (key, response) => data.set(key, response.clone()),
+      put: async (key, response) => { if (failWrites) throw new Error('Quota'); data.set(key, response.clone()); },
       delete: async key => data.delete(key)
     };
   };
@@ -29,8 +29,8 @@ function worker({fail = '', online = true} = {}) {
       requested.push(req);
       if (!online) throw new Error('offline');
       if (req.url.endsWith(fail) && fail) return new Response('missing', {status: 404});
-      const data = read(new URL(req.url).pathname.slice(new URL(scope).pathname.length));
-      if (req.integrity) assert.equal(req.integrity, 'sha256-' + createHash('sha256').update(data).digest('base64'));
+      const data = changed && req.url.endsWith(changed) ? Buffer.from('different release') : read(new URL(req.url).pathname.slice(new URL(scope).pathname.length));
+      if (req.integrity && req.integrity !== 'sha256-' + createHash('sha256').update(data).digest('base64')) throw new Error('Integrity mismatch');
       return new Response(data);
     },
     self: {registration: {scope}, clients: {claim: async () => claimed++},
@@ -57,7 +57,7 @@ function worker({fail = '', online = true} = {}) {
     return result;
   }
   return {storage, open, name, manifest, lifecycle, request, status, requested,
-    offline() {online = false;}, online() {online = true;},
+    offline() {online = false;}, online() {online = true;}, changed(path) {changed = path;}, failWrites() {failWrites = true;},
     get claimed() {return claimed;}, get skipped() {return skipped;}};
 }
 
@@ -135,6 +135,46 @@ test('offline status detects missing files and explicit repair fetches only miss
   const count = w.requested.length;
   assert.equal((await w.status('REPAIR_OFFLINE')).ready, true);
   assert.equal(w.requested.length, count + 1);
+});
+
+test('cache-miss fetch never mixes assets from a different release', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const cache = await w.open(w.name);
+  const asset = 'js/ships.js';
+  await cache.delete(scope + asset);
+  w.changed(asset);
+  const response = await w.request(asset);
+  assert.equal(response.status, 503);
+  assert.equal(await cache.match(scope + asset), undefined);
+  assert.equal((await w.status()).ready, false);
+  assert.ok(w.requested.at(-1).integrity.startsWith('sha256-'));
+});
+
+test('an online cache miss restores a verified asset for subsequent offline use', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const asset = 'js/ships.js';
+  await (await w.open(w.name)).delete(scope + asset);
+  const response = await w.request(asset + '?v=older');
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), read(asset).toString());
+  assert.ok(w.requested.at(-1).integrity.startsWith('sha256-'));
+  assert.equal((await w.status()).ready, true);
+  w.offline();
+  assert.equal(await (await w.request(asset)).text(), read(asset).toString());
+});
+
+test('storage quota failure does not block verified online assets or falsely report readiness', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const asset = 'js/ships.js';
+  await (await w.open(w.name)).delete(scope + asset);
+  w.failWrites();
+  const response = await w.request(asset);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), read(asset).toString());
+  assert.equal((await w.status()).ready, false);
 });
 
 test('only an explicit update request skips waiting', async () => {
