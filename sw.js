@@ -6,10 +6,10 @@ const prefix = 'warp-drive-pwa:' + scope.href + ':';
 const cacheName = prefix + release;
 const urlFor = path => new URL(path, scope).href;
 const shell = urlFor('index.html');
-const urls = new Set(assets.map(asset => urlFor(asset.path)));
+const urls = new Map(assets.map(asset => [urlFor(asset.path), asset.integrity]));
 
 async function cacheReady(cache) {
-  return (await Promise.all([...urls].map(url => cache.match(url)))).every(Boolean);
+  return (await Promise.all([...urls.keys()].map(url => cache.match(url)))).every(Boolean);
 }
 
 async function downloadMissing(cache) {
@@ -57,9 +57,18 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(key);
     if (cached) return cached;
-    try { return await fetch(event.request); }
-    catch {
-      return new Response('Offline files unavailable. Reconnect and reload Warp Drive.', {
+    try {
+      // A missing file may be requested after a newer release was deployed.
+      // Never mix unverified network bytes with this release's cached shell.
+      const response = await fetch(new Request(key, {
+        cache: 'reload', credentials: 'same-origin', mode: 'same-origin', integrity: urls.get(key)
+      }));
+      if (!response.ok) throw new Error('Offline asset unavailable');
+      // A cache write can fail (for example quota); still serve verified bytes online.
+      try { await cache.put(key, response.clone()); } catch {}
+      return response;
+    } catch {
+      return new Response('Offline files unavailable or version changed. Reconnect and reload to check for an update.', {
         status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}
       });
     }
