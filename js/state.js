@@ -70,6 +70,9 @@ const G = {
   savedSystem:null,             // last destination id from meta (restored at boot)
 };
 
+const bookmarkKey='warp-drive-bookmarks-v1';
+const bookmarks=new Set();
+
 /* ---------- physical units + warp ----------
    World distance unit = 1 AU.  1 ly = 63241.077 AU.
    Speed unit = AU/s (simulation).  c = 0.00200399 AU/s (real light speed).
@@ -223,6 +226,7 @@ function buildSaveObject(){
     version:1,
     exportedAt:new Date().toISOString(),
     discovered:[...G.discovered],
+    bookmarks:[...bookmarks],
     settings:{ warpMax:G.warpMax, warpRange:G.warpRange, radarZoom:G.radarZoom, destNames:G.destNames, quality:G.perfQuality },
     ship:{ model:G.shipModel, tint:G.shipTint, engine:G.engineColor,
            name:G.shipName, lights:G.shipLights, trail:G.shipTrail },
@@ -232,6 +236,7 @@ function buildSaveObject(){
 function validateSaveObject(d){
   if(!d || typeof d!=='object' || Array.isArray(d)) return false;
   if(!Array.isArray(d.discovered)) return false;
+  if(d.bookmarks!==undefined && !Array.isArray(d.bookmarks)) return false;
   if(d.settings!==undefined && (typeof d.settings!=='object' || d.settings===null)) return false;
   if(d.ship!==undefined && (typeof d.ship!=='object' || d.ship===null)) return false;
   if(d.meta!==undefined && (typeof d.meta!=='object' || d.meta===null)) return false;
@@ -275,6 +280,9 @@ function applySaveToLocalStorage(d){
       }
       localStorage.setItem(G.storageMetaKey, JSON.stringify(meta));
     }
+    // An absent field is a legacy save: preserve the local bookmark list.
+    // An explicit list replaces it, including an intentionally empty list.
+    if(Array.isArray(d.bookmarks)) localStorage.setItem(bookmarkKey, JSON.stringify([...new Set(d.bookmarks.filter(id=>typeof id==='string' && validSys.has(id)))]));
     return true;
   }catch(e){ return false; }
 }
