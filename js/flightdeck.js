@@ -1,6 +1,4 @@
 /* Flight deck interactions — intentionally separate from the simulation. */
-const bookmarkKey='warp-drive-bookmarks-v1';
-const bookmarks=new Set();
 try{
   const stored=JSON.parse(localStorage.getItem(bookmarkKey)||'[]');
   if(Array.isArray(stored)) for(const id of stored) if(allDestinations().some(d=>d.id===id)) bookmarks.add(id);

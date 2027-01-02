@@ -9,8 +9,8 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 // A dependency-free VM integration harness: exercises classic-script boot and
 // renderer API calls; visual layout/real pointer behavior still need a browser.
-function boot({mobile=false,raster=false}={}){
-  const all=new Map(), memory=new Map(), handlers=new Map(), frames=[];
+function boot({mobile=false,raster=false,saved=[]}={}){
+  const all=new Map(), memory=new Map(saved), handlers=new Map(), frames=[];
   const drawCalls=[];
   const gradient={addColorStop(){}};
   const drawing=new Proxy({},{
@@ -338,4 +338,27 @@ test('opening a mobile sheet cancels scene gestures and clears held flight input
   assert.equal(app.run('G.cam.dist'),zoom);
   assert.equal(app.run('mouse.down'),false);
   assert.equal(app.run('mouse.dragging'),false);
+});
+
+test('save export restores bookmarks on restart and legacy imports preserve them',()=>{
+  const source=boot({mobile:true});
+  source.run('selectGalaxySystem("alpha")');source.all.get('btnBookmark').click();
+  source.run('selectGalaxySystem("andromeda")');source.all.get('btnBookmark').click();
+  const payload=JSON.parse(source.run('JSON.stringify(buildSaveObject())'));
+  assert.equal(payload.version,1);
+  assert.deepEqual(payload.bookmarks,['alpha','andromeda']);
+  const target=boot({mobile:true});
+  assert.equal(target.run('applySaveToLocalStorage('+JSON.stringify(payload)+')'),true);
+  const restored=boot({mobile:true,saved:target.memory});
+  restored.run('selectGalaxySystem("alpha")');
+  assert.equal(restored.all.get('btnBookmark').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(JSON.parse(restored.run('JSON.stringify([...bookmarks])')),['alpha','andromeda']);
+  assert.equal(restored.run('applySaveToLocalStorage({discovered:[]})'),true);
+  assert.deepEqual(JSON.parse(restored.memory.get('warp-drive-bookmarks-v1')),['alpha','andromeda']);
+  assert.equal(restored.run('applySaveToLocalStorage({discovered:[],bookmarks:null})'),false);
+  assert.deepEqual(JSON.parse(restored.memory.get('warp-drive-bookmarks-v1')),['alpha','andromeda']);
+  assert.equal(restored.run('applySaveToLocalStorage({discovered:[],bookmarks:["alpha","alpha","unknown",42]})'),true);
+  assert.deepEqual(JSON.parse(restored.memory.get('warp-drive-bookmarks-v1')),['alpha']);
+  assert.equal(restored.run('applySaveToLocalStorage({discovered:[],bookmarks:[]})'),true);
+  assert.deepEqual(JSON.parse(restored.memory.get('warp-drive-bookmarks-v1')),[]);
 });
